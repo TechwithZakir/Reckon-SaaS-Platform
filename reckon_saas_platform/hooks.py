@@ -56,7 +56,11 @@ after_request = [
 ]
 
 # A tenant's Apps menu lists the apps of the modules it subscribes to, not every installed app.
-app_include_js = [f"/assets/reckon_saas_platform/js/tenant_company_default.js?v={_asset_version('js', 'tenant_company_default.js')}"]
+app_include_js = [
+    f"/assets/reckon_saas_platform/js/tenant_company_default.js?v={_asset_version('js', 'tenant_company_default.js')}",
+    # Vendor admins get a Company filter on every list with a Company field.
+    f"/assets/reckon_saas_platform/js/admin_company_filter.js?v={_asset_version('js', 'admin_company_filter.js')}",
+]
 extend_bootinfo = "reckon_saas_platform.desk_apps.filter_bootinfo"
 override_whitelisted_methods = {"frappe.apps.get_apps": "reckon_saas_platform.desk_apps.get_apps"}
 

@@ -40,6 +40,9 @@ def ai_fill_policy(user: str | None = None) -> dict:
     """
     user = user or frappe.session.user
     companies = [] if not user or user_can_bypass_tenant(user) else get_user_companies(user)
+    from reckon_saas_platform.vendor import is_vendor_company
+
+    companies = [company for company in companies if not is_vendor_company(company)]  # the vendor is never held back
     if not companies:
         return {"enabled": True, "daily_limit": None, "create": True}
     plans = []

@@ -561,6 +561,10 @@ CLOSED_SUBSCRIPTION_STATUSES = frozenset({"Expired", "Cancelled"})
 def _open_module_keys(company: str) -> set[str]:
     """Modules the company already holds through a subscription that is not closed."""
     from reckon_saas_platform.entitlements import parse_covered_modules
+    from reckon_saas_platform.vendor import all_module_keys, is_vendor_company
+
+    if is_vendor_company(company):
+        return all_module_keys()
 
     keys: set[str] = set()
     for row in frappe.get_all(
@@ -1633,6 +1637,10 @@ def _company_module_keys(company: str) -> set[str] | None:
 def _subscribed_module_keys(company: str) -> set[str]:
     """The primary module of each subscription and every module it also covers."""
     from reckon_saas_platform.entitlements import parse_covered_modules
+    from reckon_saas_platform.vendor import all_module_keys, is_vendor_company
+
+    if is_vendor_company(company):
+        return all_module_keys()
 
     keys: set[str] = set()
     for row in frappe.get_all(
@@ -1729,7 +1737,12 @@ def is_subscription_active(company: str, saas_module: str | None = None) -> bool
     With ``saas_module`` only that module's latest subscription counts. Without
     it, any module's latest subscription being active is enough, so a tenant who
     buys several modules keeps Desk access while one of them is still live.
+    The vendor's own company holds every registered module, always.
     """
+    from reckon_saas_platform.vendor import all_module_keys, is_vendor_company
+
+    if is_vendor_company(company):
+        return not saas_module or saas_module in all_module_keys()
     if saas_module:
         subscription = get_company_subscription(company, saas_module=saas_module)
         return bool(subscription) and _subscription_row_active(subscription)
@@ -1877,6 +1890,10 @@ def _next_period_end(subscription):
 
 
 def assert_operational_access(company: str) -> None:
+    from reckon_saas_platform.vendor import is_vendor_company
+
+    if is_vendor_company(company):
+        return  # the vendor's own company is set up by hand and never billed
     seed_complete = frappe.db.exists(
         "Tenant Provisioning Job",
         {"company": company, "seed_version": CURRENT_SEED_VERSION, "status": "Complete"},
