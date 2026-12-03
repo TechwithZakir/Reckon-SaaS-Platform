@@ -1963,9 +1963,12 @@ def get_company_module_keys(company: str | None) -> list[str]:
 
 def get_user_module_keys(user: str | None = None) -> list[str]:
     """Union of the modules subscribed by the user's active tenant companies."""
+    from reckon_saas_platform.user_modules import modules_given, narrow
+
+    user = user or frappe.session.user
     modules: set[str] = set()
-    for company in get_user_companies(user or frappe.session.user):
-        modules.update(get_company_module_keys(company))
+    for company in get_user_companies(user):
+        modules.update(narrow(get_company_module_keys(company), modules_given(user, company)))
     return sorted(modules)
 
 

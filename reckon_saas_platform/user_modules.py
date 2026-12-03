@@ -1,0 +1,34 @@
+"""Which modules of a company a person was actually given.
+
+A Tenant User Assignment may list module access rows (the Team page). No rows means every module of the
+company at the person's one role, and a Company Admin always has every module. Everything that asks which
+modules a person has (landing app, desk guard, other apps' role sync) goes through here, so a company that
+holds every module, like the vendor's own, does not hand every module to every person.
+"""
+
+from __future__ import annotations
+
+import frappe
+
+
+def modules_given(user: str, company: str) -> set[str] | None:
+    """The module keys the person was given in the company, or None for all of them."""
+    assignment = frappe.db.get_value(
+        "Tenant User Assignment", {"user": user, "company": company, "active": 1}, ["name", "role_profile"], as_dict=True
+    )
+    if not assignment or assignment.role_profile == "Company Admin":
+        return None
+    rows = frappe.get_all(
+        "Tenant Module Access", filters={"parenttype": "Tenant User Assignment", "parent": assignment.name},
+        pluck="module", parent_doctype="Tenant User Assignment", ignore_permissions=True,
+    )
+    return set(rows) or None
+
+
+def user_has_module(user: str, company: str, module_key: str) -> bool:
+    given = modules_given(user, company)
+    return given is None or module_key in given
+
+
+def narrow(keys: list[str], given: set[str] | None) -> list[str]:
+    return list(keys) if given is None else [key for key in keys if key in given]

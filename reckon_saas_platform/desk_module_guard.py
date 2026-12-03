@@ -26,11 +26,17 @@ def subscribed_modules_for_user(user: str | None) -> list:
     if not companies:
         return []
     from reckon_saas_platform.saas import is_subscription_active
+    from reckon_saas_platform.user_modules import user_has_module
 
+    # Only modules the person was given: a company holding every module (the vendor's) must not send
+    # someone to an app they have no role in.
     return [
         module
         for module in get_saas_modules()
-        if any(is_subscription_active(company, module.get("key")) for company in companies)
+        if any(
+            is_subscription_active(company, module.get("key")) and user_has_module(user, company, module.get("key"))
+            for company in companies
+        )
     ]
 
 
