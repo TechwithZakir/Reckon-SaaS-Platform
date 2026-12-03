@@ -24,5 +24,20 @@ class NarrowTests(unittest.TestCase):
         self.assertEqual(self.um.narrow(["distribution"], {"crm"}), [])
 
 
+class LandingTests(unittest.TestCase):
+    def setUp(self):
+        with platform_modules("user_modules") as (_frappe, (um,)):
+            self.um = um
+
+    def test_a_person_without_the_default_module_lands_in_their_first_module(self):
+        order = ["distribution", "accounts", "crm", "hrms"]
+        self.assertEqual(self.um.landing_module(["hrms", "crm"], order, "distribution"), "crm")
+
+    def test_the_default_module_wins_when_the_person_has_it_and_nothing_is_forced_otherwise(self):
+        order = ["distribution", "accounts", "crm"]
+        self.assertIsNone(self.um.landing_module(["crm", "distribution"], order, "distribution"))
+        self.assertIsNone(self.um.landing_module([], order, "distribution"))
+
+
 if __name__ == "__main__":
     unittest.main()

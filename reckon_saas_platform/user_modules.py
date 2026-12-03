@@ -32,3 +32,10 @@ def user_has_module(user: str, company: str, module_key: str) -> bool:
 
 def narrow(keys: list[str], given: set[str] | None) -> list[str]:
     return list(keys) if given is None else [key for key in keys if key in given]
+
+
+def landing_module(given: list[str], registry_order: list[str], default_key: str | None) -> str | None:
+    """The module a person lands in when the default module is not one of theirs, else None (use the default)."""
+    if not given or default_key in given:
+        return None
+    return next((key for key in registry_order if key in given), None)

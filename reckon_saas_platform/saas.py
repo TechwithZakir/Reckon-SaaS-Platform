@@ -1010,7 +1010,14 @@ def get_user_home_page(user: str):
     companies = get_user_companies(user)
     if len(companies) != 1:
         return "reckonerp-subscription"
-    return get_landing_workspace() if has_operational_access(companies[0]) else "reckonerp-subscription"
+    if not has_operational_access(companies[0]):
+        return "reckonerp-subscription"
+    # Land in a module the person was given: the default module is only theirs when their access includes it.
+    from reckon_saas_platform.module_registry import get_default_module_key, get_saas_modules
+    from reckon_saas_platform.user_modules import landing_module
+
+    key = landing_module(get_user_module_keys(user), [m.get("key") for m in get_saas_modules()], get_default_module_key())
+    return get_landing_workspace(key)
 
 
 def create_registration(
