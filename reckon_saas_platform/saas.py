@@ -1012,6 +1012,10 @@ def get_user_home_page(user: str):
         return "reckonerp-subscription"
     if not has_operational_access(companies[0]):
         return "reckonerp-subscription"
+    from reckon_saas_platform.vendor import is_vendor_company
+
+    if is_vendor_company(companies[0]):
+        return "desk"  # staff of the admin company hold every module: Desk opens each person's own default app
     # Land in a module the person was given: the default module is only theirs when their access includes it.
     from reckon_saas_platform.module_registry import get_default_module_key, get_saas_modules
     from reckon_saas_platform.user_modules import landing_module
