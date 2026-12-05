@@ -160,7 +160,16 @@ def reconcile_user(user: str) -> None:
         frappe.set_user(caller)
 
 
-def _reconcile(user: str) -> None:
+def desired_roles(user: str) -> set[str]:
+    """Module roles the platform grants this person from their active assignments.
+
+    Other modules' own role syncs use it to leave these alone (a CRM person must keep the shared Sales User role
+    even though Accounts or Sales Agent, held by the same company, were not given to them).
+    """
+    return _desired_for(user)[0]
+
+
+def _desired_for(user: str):
     from reckon_saas_platform.saas import is_subscription_active
 
     rows = frappe.get_all(
@@ -187,7 +196,11 @@ def _reconcile(user: str) -> None:
                         ignore_permissions=True
                     )
                 desired.add(shared)
+    return desired, rows, modules
 
+
+def _reconcile(user: str) -> None:
+    desired, rows, modules = _desired_for(user)
     prefixes = tuple(module["tenant_role_prefix"] + " " for module in modules)
     managed = {
         role for role in frappe.get_all("Role", pluck="name")
