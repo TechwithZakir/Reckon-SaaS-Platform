@@ -1341,9 +1341,13 @@ def signup_payment_info(registration: str) -> dict:
     coupon = frappe.db.get_value("SaaS Registration", registration, "coupon")
     coupon_row = frappe.db.get_value(coupons.DOCTYPE, coupon, ["*"], as_dict=True) if coupon else None
     discount = coupons.discount_for(coupon_row, plan.price, plan.currency) if coupon_row else 0
+    from reckon_saas_platform import vat
+
+    due = vat.with_vat(max(float(plan.price or 0) - discount, 0), plan.currency, vat.configured_rate())[2]
+    vat_note = vat.vat_text(plan.currency)
     info = {
         "plan": plan.plan_name or plan.name,
-        "amount": invoices.money(max(float(plan.price or 0) - discount, 0), plan.currency),
+        "amount": invoices.money(due, plan.currency) + (f" (incl. {vat_note})" if vat_note else ""),
         "list_amount": invoices.money(plan.price, plan.currency) if discount else "",
         "coupon": coupon if discount else "",
         "billing_cycle": plan.billing_cycle or "Monthly",
@@ -1667,11 +1671,14 @@ def _subscribed_module_keys(company: str) -> set[str]:
 
 def first_payment_due(subscription, price=None) -> float:
     """What the next payment is: the price, less the coupon's discount until a first payment is verified."""
+    from reckon_saas_platform import vat
+
     price = float(subscription.get("price") or price or 0)
     discount = float(subscription.get("discount_amount") or 0)
     if discount and not frappe.db.exists("SaaS Payment", {"subscription": subscription.get("name"), "status": "Verified"}):
-        return max(price - discount, 0)
-    return price
+        price = max(price - discount, 0)
+    # Taka plans are listed without VAT; it is added on top of what is due.
+    return vat.with_vat(price, subscription.get("currency"), vat.configured_rate())[2]
 
 
 def plan_covered_modules(plan) -> list[str]:

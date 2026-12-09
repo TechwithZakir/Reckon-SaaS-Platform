@@ -113,9 +113,10 @@ class InvoiceDiscountTests(unittest.TestCase):
 
     def test_the_first_invoice_is_discounted_and_a_renewal_is_not(self):
         first = self.make()
-        self.assertEqual((first["amount"], first["discount_amount"], first["coupon"]), (900.0, 100.0, "WELCOME10"))
+        self.assertEqual((first["amount"], first["discount_amount"], first["coupon"]), (945.0, 100.0, "WELCOME10"))  # 900 after the coupon, plus 5% VAT
+        self.assertEqual((first["net_amount"], first["vat_amount"]), (900.0, 45.0))
         renewal = self.make("2026-12-17")
-        self.assertEqual((renewal["amount"], renewal["discount_amount"], renewal["coupon"]), (1000, 0.0, None))
+        self.assertEqual((renewal["amount"], renewal["discount_amount"], renewal["coupon"]), (1050.0, 0.0, None))
 
 
 class ErpBillingTests(unittest.TestCase):

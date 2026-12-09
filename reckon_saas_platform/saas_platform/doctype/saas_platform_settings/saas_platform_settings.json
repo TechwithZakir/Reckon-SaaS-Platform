@@ -87,6 +87,9 @@
   "erp_income_account",
   "erp_mode_of_payment",
   "erp_fallback_rates",
+  "section_vat",
+  "bdt_vat_percent",
+  "erp_vat_account",
   "section_paddle",
   "paddle_enabled",
   "paddle_environment",
@@ -630,6 +633,24 @@
    "label": "Fallback Exchange Rates",
    "depends_on": "erp_invoicing_enabled",
    "description": "Used only when ERPNext has no Currency Exchange record. One per line, company-currency units per one unit, for example USD=120. Invoices stay in their own currency (USD stays USD); this rate is only for the company's Taka reports."
+  },
+  {
+   "fieldname": "section_vat",
+   "fieldtype": "Section Break",
+   "label": "VAT on Taka subscriptions"
+  },
+  {
+   "fieldname": "bdt_vat_percent",
+   "fieldtype": "Percent",
+   "label": "VAT % on Taka Plans",
+   "default": "5",
+   "description": "Added on top of every BDT plan price, on the invoice and the payment due. Foreign-currency plans are charged through Paddle, which adds tax itself."
+  },
+  {
+   "fieldname": "erp_vat_account",
+   "fieldtype": "Data",
+   "label": "ERPNext VAT Account",
+   "description": "Optional. The output VAT account of the ERPNext company. When set, the Sales Invoice books VAT on it; when blank, VAT is included in the invoice line."
   },
   {
    "fieldname": "section_paddle",

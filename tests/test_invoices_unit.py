@@ -73,7 +73,8 @@ class InvoiceCreationTests(unittest.TestCase):
         _f, invoices, created = self.make(subscription())
         invoice = invoices.create_invoice("SUB-1")
         data = created[0]
-        self.assertEqual((data["subscription"], data["company"], data["status"], data["amount"], data["currency"]), ("SUB-1", "Acme Ltd", "Unpaid", 1500, "BDT"))
+        self.assertEqual((data["subscription"], data["company"], data["status"], data["amount"], data["currency"]), ("SUB-1", "Acme Ltd", "Unpaid", 1575.0, "BDT"))  # 1500 plus 5% VAT
+        self.assertEqual((data["net_amount"], data["vat_rate"], data["vat_amount"]), (1500.0, 5.0, 75.0))
         self.assertEqual((data["customer_name"], data["customer_email"], data["customer_phone"]), ("Rahim Uddin", "rahim@example.test", "01712345678"))
         self.assertEqual((data["period_start"], data["period_end"]), ("2026-11-08", "2026-12-07"))
         self.assertEqual(data["due_date"], "2026-11-11")  # the plan's three grace days

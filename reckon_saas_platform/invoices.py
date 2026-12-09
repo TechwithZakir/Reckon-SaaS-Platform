@@ -61,6 +61,9 @@ def create_invoice(subscription_name: str, period_start: str | None = None, due_
     discount = 0.0 if period_start else float(subscription.get("discount_amount") or 0)
     price = float(subscription.get("price") or 0)
     discount = min(discount, price)
+    from reckon_saas_platform import vat
+
+    net, vat_amount, total = vat.with_vat(price - discount, subscription.get("currency"), vat.configured_rate())
     invoice = frappe.get_doc(
         {
             "doctype": DOCTYPE,
@@ -78,7 +81,10 @@ def create_invoice(subscription_name: str, period_start: str | None = None, due_
             "period_start": start,
             "period_end": end,
             "currency": subscription.get("currency"),
-            "amount": price - discount if discount else subscription.get("price"),
+            "amount": total,
+            "net_amount": net,
+            "vat_rate": vat.vat_rate(subscription.get("currency"), vat.configured_rate()),
+            "vat_amount": vat_amount,
             "coupon": subscription.get("coupon") if discount else None,
             "discount_amount": discount,
             "status": "Unpaid",
@@ -169,7 +175,11 @@ def invoice_context(invoice, pdf: bool = False) -> dict:
         "billing_cycle": invoice.get("billing_cycle") or "Monthly",
         "amount_text": money(invoice.amount, invoice.currency),
         "discount": float(invoice.get("discount_amount") or 0),
-        "list_amount_text": money(float(invoice.amount or 0) + float(invoice.get("discount_amount") or 0), invoice.currency),
+        "list_amount_text": money(float(invoice.get("net_amount") or invoice.amount or 0) + float(invoice.get("discount_amount") or 0), invoice.currency),
+        "vat": float(invoice.get("vat_amount") or 0),
+        "vat_rate": float(invoice.get("vat_rate") or 0),
+        "vat_text": money(invoice.get("vat_amount") or 0, invoice.currency),
+        "net_text": money(invoice.get("net_amount") or invoice.amount or 0, invoice.currency),
         "discount_text": money(invoice.get("discount_amount") or 0, invoice.currency),
         "paid": invoice.status == "Paid",
         "instructions": _setting("invoice_payment_instructions") or DEFAULT_INSTRUCTIONS,

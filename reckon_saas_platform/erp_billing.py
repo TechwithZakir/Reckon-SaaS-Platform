@@ -173,7 +173,13 @@ def create_sales_invoice(invoice: str) -> str | None:
     settings = _settings()
     company = settings.get("erp_company")
     try:
-        list_price = flt(doc.amount) + flt(doc.get("discount_amount"))
+        vat_amount = flt(doc.get("vat_amount"))
+        vat_account = settings.get("erp_vat_account")
+        # Priced before VAT. With an output VAT account set, VAT is booked on it; otherwise it stays in the line so the
+        # Sales Invoice still equals what the customer pays.
+        list_price = flt(doc.get("net_amount") or doc.amount) + flt(doc.get("discount_amount"))
+        if vat_amount and not vat_account:
+            list_price += vat_amount
         row = {
             "item_code": ensure_item(company),
             "qty": 1,
@@ -205,6 +211,7 @@ def create_sales_invoice(invoice: str) -> str | None:
                 "remarks": f"SaaS invoice {doc.name}" + (f", coupon {doc.coupon}" if doc.get("coupon") else ""),
                 "items": [row],
                 **({"apply_discount_on": "Net Total", "discount_amount": flt(doc.get("discount_amount"))} if flt(doc.get("discount_amount")) else {}),
+                **({"taxes": [{"charge_type": "On Net Total", "account_head": vat_account, "rate": flt(doc.get("vat_rate")), "description": f"VAT {flt(doc.get('vat_rate')):g}%"}]} if vat_amount and vat_account else {}),
             }
         )
         sales_invoice.insert(ignore_permissions=True)

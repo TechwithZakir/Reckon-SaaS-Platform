@@ -237,7 +237,7 @@ class DuesGateTests(unittest.TestCase):
                 ("SaaS Payment", "SUB-1", "Co", "Pending Verification"),
             )
             self.assertEqual((values["gateway_provider"], values["gateway_reference"], values["amount"]),
-                             ("bKash", "TRX9", 500))
+                             ("bKash", "TRX9", 525.0))  # the 500 Taka price plus 5% VAT
 
     def test_open_payment_is_updated_not_duplicated(self):
         with platform_modules("saas") as (frappe, (saas,)):
