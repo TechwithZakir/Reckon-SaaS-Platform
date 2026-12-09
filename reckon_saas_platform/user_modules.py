@@ -22,7 +22,21 @@ def modules_given(user: str, company: str) -> set[str] | None:
         "Tenant Module Access", filters={"parenttype": "Tenant User Assignment", "parent": assignment.name},
         pluck="module", parent_doctype="Tenant User Assignment", ignore_permissions=True,
     )
-    return set(rows) or None
+    return with_followers(set(rows), _follows_map()) if rows else None
+
+
+def with_followers(given: set[str], follows: dict[str, str]) -> set[str]:
+    """Add the add-on modules that follow a module the person was given (POS follows ReckonBooks).
+
+    An add-on has no team-page tick of its own: whoever has the module it follows has it once the company holds it.
+    """
+    return given | {key for key, parent in follows.items() if parent in given}
+
+
+def _follows_map() -> dict[str, str]:
+    from reckon_saas_platform.module_registry import get_saas_modules
+
+    return {m.get("key"): m.get("follows") for m in get_saas_modules() if m.get("key") and m.get("follows")}
 
 
 def user_has_module(user: str, company: str, module_key: str) -> bool:

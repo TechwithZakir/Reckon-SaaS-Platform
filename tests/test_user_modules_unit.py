@@ -24,6 +24,16 @@ class NarrowTests(unittest.TestCase):
         self.assertEqual(self.um.narrow(["distribution"], {"crm"}), [])
 
 
+class FollowerTests(unittest.TestCase):
+    def test_an_addon_follows_the_module_it_belongs_to(self):
+        with platform_modules("user_modules") as (_frappe, (um,)):
+            with_followers = um.with_followers
+        follows = {"pos": "accounts"}
+        self.assertEqual(with_followers({"accounts"}, follows), {"accounts", "pos"})
+        self.assertEqual(with_followers({"crm"}, follows), {"crm"})
+        self.assertEqual(with_followers({"accounts", "pos"}, follows), {"accounts", "pos"})
+
+
 class LandingTests(unittest.TestCase):
     def setUp(self):
         with platform_modules("user_modules") as (_frappe, (um,)):
