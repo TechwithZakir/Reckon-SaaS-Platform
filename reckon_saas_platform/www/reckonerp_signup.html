@@ -153,6 +153,9 @@
   .rk-pos .rk-plan:hover .rk-plan-body { border-color: #ffbf47; }
   .rk-pos .rk-plan input:checked + .rk-plan-body { border-color: #f5a623; background: rgba(245, 166, 35, .28); }
   .rk-pos .rk-plan-name { color: #ffbf47; }
+  .rk-service { border: 1px solid #f5a623; background: rgba(245, 166, 35, .14); box-shadow: 0 0 0 1px rgba(245, 166, 35, .35); border-radius: 12px; padding: 12px 14px; }
+  .rk-service > label { color: #ffbf47; font-weight: 700; }
+  .rk-service select { border-color: #f5a623; }
   .rk-total { border: 1px solid rgba(128,128,128,.4); border-radius: 12px; padding: 12px 14px; }
   .rk-total-row { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: 14px; }
   .rk-total-sum { border-top: 1px solid rgba(128,128,128,.4); margin-top: 6px; padding-top: 8px; font-size: 16px; }
@@ -477,7 +480,7 @@
                 <span class="rk-plan-body"><span class="rk-plan-name">Add Point of Sale (POS)</span><small class="rk-start-hint" data-pos-price></small></span></label>
             </div>
 
-            {% if service_options %}<div class="rk-field" data-service-group hidden>
+            {% if service_options %}<div class="rk-field rk-service" data-service-group hidden>
               <label for="service_package">Implementation and training (optional, one-time)</label>
               <select id="service_package" name="service_package">
                 <option value="" data-bdt="0" data-usd="0">No implementation or training</option>
