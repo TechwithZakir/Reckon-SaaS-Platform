@@ -63,6 +63,7 @@ def create_invoice(subscription_name: str, period_start: str | None = None, due_
     discount = min(discount, price)
     from reckon_saas_platform import vat
 
+    pos_amount = _pos_amount(subscription)
     # An implementation / training package is charged once, on the first invoice.
     service = 0.0 if period_start else float(subscription.get("service_amount") or 0)
     net, vat_amount, total = vat.with_vat(price - discount + service, subscription.get("currency"), vat.configured_rate())
@@ -89,6 +90,7 @@ def create_invoice(subscription_name: str, period_start: str | None = None, due_
             "vat_amount": vat_amount,
             "coupon": subscription.get("coupon") if discount else None,
             "discount_amount": discount,
+            "pos_amount": pos_amount,
             "service_label": subscription.get("service_label") if service else None,
             "service_amount": service,
             "status": "Unpaid",
@@ -97,6 +99,16 @@ def create_invoice(subscription_name: str, period_start: str | None = None, due_
     )
     invoice.insert(ignore_permissions=True)
     return invoice
+
+
+def _pos_amount(subscription) -> float:
+    """The POS add-on's share of the subscription price, shown as its own invoice line."""
+    if not subscription.get("pos_addon"):
+        return 0.0
+    from reckon_saas_platform import pos_addon
+
+    plan = frappe.db.get_value("SaaS Plan", subscription.get("plan"), ["pos_addon_price", "pos_addon_yearly_price", "yearly_months_charged"], as_dict=True)
+    return float(pos_addon.addon_price(plan, subscription.get("billing_cycle")) if plan else 0)
 
 
 def _owner(subscription) -> dict:
@@ -179,7 +191,9 @@ def invoice_context(invoice, pdf: bool = False) -> dict:
         "billing_cycle": invoice.get("billing_cycle") or "Monthly",
         "amount_text": money(invoice.amount, invoice.currency),
         "discount": float(invoice.get("discount_amount") or 0),
-        "list_amount_text": money(float(invoice.get("net_amount") or invoice.amount or 0) - float(invoice.get("service_amount") or 0) + float(invoice.get("discount_amount") or 0), invoice.currency),
+        "list_amount_text": money(float(invoice.get("net_amount") or invoice.amount or 0) - float(invoice.get("service_amount") or 0) - float(invoice.get("pos_amount") or 0) + float(invoice.get("discount_amount") or 0), invoice.currency),
+        "pos": float(invoice.get("pos_amount") or 0),
+        "pos_text": money(invoice.get("pos_amount") or 0, invoice.currency),
         "service": float(invoice.get("service_amount") or 0),
         "service_label": invoice.get("service_label") or "Implementation and training",
         "service_text": money(invoice.get("service_amount") or 0, invoice.currency),
