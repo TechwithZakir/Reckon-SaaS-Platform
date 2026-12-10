@@ -841,6 +841,10 @@ EXPERTISE = (
 
 HOME_FAQS = (
     (
+        "What does an AI-powered ERP that understands, decides and acts mean?",
+        "It means the AI is part of the work, not a separate chatbot. ReckonERP understands your own records and questions, decides what to suggest next, such as a follow-up, a reorder or an overdue reminder, and acts on it once you approve. It works inside each person's permissions and your company's private workspace, and nothing changes in your books until a person reviews it.",
+    ),
+    (
         "What is Aura AI Assistance and how does it help me set up and use ReckonERP myself?",
         "Aura AI Assistance is the agentic support, included in every plan of every module. Ask it how to set up your company, import your data, create an invoice or run a report, and it answers from the product's own guides and shows the steps, so you can get live and keep going without waiting for a person. It works inside your own permissions, and nothing changes in your records until you review and approve it.",
     ),
@@ -1589,13 +1593,13 @@ def home_page(base: str, modules: list[dict], integrations=None, profiles=None, 
 
     latest = (blog.get_articles() if articles is None else articles)[:4]
     description = (
-        "Cloud ERP, CRM, HR and payroll, distribution management and AI agent automation for "
-        "growing businesses in Bangladesh and worldwide. Start online today."
+        "AI-powered cloud ERP, CRM, HR and payroll for Bangladesh and worldwide. Your ERP "
+        "understands your business, decides what is next and acts. Start online today."
     )
     return make_page(
         base,
         path=HOME,
-        title="ReckonERP: Cloud ERP, CRM and AI Agents in Bangladesh",
+        title="ReckonERP: AI-Powered ERP and CRM in Bangladesh",
         description=description,
         h1="Your AI-Powered ERP: Understands, Decides & Acts.",
         faqs=HOME_FAQS,
@@ -1943,9 +1947,9 @@ def llms_txt(base: str, modules: list[dict], integrations=None) -> str:
     lines = [
         f"# {SITE_NAME}",
         "",
-        "> ReckonERP is a multi-tenant cloud ERP for growing businesses worldwide, with deep support for Bangladesh, built on "
-        "ERPNext. Companies sign up online, subscribe to the modules they need and work in "
-        "their own private workspace, with multi-language support.",
+        "> ReckonERP is an AI-powered, multi-tenant cloud ERP for growing businesses worldwide, with deep support for Bangladesh, built on "
+        "ERPNext. The AI understands a company's own records, decides what to suggest next and acts once a person approves. Companies sign up online, "
+        "subscribe to the modules they need and work in their own private workspace, with multi-language support.",
         "",
         "## Modules",
         "",

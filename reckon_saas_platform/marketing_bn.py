@@ -262,8 +262,10 @@ BN = {
     "Trading business ERP software in Bangladesh": "বাংলাদেশে ট্রেডিং ব্যবসার ERP সফটওয়্যার",
     "FMCG distribution software in Bangladesh": "বাংলাদেশে FMCG ডিস্ট্রিবিউশন সফটওয়্যার",
     # --- page titles, descriptions and headings ---
-    "ReckonERP: Cloud ERP, CRM and AI Agents in Bangladesh": "ReckonERP: বাংলাদেশে Cloud ERP, CRM ও AI Agent",
-    "Cloud ERP, CRM, HR and payroll, distribution management and AI agent automation for growing businesses in Bangladesh and worldwide. Start online today.": "বাংলাদেশ ও বিশ্বজুড়ে বর্ধনশীল ব্যবসার জন্য Cloud ERP, CRM, HR ও Payroll, Distribution Management এবং AI Agent Automation। আজই অনলাইনে শুরু করুন।",
+    "What does an AI-powered ERP that understands, decides and acts mean?": "AI-চালিত ERP যে বোঝে, সিদ্ধান্ত দেয় ও কাজ করে—এর মানে কী?",
+    "It means the AI is part of the work, not a separate chatbot. ReckonERP understands your own records and questions, decides what to suggest next, such as a follow-up, a reorder or an overdue reminder, and acts on it once you approve. It works inside each person's permissions and your company's private workspace, and nothing changes in your books until a person reviews it.": "এর মানে AI আলাদা চ্যাটবট নয়, কাজেরই অংশ। ReckonERP আপনার নিজের রেকর্ড ও প্রশ্ন বোঝে, পরবর্তী করণীয় ঠিক করে—যেমন ফলো-আপ, রিঅর্ডার বা বকেয়ার তাগাদা—এবং আপনি অনুমোদন দিলে তা করে। এটি প্রতিটি ব্যবহারকারীর অনুমতির মধ্যে ও আপনার কোম্পানির নিজস্ব Workspaceে কাজ করে; কেউ যাচাই না করা পর্যন্ত আপনার হিসাবে কিছু বদলায় না।",
+    "ReckonERP: AI-Powered ERP and CRM in Bangladesh": "ReckonERP: বাংলাদেশে AI-চালিত ERP ও CRM",
+    "AI-powered cloud ERP, CRM, HR and payroll for Bangladesh and worldwide. Your ERP understands your business, decides what is next and acts. Start online today.": "বাংলাদেশ ও বিশ্বজুড়ে AI-চালিত Cloud ERP, CRM, HR ও Payroll। আপনার ERP আপনার ব্যবসা বোঝে, পরবর্তী সিদ্ধান্ত নেয় এবং কাজও করে। আজই অনলাইনে শুরু করুন।",
     "ERP, CRM and AI features for Bangladesh | ReckonERP": "বাংলাদেশের জন্য ERP, CRM ও AI ফিচার | ReckonERP",
     "Every ReckonERP feature: cloud ERP signup, separate company workspaces, plans and billing, multi-language support, AI assistant, CRM and integrations.": "ReckonERP-এর সব ফিচার: Cloud ERP সাইন আপ, আলাদা কোম্পানি Workspace, Plan ও বিলিং, বাংলা সাপোর্ট, AI অ্যাসিস্ট্যান্ট, CRM ও Integration।",
     "Everything the ReckonERP platform does": "ReckonERP প্ল্যাটফর্ম যা যা করতে পারে",
