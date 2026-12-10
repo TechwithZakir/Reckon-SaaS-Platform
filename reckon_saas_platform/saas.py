@@ -1545,10 +1545,10 @@ def _service_terms(label, currency) -> dict:
     """The chosen implementation and training package, priced from Settings; only Taka plans carry one."""
     from reckon_saas_platform import services
 
-    option = services.find(label) if (currency or "") == services.CURRENCY else None
+    option = services.find(label, currency)
     if label and str(label).strip() and not option:
         frappe.throw(_("Please choose a listed implementation and training option."), SignupValidationError)
-    return {"service_label": option["label"], "service_amount": option["amount"]} if option else {}
+    return {"service_label": option["label"], "service_amount": services.amount_in(option, currency)} if option else {}
 
 
 def _plan_offers_pos(plan_name: str) -> bool:

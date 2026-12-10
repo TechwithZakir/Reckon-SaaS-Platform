@@ -480,8 +480,8 @@
             {% if service_options %}<div class="rk-field" data-service-group hidden>
               <label for="service_package">Implementation and training (optional, one-time)</label>
               <select id="service_package" name="service_package">
-                <option value="" data-amount="0">No implementation or training</option>
-                {% for o in service_options %}<option value="{{ o.label|e }}" data-amount="{{ o.amount }}">{{ o.label|e }} &mdash; &#2547;{{ "{:,.0f}".format(o.amount) }}</option>{% endfor %}
+                <option value="" data-bdt="0" data-usd="0">No implementation or training</option>
+                {% for o in service_options %}<option value="{{ o.label|e }}" data-bdt="{{ o.amount }}" data-usd="{{ o.usd or 0 }}">{{ o.label|e }}</option>{% endfor %}
               </select>
             </div>{% endif %}
 
@@ -729,16 +729,28 @@
       const chosen = document.querySelector('input[name="plan"]:checked');
       if (!totalBox) return;
       if (!chosen) { totalBox.hidden = true; if (serviceGroup) serviceGroup.hidden = true; return; }
-      const label = chosen.closest("label");
-      const cur = label.getAttribute("data-cur") || chosen.getAttribute("data-cur") || "";
-      const symbol = label.getAttribute("data-symbol") || "";
-      const plan = parseFloat(label.getAttribute("data-amount")) || 0;
+            const cur = chosen.getAttribute("data-cur") || "";
+      const symbol = chosen.getAttribute("data-symbol") || "";
+      const plan = parseFloat(chosen.getAttribute("data-amount")) || 0;
       const posOn = posBox && posBox.checked && !document.querySelector("[data-pos-group]").hidden;
-      const pos = posOn ? parseFloat(label.getAttribute("data-pos-amount")) || 0 : 0;
+      const pos = posOn ? parseFloat(chosen.getAttribute("data-pos-amount")) || 0 : 0;
       const taka = cur === "BDT";
-      if (serviceGroup) { serviceGroup.hidden = !taka; if (!taka && serviceSelect) serviceSelect.value = ""; }
-      const option = serviceSelect && taka ? serviceSelect.options[serviceSelect.selectedIndex] : null;
-      const service = option ? parseFloat(option.getAttribute("data-amount")) || 0 : 0;
+      const key = taka ? "data-bdt" : cur === "USD" ? "data-usd" : "";
+      if (serviceGroup) serviceGroup.hidden = !key;
+      if (serviceSelect) {
+        // Each package is listed in the plan's own currency; one with no price in it is not offered.
+        Array.from(serviceSelect.options).forEach(function (o) {
+          const amount = key ? parseFloat(o.getAttribute(key)) || 0 : 0;
+          if (!o.value) { o.textContent = "No implementation or training"; return; }
+          o.hidden = o.disabled = !amount;
+          o.textContent = o.value + " \u2014 " + money(symbol, amount);
+        });
+        const picked = serviceSelect.options[serviceSelect.selectedIndex];
+        if (picked && picked.value && picked.disabled) serviceSelect.value = "";
+        if (!key) serviceSelect.value = "";
+      }
+      const option = serviceSelect && key ? serviceSelect.options[serviceSelect.selectedIndex] : null;
+      const service = option && option.value ? parseFloat(option.getAttribute(key)) || 0 : 0;
       const net = plan + pos + service;
       const rate = taka ? parseFloat(totalBox.getAttribute("data-vat")) || 0 : 0;
       const vat = Math.round(net * rate) / 100;

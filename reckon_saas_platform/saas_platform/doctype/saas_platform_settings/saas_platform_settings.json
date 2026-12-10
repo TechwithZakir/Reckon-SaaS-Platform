@@ -651,7 +651,7 @@
    "fieldname": "service_packages",
    "fieldtype": "Small Text",
    "label": "Implementation and Training Options",
-   "description": "Shown on the Taka signup as a drop-down. One per line: label = amount in Taka, before VAT. Charged once, on the first invoice. Leave blank to use the standard list."
+   "description": "Optional drop-down on the signup. One per line: label = Taka amount | dollar amount (the dollar part is optional; without it the package is not offered on USD plans). Before VAT. Charged once, on the first invoice. Leave blank to use the standard list."
   },
   {
    "fieldname": "erp_vat_account",

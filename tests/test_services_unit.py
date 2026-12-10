@@ -17,11 +17,18 @@ class ServiceTests(unittest.TestCase):
     def test_default_list_has_the_four_packages(self):
         opts = self.s.parse(self.s.DEFAULT_TEXT)
         self.assertEqual([o["amount"] for o in opts], [10000, 20000, 50000, 100000])
+        self.assertEqual([o["usd"] for o in opts], [83, 167, 417, 833])
         self.assertEqual(opts[0]["label"], "Training and support (5 days)")
 
     def test_bad_lines_and_commas_are_handled(self):
         opts = self.s.parse("Setup = 1,500\nnonsense\nFree = 0\n= 5\nBig = 2500.50")
-        self.assertEqual(opts, [{"label": "Setup", "amount": 1500.0}, {"label": "Big", "amount": 2500.5}])
+        self.assertEqual(opts, [{"label": "Setup", "amount": 1500.0, "usd": None}, {"label": "Big", "amount": 2500.5, "usd": None}])
+
+    def test_a_package_without_a_dollar_price_is_not_offered_on_usd_plans(self):
+        opts = self.s.parse("Setup = 1000\nPack = 2000 | 20")
+        self.assertEqual([self.s.amount_in(o, "USD") for o in opts], [0.0, 20.0])
+        self.assertEqual([self.s.amount_in(o, "BDT") for o in opts], [1000.0, 2000.0])
+        self.assertEqual(self.s.amount_in(opts[0], "EUR"), 0.0)
 
 
 if __name__ == "__main__":
