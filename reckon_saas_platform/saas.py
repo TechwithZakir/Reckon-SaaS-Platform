@@ -198,6 +198,7 @@ def public_signup(
     start_mode: str | None = None,
     coupon_code: str | None = None,
     pos_addon: str | None = None,
+    service_package: str | None = None,
 ):
     verify_signup_captcha(captcha_token)
     registration = create_registration(
@@ -214,6 +215,7 @@ def public_signup(
         start_mode=start_mode,
         coupon_code=coupon_code,
         pos_addon=pos_addon,
+        service_package=service_package,
     )
     send_registration_verification(registration)
     # With both checks switched off there is nothing to wait for.
@@ -521,7 +523,7 @@ def submit_payment_reference(subscription: str, reference: str, provider: str | 
     row = frappe.db.get_value(
         "SaaS Subscription",
         subscription,
-        ["name", "company", "price", "discount_amount", "currency", "status"],
+        ["name", "company", "price", "discount_amount", "service_amount", "currency", "status"],
         as_dict=True,
     ) if isinstance(subscription, str) and subscription else None
     if not row or row.company != tenant.company:
@@ -1041,6 +1043,7 @@ def create_registration(
     start_mode: str | None = None,
     coupon_code: str | None = None,
     pos_addon: str | None = None,
+    service_package: str | None = None,
 ):
     """Record a signup request without touching Company or User.
 
@@ -1071,7 +1074,7 @@ def create_registration(
     if billing_cycle not in BILLING_CYCLES:
         frappe.throw(_("Please select a valid billing cycle."), SignupValidationError)
     plan_row = (
-        frappe.db.get_value("SaaS Plan", plan, ["enabled", "saas_module", "billing_cycle", "allow_yearly_payment", "yearly_months_charged"], as_dict=True)
+        frappe.db.get_value("SaaS Plan", plan, ["enabled", "saas_module", "billing_cycle", "allow_yearly_payment", "yearly_months_charged", "currency"], as_dict=True)
         if plan
         else None
     )
@@ -1115,6 +1118,7 @@ def create_registration(
         "start_mode": "Pay Now" if str(start_mode or "").strip().lower() in ("pay", "pay now", "pay_now") else "Free Trial",
         "status": "Pending Verification",
         "coupon": coupon,
+        **_service_terms(service_package, plan_row.get("currency")),
         # Ticked on a plan that offers POS; ignored on any other plan.
         "pos_addon": 1 if (str(pos_addon or "").lower() in ("1", "true", "on", "yes") and _plan_offers_pos(plan)) else 0,
         "email_verification_required": 1 if email_required else 0,
@@ -1537,6 +1541,16 @@ def _coupon_terms(coupon_code, plan_doc, cycle=None) -> dict:
     return {"coupon": row.name, "discount_amount": coupons.discount_for(row, plan.price, plan.currency)}
 
 
+def _service_terms(label, currency) -> dict:
+    """The chosen implementation and training package, priced from Settings; only Taka plans carry one."""
+    from reckon_saas_platform import services
+
+    option = services.find(label) if (currency or "") == services.CURRENCY else None
+    if label and str(label).strip() and not option:
+        frappe.throw(_("Please choose a listed implementation and training option."), SignupValidationError)
+    return {"service_label": option["label"], "service_amount": option["amount"]} if option else {}
+
+
 def _plan_offers_pos(plan_name: str) -> bool:
     from reckon_saas_platform import pos_addon
 
@@ -1562,6 +1576,8 @@ def _create_registration_subscription(doc, plan_doc, company: str, admin_user: s
             "saas_module": plan_doc.saas_module or doc.get("saas_module"),
             "covered_modules": "\n".join(plan_covered_modules(plan_doc) + (["pos"] if with_pos else [])) or None,
             "pos_addon": 1 if with_pos else 0,
+            "service_label": doc.get("service_label") or None,
+            "service_amount": float(doc.get("service_amount") or 0),
             "plan_version": plan_doc.plan_version,
             "billing_cycle": doc.billing_cycle,
             # With a trial the tenant works at once; without one Desk opens when
@@ -1690,8 +1706,8 @@ def first_payment_due(subscription, price=None) -> float:
 
     price = float(subscription.get("price") or price or 0)
     discount = float(subscription.get("discount_amount") or 0)
-    if discount and not frappe.db.exists("SaaS Payment", {"subscription": subscription.get("name"), "status": "Verified"}):
-        price = max(price - discount, 0)
+    if not frappe.db.exists("SaaS Payment", {"subscription": subscription.get("name"), "status": "Verified"}):
+        price = max(price - discount, 0) + float(subscription.get("service_amount") or 0)
     # Taka plans are listed without VAT; it is added on top of what is due.
     return vat.with_vat(price, subscription.get("currency"), vat.configured_rate())[2]
 

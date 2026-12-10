@@ -89,6 +89,7 @@
   "erp_fallback_rates",
   "section_vat",
   "bdt_vat_percent",
+  "service_packages",
   "erp_vat_account",
   "section_paddle",
   "paddle_enabled",
@@ -645,6 +646,12 @@
    "label": "VAT % on Taka Plans",
    "default": "5",
    "description": "Added on top of every BDT plan price, on the invoice and the payment due. Foreign-currency plans are charged through Paddle, which adds tax itself."
+  },
+  {
+   "fieldname": "service_packages",
+   "fieldtype": "Small Text",
+   "label": "Implementation and Training Options",
+   "description": "Shown on the Taka signup as a drop-down. One per line: label = amount in Taka, before VAT. Charged once, on the first invoice. Leave blank to use the standard list."
   },
   {
    "fieldname": "erp_vat_account",

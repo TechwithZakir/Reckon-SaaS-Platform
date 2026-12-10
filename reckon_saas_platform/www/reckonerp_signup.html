@@ -149,6 +149,13 @@
   .rk-plan:hover .rk-plan-body { border-color: #9fd3ee; }
   .rk-plan input:checked + .rk-plan-body { border-color: var(--rk-green); box-shadow: 0 0 0 3px rgba(60, 212, 0, 0.16); }
   .rk-plan input:focus-visible + .rk-plan-body { outline: 2px solid var(--rk-blue); outline-offset: 2px; }
+  .rk-pos .rk-plan-body { border-color: #f5a623; background: rgba(245, 166, 35, .14); box-shadow: 0 0 0 1px rgba(245, 166, 35, .35); }
+  .rk-pos .rk-plan:hover .rk-plan-body { border-color: #ffbf47; }
+  .rk-pos .rk-plan input:checked + .rk-plan-body { border-color: #f5a623; background: rgba(245, 166, 35, .28); }
+  .rk-pos .rk-plan-name { color: #ffbf47; }
+  .rk-total { border: 1px solid rgba(128,128,128,.4); border-radius: 12px; padding: 12px 14px; }
+  .rk-total-row { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: 14px; }
+  .rk-total-sum { border-top: 1px solid rgba(128,128,128,.4); margin-top: 6px; padding-top: 8px; font-size: 16px; }
   .rk-plan-name { font-size: 14px; font-weight: 700; display: flex; justify-content: space-between; gap: 8px; }
   .rk-plan-name::after {
     content: ""; width: 18px; height: 18px; flex: 0 0 18px; border-radius: 50%; border: 2px solid var(--rk-line);
@@ -417,7 +424,7 @@
                 <div class="rk-plans" role="radiogroup" aria-labelledby="rk-plan-label">
                   {% for plan in set.cards %}
                   <label class="rk-plan" data-plan-module="{{ plan.module }}" data-trial-days="{{ plan.trial_days }}" data-comparison='{{ plan.comparison|tojson }}'>
-                    <input type="radio" name="plan" value="{{ plan.name|e }}"{% if loop.first and first_set %} checked{% endif %} data-tier="{{ plan.tier|e }}" data-cycle="{{ plan.cycle|e }}" data-pd-name="{{ plan.plan_name|e }}" data-pd-price="{{ plan.symbol|e }}{{ plan.amount }} / {{ plan.period }}" data-pd-trial="{{ plan.trial|e }}" data-pos="{{ plan.get('pos', '')|e }}">
+                    <input type="radio" name="plan" value="{{ plan.name|e }}"{% if loop.first and first_set %} checked{% endif %} data-tier="{{ plan.tier|e }}" data-cycle="{{ plan.cycle|e }}" data-pd-name="{{ plan.plan_name|e }}" data-pd-price="{{ plan.symbol|e }}{{ plan.amount }} / {{ plan.period }}" data-pd-trial="{{ plan.trial|e }}" data-pos="{{ plan.get('pos', '')|e }}" data-pos-amount="{{ plan.get('pos_amount', 0) }}" data-amount="{{ plan.get('price', 0) }}" data-cur="{{ plan.get('cur', '')|e }}" data-symbol="{{ plan.get('symbol', '')|e }}">
                     <span class="rk-plan-body">
                       <span class="rk-plan-name">{{ plan.tier|e }}</span>
                       <span class="rk-plan-price">{{ plan.symbol|e }}{{ plan.amount }} <small>/ {{ plan.period }}</small></span>
@@ -465,9 +472,26 @@
               </div>
             </div>
 
-            <div class="rk-field" data-pos-group hidden>
+            <div class="rk-field rk-pos" data-pos-group hidden>
               <label class="rk-plan"><input type="checkbox" name="pos_addon" value="1">
                 <span class="rk-plan-body"><span class="rk-plan-name">Add Point of Sale (POS)</span><small class="rk-start-hint" data-pos-price></small></span></label>
+            </div>
+
+            {% if service_options %}<div class="rk-field" data-service-group hidden>
+              <label for="service_package">Implementation and training (optional, one-time)</label>
+              <select id="service_package" name="service_package">
+                <option value="" data-amount="0">No implementation or training</option>
+                {% for o in service_options %}<option value="{{ o.label|e }}" data-amount="{{ o.amount }}">{{ o.label|e }} &mdash; &#2547;{{ "{:,.0f}".format(o.amount) }}</option>{% endfor %}
+              </select>
+            </div>{% endif %}
+
+            <div class="rk-field rk-total" data-total hidden data-vat="{{ vat_percent }}">
+              <div class="rk-total-row"><span data-total-plan-label></span><strong data-total-plan></strong></div>
+              <div class="rk-total-row" data-total-pos-row hidden><span>Point of Sale (POS)</span><strong data-total-pos></strong></div>
+              <div class="rk-total-row" data-total-service-row hidden><span data-total-service-label></span><strong data-total-service></strong></div>
+              <div class="rk-total-row" data-total-vat-row hidden><span data-total-vat-label></span><strong data-total-vat></strong></div>
+              <div class="rk-total-row rk-total-sum"><span>Total</span><strong data-total-sum></strong></div>
+              <small class="rk-hint" data-total-note></small>
             </div>
 
             <div class="rk-field">
@@ -695,11 +719,49 @@
       const pay = startGroup.querySelector('input[value="pay"]').checked;
       submitButton.textContent = submitButton.getAttribute(pay ? "data-label-pay" : "data-label-trial") + " \u2192";
     }
+    // Running total: plan + POS + implementation package, with VAT on Taka plans.
+    const totalBox = document.querySelector("[data-total]");
+    const posBox = document.querySelector('input[name="pos_addon"]');
+    const serviceGroup = document.querySelector("[data-service-group]");
+    const serviceSelect = document.getElementById("service_package");
+    function money(symbol, value) { return symbol + value.toLocaleString("en-US", { minimumFractionDigits: value % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
+    function syncTotal() {
+      const chosen = document.querySelector('input[name="plan"]:checked');
+      if (!totalBox) return;
+      if (!chosen) { totalBox.hidden = true; if (serviceGroup) serviceGroup.hidden = true; return; }
+      const label = chosen.closest("label");
+      const cur = label.getAttribute("data-cur") || chosen.getAttribute("data-cur") || "";
+      const symbol = label.getAttribute("data-symbol") || "";
+      const plan = parseFloat(label.getAttribute("data-amount")) || 0;
+      const posOn = posBox && posBox.checked && !document.querySelector("[data-pos-group]").hidden;
+      const pos = posOn ? parseFloat(label.getAttribute("data-pos-amount")) || 0 : 0;
+      const taka = cur === "BDT";
+      if (serviceGroup) { serviceGroup.hidden = !taka; if (!taka && serviceSelect) serviceSelect.value = ""; }
+      const option = serviceSelect && taka ? serviceSelect.options[serviceSelect.selectedIndex] : null;
+      const service = option ? parseFloat(option.getAttribute("data-amount")) || 0 : 0;
+      const net = plan + pos + service;
+      const rate = taka ? parseFloat(totalBox.getAttribute("data-vat")) || 0 : 0;
+      const vat = Math.round(net * rate) / 100;
+      totalBox.hidden = false;
+      totalBox.querySelector("[data-total-plan-label]").textContent = chosen.getAttribute("data-pd-name") + " (" + (chosen.getAttribute("data-cycle") || "Monthly") + ")";
+      totalBox.querySelector("[data-total-plan]").textContent = money(symbol, plan);
+      totalBox.querySelector("[data-total-pos-row]").hidden = !pos;
+      totalBox.querySelector("[data-total-pos]").textContent = money(symbol, pos);
+      totalBox.querySelector("[data-total-service-row]").hidden = !service;
+      if (service) { totalBox.querySelector("[data-total-service-label]").textContent = option.value; totalBox.querySelector("[data-total-service]").textContent = money(symbol, service); }
+      totalBox.querySelector("[data-total-vat-row]").hidden = !vat;
+      if (vat) { totalBox.querySelector("[data-total-vat-label]").textContent = "VAT (" + rate + "%)"; totalBox.querySelector("[data-total-vat]").textContent = money(symbol, vat); }
+      totalBox.querySelector("[data-total-sum]").textContent = money(symbol, net + vat);
+      totalBox.querySelector("[data-total-note]").textContent = service ? "The implementation and training fee is charged once, with your first invoice." : "";
+    }
+    if (posBox) posBox.addEventListener("change", syncTotal);
+    if (serviceSelect) serviceSelect.addEventListener("change", syncTotal);
     // The same plan can be paid monthly or a year at once: the card chosen says which cycle the form posts.
     const cycleField = document.querySelector('input[name="billing_cycle"]');
     function syncCycle() {
       const chosen = document.querySelector('input[name="plan"]:checked');
       if (cycleField && chosen) cycleField.value = chosen.getAttribute("data-cycle") || "Monthly";
+      syncTotal();
       // Plans that let a subscriber add POS show the checkbox with its price.
       const posGroup = document.querySelector("[data-pos-group]");
       if (posGroup) {

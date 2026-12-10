@@ -63,7 +63,9 @@ def create_invoice(subscription_name: str, period_start: str | None = None, due_
     discount = min(discount, price)
     from reckon_saas_platform import vat
 
-    net, vat_amount, total = vat.with_vat(price - discount, subscription.get("currency"), vat.configured_rate())
+    # An implementation / training package is charged once, on the first invoice.
+    service = 0.0 if period_start else float(subscription.get("service_amount") or 0)
+    net, vat_amount, total = vat.with_vat(price - discount + service, subscription.get("currency"), vat.configured_rate())
     invoice = frappe.get_doc(
         {
             "doctype": DOCTYPE,
@@ -87,6 +89,8 @@ def create_invoice(subscription_name: str, period_start: str | None = None, due_
             "vat_amount": vat_amount,
             "coupon": subscription.get("coupon") if discount else None,
             "discount_amount": discount,
+            "service_label": subscription.get("service_label") if service else None,
+            "service_amount": service,
             "status": "Unpaid",
             "access_key": secrets.token_hex(16),
         }
@@ -175,7 +179,10 @@ def invoice_context(invoice, pdf: bool = False) -> dict:
         "billing_cycle": invoice.get("billing_cycle") or "Monthly",
         "amount_text": money(invoice.amount, invoice.currency),
         "discount": float(invoice.get("discount_amount") or 0),
-        "list_amount_text": money(float(invoice.get("net_amount") or invoice.amount or 0) + float(invoice.get("discount_amount") or 0), invoice.currency),
+        "list_amount_text": money(float(invoice.get("net_amount") or invoice.amount or 0) - float(invoice.get("service_amount") or 0) + float(invoice.get("discount_amount") or 0), invoice.currency),
+        "service": float(invoice.get("service_amount") or 0),
+        "service_label": invoice.get("service_label") or "Implementation and training",
+        "service_text": money(invoice.get("service_amount") or 0, invoice.currency),
         "vat": float(invoice.get("vat_amount") or 0),
         "vat_rate": float(invoice.get("vat_rate") or 0),
         "vat_text": money(invoice.get("vat_amount") or 0, invoice.currency),

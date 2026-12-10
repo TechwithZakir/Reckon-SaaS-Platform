@@ -45,6 +45,10 @@ def get_context(context):
     context.plans, context.plan_groups = get_signup_plans(context.selected_module, _requested_currency())
     module_names = {group["module"]: group["module_name"] for group in context.plan_groups}
     context.plan_cards = [_plan_card(plan, context.t, module_names) for plan in context.plans]
+    from reckon_saas_platform import services, vat
+
+    context.service_options = services.options()
+    context.vat_percent = vat.vat_rate("BDT", vat.configured_rate())
     context.requested_currency = _requested_currency()
     context.plan_currencies = sorted({c["cur"] for c in context.plan_cards if c["cur"]}, key=lambda c: (c != (context.requested_currency or "BDT"), c != "BDT", c))
     context.plan_cycles = [c for c in ("Monthly", "Quarterly", "Yearly") if any(card["cycle"] == c for card in context.plan_cards)]
@@ -152,9 +156,18 @@ def _plan_card(plan, t: dict, module_names: dict | None = None) -> dict:
         "amount": amount,
         "price": price,
         "pos": _pos_text(plan, currency),
+        "pos_amount": _pos_amount(plan),
         "period": t.get(plan.get("billing_cycle") or "Monthly", ""),
         "features": [line.strip() for line in (plan.get("features") or "").splitlines() if line.strip()],
     }
+
+
+def _pos_amount(plan) -> float:
+    from reckon_saas_platform import pos_addon
+
+    if not pos_addon.offered(plan):
+        return 0.0
+    return pos_addon.addon_price(plan, plan.get("pos_cycle") or plan.get("billing_cycle") or "Monthly")
 
 
 def _pos_text(plan, currency: str) -> str:

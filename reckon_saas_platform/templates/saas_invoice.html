@@ -41,7 +41,8 @@ td,th{padding:8px 6px;vertical-align:top;text-align:left}
     <tr><th>Description</th><th>Period</th><th class="right">Amount</th></tr>
     <tr><td>{{ description|e }}<br><span class="muted">{{ billing_cycle|e }} subscription</span></td>
         <td>{{ invoice.period_start|e }} to {{ invoice.period_end|e }}</td>
-        <td class="right">{{ list_amount_text|e if (discount or vat) else amount_text|e }}</td></tr>
+        <td class="right">{{ list_amount_text|e if (discount or vat or service) else amount_text|e }}</td></tr>
+    {% if service %}<tr><td colspan="2">{{ service_label|e }} <span class="muted">(one-time)</span></td><td class="right">{{ service_text|e }}</td></tr>{% endif %}
     {% if discount %}<tr><td colspan="2" class="right">Coupon {{ invoice.coupon|e }}</td><td class="right">&minus;{{ discount_text|e }}</td></tr>{% endif %}
     {% if vat %}<tr><td colspan="2" class="right">Amount before VAT</td><td class="right">{{ net_text|e }}</td></tr>
     <tr><td colspan="2" class="right">VAT ({{ "%g"|format(vat_rate) }}%)</td><td class="right">{{ vat_text|e }}</td></tr>{% endif %}
