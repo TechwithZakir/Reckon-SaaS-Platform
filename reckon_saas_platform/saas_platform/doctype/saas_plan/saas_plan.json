@@ -26,6 +26,10 @@
   "allow_yearly_payment",
   "yearly_months_charged",
   "yearly_price",
+  "section_pos_addon",
+  "allow_pos_addon",
+  "pos_addon_price",
+  "pos_addon_yearly_price",
   "section_comparison",
   "comparison_features",
   "section_paddle",
@@ -182,6 +186,32 @@
    "depends_on": "eval:doc.allow_yearly_payment",
    "options": "currency",
    "description": "Monthly price times the months charged. Worked out when you save."
+  },
+  {
+   "fieldname": "section_pos_addon",
+   "fieldtype": "Section Break",
+   "label": "POS Add-on"
+  },
+  {
+   "fieldname": "allow_pos_addon",
+   "fieldtype": "Check",
+   "label": "Subscribers Can Add POS",
+   "description": "Shows a checkbox on the subscription page. A subscriber who ticks it gets Point of Sale on top of this plan, at the add-on price below."
+  },
+  {
+   "fieldname": "pos_addon_price",
+   "fieldtype": "Currency",
+   "label": "POS Add-on Price (per month)",
+   "options": "currency",
+   "depends_on": "allow_pos_addon"
+  },
+  {
+   "fieldname": "pos_addon_yearly_price",
+   "fieldtype": "Currency",
+   "label": "POS Add-on Price (per year)",
+   "options": "currency",
+   "depends_on": "allow_pos_addon",
+   "description": "Leave blank to use the monthly add-on price times the months charged for a year."
   },
   {
    "fieldname": "section_comparison",

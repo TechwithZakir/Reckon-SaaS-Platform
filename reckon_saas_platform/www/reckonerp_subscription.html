@@ -42,6 +42,10 @@
                     {% if sub.payment %}<div class="rs-portal__row"><span>Last payment</span><strong>{{ sub.payment.status|e }}{% if sub.payment.gateway_reference %} · {{ sub.payment.gateway_reference|e }}{% endif %}</strong></div>{% endif %}
           {% if sub.paddle and sub.paddle.status_label %}<div class="rs-portal__row"><span>Card</span><strong>{{ sub.paddle.status_label|e }}{% if sub.paddle.scheduled_change %} · {{ sub.paddle.scheduled_change|e }}{% endif %}</strong></div>{% endif %}
         </div>
+        {% if sub.pos and can_add_modules %}
+        <label class="rs-portal__row" style="cursor:pointer"><span><input type="checkbox" data-pos-addon="{{ sub.name|e }}"{% if sub.pos.on %} checked{% endif %}> Add Point of Sale (POS)</span><strong>+ {{ sub.pos.currency|e }} {{ "%g"|format(sub.pos.price) }} / {{ sub.pos.cycle|e }}</strong></label>
+        <div class="rs-portal__message" role="status" data-pos-message></div>
+        {% elif sub.pos and sub.pos.on %}<div class="rs-portal__row"><span>Point of Sale</span><strong>Included</strong></div>{% endif %}
         {% if sub.card_payment or (sub.paddle and sub.paddle.can_manage) %}
         <div class="rs-portal__form" data-card-subscription="{{ sub.name|e }}">
           {% if sub.card_payment %}<div class="rs-portal__label">Pay by card (recommended)</div>
@@ -229,7 +233,31 @@
         }
       });
     });
-        document.querySelectorAll("[data-pay-subscription]").forEach(function (form) {
+        document.querySelectorAll("[data-pos-addon]").forEach(function (box) {
+      box.addEventListener("change", async function () {
+        const message = box.closest("article").querySelector("[data-pos-message]");
+        const body = new FormData();
+        body.append("subscription", box.getAttribute("data-pos-addon"));
+        body.append("enabled", box.checked ? "1" : "0");
+        box.disabled = true;
+        try {
+          const response = await fetch("/api/method/reckon_saas_platform.pos_addon.set_pos_addon", { method: "POST", body: body, credentials: "same-origin", headers: { "X-Frappe-CSRF-Token": csrfToken(), Accept: "application/json" } });
+          const payload = await response.json().catch(function () { return {}; });
+          if (!response.ok || payload.exc_type) {
+            let text = "Could not change the add-on.";
+            try { text = JSON.parse(payload._server_messages).map(function (m) { return JSON.parse(m).message; }).join(" "); } catch (error) { /* default */ }
+            throw new Error(text);
+          }
+          location.reload();
+        } catch (error) {
+          box.checked = !box.checked;
+          message.className = "rs-portal__message is-error";
+          message.textContent = error.message;
+          box.disabled = false;
+        }
+      });
+    });
+    document.querySelectorAll("[data-pay-subscription]").forEach(function (form) {
       form.addEventListener("submit", async function (event) {
         event.preventDefault();
         const message = form.querySelector(".rs-portal__message");

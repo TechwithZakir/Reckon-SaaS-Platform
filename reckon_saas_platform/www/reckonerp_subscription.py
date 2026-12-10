@@ -120,6 +120,12 @@ def _is_company_admin(company: str) -> bool:
     )
 
 
+def _pos_offer(row: dict):
+    from reckon_saas_platform.pos_addon import offer_for
+
+    return offer_for(row)
+
+
 def subscription_card(row: dict) -> dict:
     """One module's subscription as the page shows it."""
     billing = row.get("billing") or {}
@@ -157,6 +163,7 @@ def subscription_card(row: dict) -> dict:
         # Filled in by _add_card_payment for company admins when Paddle is set up.
         "card_payment": False,
         "paddle": {},
+        "pos": _pos_offer(row),
     }
 
 

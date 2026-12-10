@@ -11,6 +11,7 @@
   "company_admin",
   "plan",
   "saas_module",
+  "pos_addon",
   "plan_version",
   "billing_cycle",
   "status",
@@ -70,6 +71,13 @@
    "fieldtype": "Small Text",
    "label": "Also covers modules",
    "description": "Extra SaaS Module keys this subscription covers, one per line."
+  },
+  {
+   "fieldname": "pos_addon",
+   "fieldtype": "Check",
+   "label": "POS Add-on",
+   "read_only": 1,
+   "description": "The subscriber added Point of Sale to this plan. Its price is part of Price."
   },
   {
    "fieldname": "plan_version",

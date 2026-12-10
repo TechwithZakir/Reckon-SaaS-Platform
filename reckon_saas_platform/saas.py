@@ -956,6 +956,7 @@ def get_company_module_subscriptions(company: str) -> list[dict]:
             "trial_end_date",
             "grace_until",
             "grace_days",
+            "pos_addon",
         ],
         order_by="creation desc",
         ignore_permissions=True,
