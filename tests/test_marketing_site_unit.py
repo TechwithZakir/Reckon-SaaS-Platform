@@ -705,8 +705,8 @@ class MarketingRenderTests(unittest.TestCase):
             page = marketing.home_page(BASE, modules)
             html = self._render("index", page, modules, marketing)
             asset_root = PKG / "public" / "images"
-        self.assertEqual(page["h1"], "Your ERP, now with an AI that reads every ledger.")
-        self.assertIn("an AI that reads every ledger.", html)
+        self.assertEqual(page["h1"], "Your AI-Powered ERP: Understands, Decides & Acts.")
+        self.assertIn("Understands, Decides &amp; Acts.", html)
         self.assertIn("Invoices, orders, stock and people", html)
         self.assertIn("prefers-color-scheme: dark", html)
         self.assertIn("marketing-hero-dark.webp", html)

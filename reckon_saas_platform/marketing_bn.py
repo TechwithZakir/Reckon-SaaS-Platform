@@ -114,8 +114,8 @@ BN = {
     "{name} plans and pricing": "{name}-এর Plan ও মূল্য",
     "See all plans": "সব Plan দেখুন",
     # --- home page ---
-    "Your ERP, now with": "আপনার ERP, এখন",
-    "an AI that reads every ledger.": "সব লেজার পড়তে পারে এমন AI-এর সাথে।",
+    "Your AI-Powered ERP:": "আপনার ERP, এখন AI-চালিত—",
+    "Understands, Decides &amp; Acts.": "বোঝে, সিদ্ধান্ত দেয়, কাজও করে।",
     "Invoices, orders, stock and people &mdash; one calm, glass-clear workspace.": "ইনভয়েস, অর্ডার, স্টক আর মানুষের হিসাব &mdash; সবই এক পরিচ্ছন্ন, স্বচ্ছ Workspace-এ।",
     "AI built into ERP, CRM and automation": "ERP, CRM ও Automation-এর ভেতরেই AI",
     "Private workspace for every company, with multi-language support": "প্রতিটি কোম্পানির জন্য আলাদা Workspace, নিজের ভাষায় ব্যবহার করুন",

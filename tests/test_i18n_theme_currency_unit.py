@@ -203,7 +203,7 @@ class BanglaPageTests(unittest.TestCase):
         self.assertIn(f'<link rel="canonical" href="{BASE}/bn">', html)
         for needle in (f'hreflang="en" href="{BASE}/"', f'hreflang="bn" href="{BASE}/bn"', f'hreflang="x-default" href="{BASE}/"', 'property="og:locale" content="bn_BD"'):
             self.assertIn(needle, html, needle)
-        for needle in ("মডিউল", "সাইন আপ", "লগইন", "ERP Module", "আপনার ERP, এখন", "সব লেজার পড়তে পারে এমন AI-এর সাথে"):
+        for needle in ("মডিউল", "সাইন আপ", "লগইন", "ERP Module", "আপনার ERP, এখন AI-চালিত", "বোঝে, সিদ্ধান্ত দেয়, কাজও করে"):
             self.assertIn(needle, html, needle)
         self.assertEqual(len(re.findall(r"<h1[ >]", html)), 1)
         self.assertTrue(BENGALI.search(page["title"]) and BENGALI.search(page["description"]))
