@@ -197,6 +197,7 @@ def public_signup(
     owner_password_confirm: str | None = None,
     start_mode: str | None = None,
     coupon_code: str | None = None,
+    pos_addon: str | None = None,
 ):
     verify_signup_captcha(captcha_token)
     registration = create_registration(
@@ -212,6 +213,7 @@ def public_signup(
         owner_password_confirm=owner_password_confirm or "",
         start_mode=start_mode,
         coupon_code=coupon_code,
+        pos_addon=pos_addon,
     )
     send_registration_verification(registration)
     # With both checks switched off there is nothing to wait for.
@@ -1038,6 +1040,7 @@ def create_registration(
     owner_password_confirm: str | None = None,
     start_mode: str | None = None,
     coupon_code: str | None = None,
+    pos_addon: str | None = None,
 ):
     """Record a signup request without touching Company or User.
 
@@ -1112,6 +1115,8 @@ def create_registration(
         "start_mode": "Pay Now" if str(start_mode or "").strip().lower() in ("pay", "pay now", "pay_now") else "Free Trial",
         "status": "Pending Verification",
         "coupon": coupon,
+        # Ticked on a plan that offers POS; ignored on any other plan.
+        "pos_addon": 1 if (str(pos_addon or "").lower() in ("1", "true", "on", "yes") and _plan_offers_pos(plan)) else 0,
         "email_verification_required": 1 if email_required else 0,
         "email_verified": 0 if email_required else 1,
         "email_verification_hash": _hash_token(token) if token else None,
@@ -1532,9 +1537,17 @@ def _coupon_terms(coupon_code, plan_doc, cycle=None) -> dict:
     return {"coupon": row.name, "discount_amount": coupons.discount_for(row, plan.price, plan.currency)}
 
 
+def _plan_offers_pos(plan_name: str) -> bool:
+    from reckon_saas_platform import pos_addon
+
+    return pos_addon.offered(frappe.db.get_value("SaaS Plan", plan_name, ["allow_pos_addon", "pos_addon_price"], as_dict=True))
+
+
 def _create_registration_subscription(doc, plan_doc, company: str, admin_user: str):
+    from reckon_saas_platform import pos_addon
     from reckon_saas_platform.plan_billing import variant_of
 
+    with_pos = bool(doc.get("pos_addon")) and pos_addon.offered(plan_doc)
     start = nowdate()
     trial_days = max(cint(plan_doc.get("trial_days")), 0)
     if doc.get("start_mode") == "Pay Now":
@@ -1547,7 +1560,8 @@ def _create_registration_subscription(doc, plan_doc, company: str, admin_user: s
             "company_admin": admin_user,
             "plan": plan_doc.name,
             "saas_module": plan_doc.saas_module or doc.get("saas_module"),
-            "covered_modules": "\n".join(plan_covered_modules(plan_doc)) or None,
+            "covered_modules": "\n".join(plan_covered_modules(plan_doc) + (["pos"] if with_pos else [])) or None,
+            "pos_addon": 1 if with_pos else 0,
             "plan_version": plan_doc.plan_version,
             "billing_cycle": doc.billing_cycle,
             # With a trial the tenant works at once; without one Desk opens when
@@ -1555,7 +1569,7 @@ def _create_registration_subscription(doc, plan_doc, company: str, admin_user: s
             "status": "Trial" if trial_days else "Pending",
             "trial_end_date": add_days(start, trial_days - 1) if trial_days else None,
             "grace_days": max(cint(plan_doc.get("grace_days")), 0),
-            "price": variant_of(plan_doc, doc.billing_cycle).price,
+            "price": float(variant_of(plan_doc, doc.billing_cycle).price or 0) + (pos_addon.addon_price(plan_doc, doc.billing_cycle) if with_pos else 0),
             "currency": plan_doc.currency,
             "start_date": start,
             **_coupon_terms(doc.get("coupon"), plan_doc, doc.billing_cycle),

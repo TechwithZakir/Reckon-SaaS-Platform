@@ -151,15 +151,29 @@ def _plan_card(plan, t: dict, module_names: dict | None = None) -> dict:
         "symbol": CURRENCY_SYMBOLS.get(currency, currency),
         "amount": amount,
         "price": price,
+        "pos": _pos_text(plan, currency),
         "period": t.get(plan.get("billing_cycle") or "Monthly", ""),
         "features": [line.strip() for line in (plan.get("features") or "").splitlines() if line.strip()],
     }
+
+
+def _pos_text(plan, currency: str) -> str:
+    """"+৳200 / Monthly" when the plan lets a subscriber add POS, else an empty string."""
+    from reckon_saas_platform import pos_addon
+
+    if not pos_addon.offered(plan):
+        return ""
+    cycle = plan.get("pos_cycle") or plan.get("billing_cycle") or "Monthly"
+    amount = pos_addon.addon_price(plan, cycle)
+    text = f"{amount:,.0f}" if amount == int(amount) else f"{amount:,.2f}"
+    return f"+{CURRENCY_SYMBOLS.get(currency, currency)}{text} / {cycle}"
 
 
 def _yearly_option(plan) -> dict:
     """The yearly way to pay a Monthly plan: the same plan, priced for the year."""
     option = frappe._dict(plan)
     option.update(billing_cycle="Yearly", price=plan.get("yearly_price"), yearly_months=cint(plan.get("yearly_months_charged")))
+    option["pos_cycle"] = "Yearly"
     return option
 
 
@@ -233,11 +247,13 @@ def get_signup_plans(module_key: str | None = None, currency: str | None = None)
     module's other billing periods bundled in with them. Every plan the module sells is returned, in
     every currency and billing period, grouped on the page instead.
     """
+    from reckon_saas_platform.module_registry import addon_keys
+
     modules = {
         row.name: row.module_name
         for row in frappe.get_all(
             "SaaS Module",
-            filters={"enabled": 1},
+            filters={"enabled": 1, "name": ["not in", list(addon_keys()) or [""]]},
             fields=["name", "module_name"],
             order_by="module_name asc",
             ignore_permissions=True,
@@ -264,6 +280,9 @@ def get_signup_plans(module_key: str | None = None, currency: str | None = None)
                 "allow_yearly_payment",
                 "yearly_months_charged",
                 "yearly_price",
+                "allow_pos_addon",
+                "pos_addon_price",
+                "pos_addon_yearly_price",
             ],
             order_by="price asc",
             ignore_permissions=True,

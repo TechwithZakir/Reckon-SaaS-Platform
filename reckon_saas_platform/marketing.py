@@ -1239,6 +1239,8 @@ def get_modules() -> list[dict]:
     for definition in get_saas_modules():
         key = definition.get("key")
         record = records.get(key)
+        if definition.get("addon_of"):
+            continue  # an add-on is ticked on its parent's plan, not sold as a module
         if not key or key in seen or (record is not None and not record.get("enabled")):
             continue
         seen.add(key)

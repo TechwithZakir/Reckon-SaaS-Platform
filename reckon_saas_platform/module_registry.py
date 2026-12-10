@@ -19,6 +19,14 @@ def get_saas_modules() -> list[frappe._dict]:
     return [m for m in modules if not m.get("bundle")] + [m for m in modules if m.get("bundle")]
 
 
+def addon_keys() -> set[str]:
+    """Modules that are an add-on to another (POS): never sold, listed or picked as a product of their own."""
+    try:
+        return {m.get("key") for m in get_saas_modules() if m.get("addon_of")}
+    except Exception:  # hooks unavailable: nothing is hidden
+        return set()
+
+
 def get_default_module() -> frappe._dict | None:
     modules = get_saas_modules()
     return modules[0] if modules else None
