@@ -565,6 +565,42 @@ class TenantAuditTests(unittest.TestCase):
                          [("Some Settings", "no permission rule")])
 
 
+class ReckonRailsCarryTheNavigationTests(unittest.TestCase):
+    """The apps the Reckon apps replace keep their code and lose their rails.
+
+    Declared centrally here rather than in each Reckon app: Frappe merges ``code_only_modules``
+    across apps, and this is the one place that knows the whole replacement.
+    """
+
+    def hook(self):
+        from reckon_saas_platform import hooks
+
+        return hooks.code_only_modules
+
+    def test_the_stock_rails_name_a_reckon_heir(self):
+        expected = {
+            "Accounts SaaS": {"Accounts", "Selling", "Buying", "Stock"},
+            "Reckon HRMS": {
+                "HR", "HR Setup", "Expenses", "Leaves", "Payroll", "Performance",
+                "Recruitment", "Shift and Attendance", "Tax and Benefits", "Tenure",
+            },
+            "Reckon CRM": {"CRM", "FCRM", "Lead Syncing", "Domain Enrichment"},
+        }
+        for heir, modules in expected.items():
+            for module in modules:
+                self.assertEqual(self.hook().get(module), [heir], module)
+
+    def test_modules_with_no_reckon_rail_keep_their_own(self):
+        """Naming an heir that does not list them would move them somewhere with no way back."""
+        for module in ("Manufacturing", "Projects", "Quality Management", "Assets", "Support"):
+            self.assertNotIn(module, self.hook())
+
+    def test_every_heir_is_a_reckon_rail(self):
+        """A typo here is silent: an heir nobody can see is skipped, and the module dead-ends."""
+        heirs = {heir for value in self.hook().values() for heir in value}
+        self.assertEqual(heirs, {"Accounts SaaS", "Reckon HRMS", "Reckon CRM"})
+
+
 class PlatformUserTenantTests(unittest.TestCase):
     """A platform user is forbidden a Tenant User Assignment, so resolving must not need one.
 

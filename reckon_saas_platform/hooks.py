@@ -62,6 +62,55 @@ app_include_js = [
     f"/assets/reckon_saas_platform/js/admin_company_filter.js?v={_asset_version('js', 'admin_company_filter.js')}",
 ]
 extend_bootinfo = "reckon_saas_platform.desk_apps.filter_bootinfo"
+
+# The Reckon apps carry the navigation; the apps they replace keep only their code.
+#
+# `code_only_modules` is Frappe 16's own declaration for "this module ships no navigation, and
+# here is what carries it now". hrms ships `{"HR": ["HR Setup"]}` for its own split, and
+# `append_hook` merges the hook across apps, so an app that has taken over another's navigation
+# appends to the same key from its own hooks.py. That is what this is: the platform says, once
+# and centrally, that ERPNext's, HRMS's and Frappe CRM's rails are not the ones to use here.
+#
+# It does two things at once, which is why it is the whole fix:
+#
+#   - the module leaves the dock, so only the Reckon rails are offered;
+#   - `build_canonical_shells` resolves the module's doctypes, pages and reports against the
+#     heirs named here, so an Expense Claim opens in Reckon HRMS rather than in Expenses.
+#
+# It is not a permission gate. A code-only module keeps its workspaces, charts and cards
+# reachable, so nothing here takes access away - it only decides where things open.
+#
+# The modules left out are deliberate: Manufacturing, Projects, Quality Management, Assets and
+# Support have no Reckon rail to inherit them, and naming an heir that does not list them would
+# move them somewhere with no way back. They keep their own rails until a Reckon app covers them.
+#
+# This assumes the Reckon apps are installed beside the platform, as the suite ships. On a site
+# without one of them, that family's modules would lose their rail without gaining a replacement.
+code_only_modules = {
+    # ERPNext's accounting, selling, buying and stock rails: ReckonBooks covers this ground.
+    "Accounts": ["Accounts SaaS"],
+    "Selling": ["Accounts SaaS"],
+    "Buying": ["Accounts SaaS"],
+    "Stock": ["Accounts SaaS"],
+    # HRMS split its navigation across nine semantic modules; Reckon HRMS carries all of them.
+    # "HR" is already code-only in hrms's own hooks, so this appends Reckon HRMS to its heirs.
+    "HR": ["Reckon HRMS"],
+    "HR Setup": ["Reckon HRMS"],
+    "Expenses": ["Reckon HRMS"],
+    "Leaves": ["Reckon HRMS"],
+    "Payroll": ["Reckon HRMS"],
+    "Performance": ["Reckon HRMS"],
+    "Recruitment": ["Reckon HRMS"],
+    "Shift and Attendance": ["Reckon HRMS"],
+    "Tax and Benefits": ["Reckon HRMS"],
+    "Tenure": ["Reckon HRMS"],
+    # Both CRMs: ERPNext's own module and the Frappe CRM app Reckon CRM is built on.
+    "CRM": ["Reckon CRM"],
+    "FCRM": ["Reckon CRM"],
+    "Lead Syncing": ["Reckon CRM"],
+    "Domain Enrichment": ["Reckon CRM"],
+}
+
 override_whitelisted_methods = {"frappe.apps.get_apps": "reckon_saas_platform.desk_apps.get_apps"}
 
 # Signed-in users go to their module, not the marketing home page; /login carries
