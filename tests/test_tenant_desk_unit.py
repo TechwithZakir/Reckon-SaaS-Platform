@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import unittest
+from contextlib import contextmanager
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -562,3 +563,39 @@ class TenantAuditTests(unittest.TestCase):
         self.assertEqual(audit.find_unscoped(["Some Settings"], {}, {"Some Settings": "p"}, singles=["Some Settings"]), [])
         self.assertEqual(audit.find_unscoped(["Some Settings"], {}, {}, singles=["Some Settings"]),
                          [("Some Settings", "no permission rule")])
+
+
+class PlatformUserTenantTests(unittest.TestCase):
+    """A platform user is forbidden a Tenant User Assignment, so resolving must not need one.
+
+    Without this, ``user_can_bypass_tenant`` said Administrator may look anywhere while
+    ``resolve_tenant`` refused it, and every desk page that resolves a tenant answered 403.
+    """
+
+    @contextmanager
+    def tenant_security(self, bypass=True, default=None, companies=()):
+        with platform_modules("tenant_security") as (frappe, (ts,)):
+            frappe.defaults.get_global_default.return_value = default
+            frappe.db.exists.return_value = bool(default)
+            frappe.get_all.return_value = list(companies)
+            with patch.object(ts, "get_user_companies", return_value=[]), \
+                    patch.object(ts, "user_can_bypass_tenant", return_value=bypass):
+                yield ts
+
+    def test_a_platform_user_without_an_assignment_falls_back_to_the_default_company(self):
+        with self.tenant_security(default="Acme Ltd") as ts:
+            self.assertEqual(ts.resolve_tenant("admin@x.test").company, "Acme Ltd")
+
+    def test_the_only_company_is_used_when_the_site_names_no_default(self):
+        with self.tenant_security(default=None, companies=["Solo Ltd"]) as ts:
+            self.assertEqual(ts.resolve_tenant("admin@x.test").company, "Solo Ltd")
+
+    def test_several_companies_and_no_default_still_refuse_rather_than_guess(self):
+        with self.tenant_security(default=None, companies=["A Ltd", "B Ltd"]) as ts:
+            with self.assertRaises(ts.TenantResolutionError):
+                ts.resolve_tenant("admin@x.test")
+
+    def test_a_tenant_user_without_an_assignment_is_still_refused(self):
+        with self.tenant_security(bypass=False, default="Acme Ltd") as ts:
+            with self.assertRaises(ts.TenantResolutionError):
+                ts.resolve_tenant("u@x.test")

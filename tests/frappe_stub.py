@@ -149,6 +149,9 @@ def build_frappe() -> ModuleType:
     frappe.db.exists = Mock(return_value=None)
     frappe.db.get_value = Mock(return_value=None)
     frappe.db.after_commit = Mock()
+    # Session defaults, e.g. the site's default company. A plain Mock would read as truthy.
+    frappe.defaults = Mock()
+    frappe.defaults.get_global_default = Mock(return_value=None)
 
     utils = ModuleType("frappe.utils")
     for name in ("add_to_date", "get_datetime", "get_url", "now_datetime"):

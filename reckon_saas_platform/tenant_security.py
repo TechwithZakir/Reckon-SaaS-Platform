@@ -156,6 +156,25 @@ def get_user_companies(user: str | None = None, active_only: bool = True) -> lis
     return companies
 
 
+def default_tenant_company() -> str | None:
+    """The company a platform user falls back to: the site's default, or the only one there is.
+
+    A platform user is never assigned to a tenant -- ``assert_user_has_no_platform_roles`` forbids
+    it for Administrator outright -- so without this they have no company at all, and every page
+    that resolves a tenant refuses them even though :func:`user_can_bypass_tenant` says they may
+    look anywhere. That is what a fresh site met: the desk's own home pages answered 403.
+
+    None where the site has no company yet, or has several and names no default; the caller then
+    raises as before, because guessing between tenants would be worse than refusing.
+    """
+    default = frappe.defaults.get_global_default("company")
+    if default and frappe.db.exists("Company", default):
+        return default
+
+    companies = frappe.get_all("Company", pluck="name", limit=2)
+    return companies[0] if len(companies) == 1 else None
+
+
 def resolve_tenant(user: str | None = None, company: str | None = None) -> TenantContext:
     user = user or frappe.session.user
 
@@ -173,6 +192,12 @@ def resolve_tenant(user: str | None = None, company: str | None = None) -> Tenan
         return TenantContext(user=user, company=companies[0])
 
     if not companies:
+        # A platform user cannot hold an assignment, so fall back to the default company rather
+        # than refuse someone who is allowed to look anywhere.
+        if user_can_bypass_tenant(user):
+            fallback = default_tenant_company()
+            if fallback:
+                return TenantContext(user=user, company=fallback)
         raise TenantResolutionError(_("User has no active tenant company assignment."))
 
     raise TenantResolutionError(_("User has multiple tenant company assignments."))
