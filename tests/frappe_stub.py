@@ -152,6 +152,11 @@ def build_frappe() -> ModuleType:
     # Session defaults, e.g. the site's default company. A plain Mock would read as truthy.
     frappe.defaults = Mock()
     frappe.defaults.get_global_default = Mock(return_value=None)
+    # Stored defaults, e.g. desktop:home_page. get_default returns None until a test sets it.
+    frappe.db.get_default = Mock(return_value=None)
+    frappe.db.set_default = Mock()
+    # Whether the setup wizard has been completed. False is the safer default to read as.
+    frappe.is_setup_complete = Mock(return_value=False)
 
     utils = ModuleType("frappe.utils")
     for name in ("add_to_date", "get_datetime", "get_url", "now_datetime"):

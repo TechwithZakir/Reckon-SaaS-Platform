@@ -40,6 +40,7 @@ def after_migrate() -> None:
     setup_workspace()
     ensure_workspace_sidebar()
     ensure_signup_settings()
+    ensure_desk_home_page()
     ensure_marketing_home()
     ensure_site_branding()
     refresh_site_seo()
@@ -268,3 +269,36 @@ def _workspace_sidebar_doc() -> dict:
         if item["type"] != "Link" or item.get("link_type") == "URL" or frappe.db.exists(item["link_type"], item["link_to"])
     ]
     return definition
+
+
+def ensure_desk_home_page() -> None:
+    """Send the desk to a workspace once setup is done, not back to the setup wizard.
+
+    Signing in looped. ``/desk/setup-wizard/0`` loaded, bounced to ``/app``, and came
+    straight back, forever. Two pieces of state disagreed:
+
+        DefaultValue desktop:home_page = "setup-wizard"   boot's home_page
+        frappe.is_setup_complete()     = True            boot's setup_complete
+
+    ``frappe/utils/install.py`` writes the first at install and the setup wizard
+    rewrites it to "workspace" at the end (``setup_wizard.py``, ``set_default``). This
+    site's wizard never finished in the browser - ``Installed Application`` was marked
+    complete another way - so the default was never rewritten. The desk then read
+    home_page and went to the wizard, while ``router.js`` read setup_complete, decided
+    the wizard was over and re-routed it to the app, which went home again.
+
+    Only a user who may open the setup-wizard Page saw it: for everyone else
+    ``add_home_page``'s ``frappe.desk.desk_page.get`` raised PermissionError and fell
+    back to "desktop". So it hit administrators and left tenants alone, which is why it
+    survived until someone signed in as one.
+
+    "workspace" is the framework's own answer, written by both the wizard and
+    ``v13_0/reset_corrupt_defaults``, which repairs exactly this pair. Guarded on
+    ``is_setup_complete`` so a site mid-setup still reaches its wizard, and on the
+    current value so a deliberate home page is left alone.
+    """
+    if not frappe.is_setup_complete():
+        return
+
+    if frappe.db.get_default("desktop:home_page") == "setup-wizard":
+        frappe.db.set_default("desktop:home_page", "workspace")
