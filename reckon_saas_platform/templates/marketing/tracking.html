@@ -40,6 +40,8 @@
     d.addEventListener('submit',function(e){
       if(e.target&&e.target.matches&&e.target.matches('[data-chat-form]')){w.dataLayer.push({event:'whatsapp_chat'});ga('whatsapp_chat');if(w.fbq)w.fbq('track','Contact')}
     },true);
+    // A submitted signup form that the server accepted is the real lead. The signup page announces it with a DOM event.
+    d.addEventListener('reckon:signup',function(){w.dataLayer.push({event:'signup_complete'});ga('sign_up');if(w.fbq)w.fbq('track','CompleteRegistration')});
   }
   var box=document.querySelector('[data-consent]');
   var saved=stored();

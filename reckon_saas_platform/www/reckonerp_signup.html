@@ -1209,6 +1209,8 @@
           document.querySelector("[data-email-target]").textContent = fill(T.email_sent_to, { email: state.email });
           rememberRegistration();
           try { localStorage.setItem("reckon_signup_email", state.email); } catch (e) { /* no storage */ }
+          // Tells the tracking script (when the visitor allows it) that a signup was accepted, so ads can count real leads.
+          try { document.dispatchEvent(new CustomEvent("reckon:signup")); } catch (e) { /* old browser */ }
           showAlert(data.message, "success");
           const emailRequired = data.email_verification_required !== false;
           applyStatus({

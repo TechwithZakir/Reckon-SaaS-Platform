@@ -192,5 +192,14 @@ class SpeedTests(unittest.TestCase):
         self.assertIn("w.dataLayer.push({event:'whatsapp_chat'});ga('whatsapp_chat');if(w.fbq)w.fbq('track','Contact')", source)
 
 
+    def test_an_accepted_signup_is_announced_and_counted_as_a_completed_registration(self):
+        source = (PKG / "templates" / "marketing" / "tracking.html").read_text(encoding="utf-8")
+        self.assertIn("d.addEventListener('reckon:signup',function(){w.dataLayer.push({event:'signup_complete'});ga('sign_up');if(w.fbq)w.fbq('track','CompleteRegistration')})", source)
+        page = (PKG / "www" / "reckonerp_signup.html").read_text(encoding="utf-8")
+        accepted = page.index('await call("reckon_saas_platform.saas.public_signup"')
+        announced = page.index('document.dispatchEvent(new CustomEvent("reckon:signup"))')
+        self.assertLess(accepted, announced)  # only after the server accepted the form
+        self.assertEqual(page.count('new CustomEvent("reckon:signup")'), 1)
+
 if __name__ == "__main__":
     unittest.main()
