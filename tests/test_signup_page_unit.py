@@ -280,3 +280,26 @@ class ResendEmailTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PlanDetailMobileTests(unittest.TestCase):
+    """'What this plan includes' must stay visible on phones, under the plan cards."""
+
+    def setUp(self):
+        from pathlib import Path
+
+        self.html = (
+            Path(__file__).resolve().parents[1] / "reckon_saas_platform" / "www" / "reckonerp_signup.html"
+        ).read_text(encoding="utf-8")
+
+    def test_phone_css_does_not_hide_the_plan_detail(self):
+        import re
+
+        phone = self.html.split("@media (max-width: 600px)", 1)[1].split("}\n  }", 1)[0]
+        self.assertIsNone(re.search(r"\.rk-plan-detail[^{]*\{\s*display:\s*none", phone))
+
+    def test_panel_moves_under_the_plans_on_one_column_layouts(self):
+        self.assertIn("data-plan-detail-slot", self.html)
+        self.assertLess(self.html.index('id="rk-plan-label"'), self.html.index("<div class=\"rk-pd-slot\""))
+        self.assertIn('window.matchMedia("(max-width: 960px)")', self.html)
+        self.assertIn("detailSlot.appendChild(detail)", self.html)

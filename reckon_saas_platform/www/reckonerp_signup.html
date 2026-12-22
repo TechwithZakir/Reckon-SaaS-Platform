@@ -193,6 +193,7 @@
   .rk-pd-list li.is-off::before { border-color: var(--rk-line); }
   .rk-pd-val { color: var(--rk-muted); margin-left: 4px; }
   .set-group .rk-plans + .rk-plans { display: none; }
+  .rk-pd-slot > .rk-plan-detail { margin: 0 0 18px; }
 
   .rk-btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 22px;
@@ -276,7 +277,7 @@
     .rk-brand img { height: 34px; }
     .rk-brand-text { display: none; }
     .rk-signin { display: none; }
-    .rk-features, .rk-help, .rk-plan-detail { display: none; }
+    .rk-features, .rk-help { display: none; }
     .rk-lead { font-size: 15px; margin-bottom: 4px; }
     .rk-row { grid-template-columns: 1fr; gap: 0; }
     .rk-stepper li span { display: none; }
@@ -457,6 +458,8 @@
               </div>
               {% endif %}
             </div>
+            {# On one-column (phone/tablet) layouts the plan detail panel moves here, under the plans. #}
+            <div class="rk-pd-slot" data-plan-detail-slot></div>
 
             <aside class="rk-quote" data-quote data-template="{{ t.quote_text|e }}" data-fallback="{{ t.quote_this|e }}">
               <div><strong>{{ t.quote_title }}</strong>
@@ -792,6 +795,19 @@
 
     // The left-side "What this plan includes" panel follows whichever plan is checked.
     const detail = document.querySelector("[data-plan-detail]");
+    const detailSlot = document.querySelector("[data-plan-detail-slot]");
+    if (detail && detailSlot && window.matchMedia) {
+      // Same breakpoint as the one-column grid: keep the panel next to the plan it describes.
+      const home = { parent: detail.parentNode, next: detail.nextSibling };
+      const narrow = window.matchMedia("(max-width: 960px)");
+      const place = function () {
+        if (narrow.matches) detailSlot.appendChild(detail);
+        else home.parent.insertBefore(detail, home.next);
+      };
+      place();
+      if (narrow.addEventListener) narrow.addEventListener("change", place);
+      else if (narrow.addListener) narrow.addListener(place);
+    }
     function esc(text) { const d = document.createElement("div"); d.textContent = text == null ? "" : String(text); return d.innerHTML; }
     function syncDetail() {
       if (!detail) return;
