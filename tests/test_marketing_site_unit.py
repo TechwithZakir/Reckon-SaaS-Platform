@@ -822,3 +822,24 @@ class PerformanceAssetTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LandingResponsiveTests(unittest.TestCase):
+    """The header must not wrap onto two rows, and phone layouts must not scroll sideways."""
+
+    def setUp(self):
+        base = PKG / "templates" / "marketing"
+        self.chrome = (base / "chrome.css").read_text(encoding="utf-8")
+        self.style = (base / "style.css").read_text(encoding="utf-8")
+
+    def test_header_switches_to_the_menu_button_before_it_would_wrap(self):
+        # The full English header row is about 1220px wide; the menu button takes over below 1260px.
+        self.assertIn("header.top .wrap{width:min(1320px,100% - 32px)}", self.chrome)
+        self.assertIn("@media(max-width:1260px){", self.chrome)
+        self.assertIn("@media(min-width:1261px){", self.chrome)
+        self.assertNotIn("@media(max-width:900px){", self.chrome)
+
+    def test_blog_swipe_row_contains_its_screen_reader_labels(self):
+        row = self.style.split(".home-blog .grid{grid-template-columns:none", 1)[1].split("}", 1)[0]
+        self.assertIn("overflow-x:auto", row)
+        self.assertIn("position:relative", row)

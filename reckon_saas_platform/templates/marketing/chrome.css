@@ -63,7 +63,11 @@ address.contact a{font-weight:700}
 .nav-toggle[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
 .nav-toggle[aria-expanded="true"] span:nth-child(2){opacity:0}
 .nav-toggle[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
-@media(max-width:900px){
+/* The full header row needs about 1220px (English is the widest), so it gets a wider container than
+   the page body and switches to the menu button below 1260px instead of wrapping onto a second row. */
+header.top .wrap{width:min(1320px,100% - 32px)}
+@media(min-width:1261px){.bar{gap:12px;flex-wrap:nowrap}nav.main{flex-wrap:nowrap;gap:2px}nav.main>a,nav.main summary{padding:8px 9px;white-space:nowrap}}
+@media(max-width:1260px){
 .bar{gap:8px;flex-wrap:wrap}
 .nav-toggle{display:flex}
 .bar-menu{display:none;flex-direction:column;align-items:stretch;gap:12px;width:100%;order:3;padding:6px 0 14px;max-height:calc(100vh - 80px);overflow-y:auto}
@@ -74,6 +78,7 @@ nav.main>a,nav.main summary{display:block;padding:12px 10px;font-size:16px}
 .dd[open]{width:100%}
 .bar-menu .rk-lang,.bar-menu .rk-theme{align-self:flex-start}
 .bar-menu .actions{display:flex;gap:10px}
+.bar-menu .actions{max-width:480px}
 .bar-menu .actions .btn{flex:1}
 }
 footer.foot .powered{margin-left:12px;font-weight:700}
