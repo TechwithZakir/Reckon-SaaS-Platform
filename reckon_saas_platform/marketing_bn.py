@@ -201,7 +201,6 @@ BN = {
     "Schedule customer visits, check in with GPS and keep a history of every visit.": "গ্রাহক ভিজিটের সময় ঠিক করুন, GPS দিয়ে চেক-ইন করুন এবং প্রতিটি ভিজিটের ইতিহাস রাখুন।",
     "Custom AI agents, assistants and workflow automation, built around your ERP and CRM data.": "আপনার ERP ও CRM ডেটাকে ঘিরে তৈরি Custom AI Agent, অ্যাসিস্ট্যান্ট ও Workflow Automation।",
     "AI-assisted selling": "AI-সহায়তায় বিক্রি",
-    "Find, research and qualify customers, with a person approving every message.": "গ্রাহক খুঁজুন, যাচাই করুন ও বাছাই করুন; প্রতিটি বার্তা পাঠানোর আগে অনুমোদন দেন একজন মানুষ।",
     # --- services, deployment, showcase, AI points ---
     "Cloud ERP modules": "Cloud ERP মডিউল",
     "Distribution, Accounts, HRMS, CRM and Sales AI, each in a private company workspace.": "Distribution, Accounts, HRMS, CRM ও Sales AI—প্রতিটি আপনার কোম্পানির আলাদা Workspace-এ।",
@@ -221,7 +220,6 @@ BN = {
     "Help by email and WhatsApp, with faster or dedicated support available on request.": "ইমেইল ও WhatsApp-এ সহায়তা পাবেন; অনুরোধে আরও দ্রুত বা ডেডিকেটেড সাপোর্টও পাওয়া যায়।",
     "Aura AI reads and summarises invoices, orders, stock and customer records so people find answers faster": "Aura AI ইনভয়েস, অর্ডার, স্টক ও গ্রাহকের রেকর্ড পড়ে সারসংক্ষেপ দেয়, ফলে দরকারি উত্তর দ্রুত পাওয়া যায়",
     "Researches leads from their own websites and keeps the evidence next to every claim": "লিডের নিজস্ব ওয়েবসাইট ঘেঁটে তথ্য সংগ্রহ করে এবং প্রতিটি দাবির পাশে প্রমাণ রাখে",
-    "Drafts replies and follow-ups; a person approves before anything is sent": "উত্তর ও ফলো-আপের খসড়া তৈরি করে; কিছু পাঠানোর আগে একজন মানুষ অনুমোদন দেন",
     "Scores leads with fixed rules you can read, then syncs them to your CRM": "আপনি পড়ে বুঝতে পারেন এমন নির্দিষ্ট নিয়মে লিড স্কোর করে, তারপর CRM-এ সিঙ্ক করে",
     "AI and integration tools are billed separately from the module subscription.": "AI ও Integration টুলের চার্জ মডিউল সাবস্ক্রিপশন থেকে আলাদা।",
     "Shared cloud": "Shared Cloud",
@@ -234,16 +232,13 @@ BN = {
     "Leads and customers move through a pipeline your whole team can see.": "লিড ও গ্রাহক এমন একটি Pipeline দিয়ে এগোয়, যা আপনার পুরো দল দেখতে পায়।",
     "Triggers hand work to steps that draft, route and sync for you.": "ট্রিগার কাজ তুলে দেয় পরের ধাপে, যা আপনার হয়ে খসড়া করে, সঠিক জায়গায় পাঠায় আর সিঙ্ক করে।",
     "AI assistance": "AI সহায়তা",
-    "AI drafts and researches; a person approves before anything is sent.": "AI খসড়া ও রিসার্চ করে; কিছু পাঠানোর আগে অনুমোদন দেন একজন মানুষ।",
     # --- module taglines and titles ---
     "Routes, deliveries, collections and stock for FMCG distributors.": "FMCG ডিস্ট্রিবিউটরদের জন্য রুট, ডেলিভারি, আদায় ও স্টকের হিসাব।",
     "Complete Accounting, Sales, Purchase, Inventory & Stock management software for your business.": "আপনার ব্যবসার জন্য সম্পূর্ণ অ্যাকাউন্টিং, বিক্রয়, ক্রয়, ইনভেন্টরি ও স্টক ম্যানেজমেন্ট সফটওয়্যার।",
-    "Find, research and follow up B2B customers, with approval before any send.": "B2B গ্রাহক খুঁজুন, যাচাই করুন ও ফলো-আপ করুন; কিছু পাঠানোর আগে থাকে অনুমোদন।",
     "Employees, attendance, leave and payroll in one private workspace per company.": "প্রতিটি কোম্পানির আলাদা Workspace-এ কর্মী, উপস্থিতি, ছুটি ও বেতনের ব্যবস্থাপনা।",
     "Leads, deals and organizations for sales teams, in a private workspace.": "সেলস টিমের জন্য লিড, ডিল ও প্রতিষ্ঠানের তথ্য, আলাদা Workspace-এ।",
     "Distribution management software in Bangladesh": "বাংলাদেশে Distribution সফটওয়্যার",
     "ReckonBooks: accounting, sales and inventory software": "ReckonBooks: অ্যাকাউন্টিং ও স্টক সফটওয়্যার",
-    "AI sales agent for B2B lead generation": "B2B লিড জেনারেশনের জন্য AI Sales Agent",
     "HR and payroll software in Bangladesh": "বাংলাদেশে HR ও Payroll সফটওয়্যার",
     "CRM software in Bangladesh for leads and deals": "বাংলাদেশে লিড ও ডিলের জন্য CRM সফটওয়্যার",
     # --- industries ---
@@ -308,17 +303,14 @@ BN.update(
         "What is in a ReckonERP plan?": "ReckonERP প্ল্যানে কী কী আছে?",
         "Every plan includes ReckonBooks and Reckon HRMS, with biometric attendance, the mobile app and geo check-in. The Enterprise plan also includes Reckon Sales AI Agent. AI and channel usage is billed separately.": "প্রতিটি প্ল্যানে ReckonBooks ও Reckon HRMS আছে, সাথে বায়োমেট্রিক উপস্থিতি, মোবাইল অ্যাপ ও জিও চেক-ইন। Enterprise প্ল্যানে Reckon Sales AI Agent-ও আছে। AI ও চ্যানেল ব্যবহার আলাদাভাবে বিল হয়।",
         "ReckonBooks: complete accounting, sales, purchase, inventory and stock software for your business": "ReckonBooks: আপনার ব্যবসার জন্য সম্পূর্ণ অ্যাকাউন্টিং, বিক্রয়, ক্রয়, ইনভেন্টরি ও স্টক সফটওয়্যার",
-        "AI sales agent for finding and following up B2B customers": "B2B গ্রাহক খুঁজে বের করা ও ফলো-আপের জন্য AI Sales Agent",
         "HR, attendance, leave and payroll software for small businesses": "ছোট ব্যবসার জন্য HR, উপস্থিতি, ছুটি ও Payroll সফটওয়্যার",
         "CRM software for leads, deals and sales teams": "লিড, ডিল ও সেলস টিমের জন্য CRM সফটওয়্যার",
         "Multi-language SR/DSR distribution for FMCG businesses: routes, deliveries, collections and stock in one place.": "FMCG ব্যবসার জন্য বাংলা-আগে SR/DSR ডিস্ট্রিবিউশন: রুট, ডেলিভারি, আদায় ও স্টক এক জায়গায়।",
         "Sales, purchase, stock and accounting for any small business: invoices, bills, payments, inventory and Tally-style books in multiple languages.": "যেকোনো ছোট ব্যবসার জন্য বিক্রি, ক্রয়, স্টক ও হিসাব: ইনভয়েস, বিল, পেমেন্ট, ইনভেন্টরি আর ট্যালি-ধাঁচের খাতা—একাধিক ভাষাতে।",
-        "Find, research and qualify B2B customers in Bangladesh, then follow them up from CRM, with human approval before any message is sent.": "বাংলাদেশের B2B গ্রাহক খুঁজুন, যাচাই করুন ও বাছাই করুন, তারপর CRM থেকে ফলো-আপ করুন; কোনো বার্তা পাঠানোর আগে থাকে মানুষের অনুমোদন।",
         "Compact HR and payroll for small businesses: employees, attendance and shifts, leave and payroll, one Company per tenant.": "ছোট ব্যবসার জন্য সহজ HR ও Payroll: কর্মী, উপস্থিতি ও শিফট, ছুটি এবং বেতন—প্রতি গ্রাহকের জন্য একটি আলাদা Company।",
         "Leads, deals and organizations for sales teams, one Company per tenant.": "সেলস টিমের জন্য লিড, ডিল ও প্রতিষ্ঠান—প্রতি গ্রাহকের জন্য একটি আলাদা Company।",
         "FMCG distributors, wholesalers and van-sales teams": "FMCG ডিস্ট্রিবিউটর, পাইকারি ব্যবসায়ী ও ভ্যান-সেলস টিম",
         "Shops, traders and small companies that need clean books": "দোকান, ট্রেডার ও ছোট কোম্পানি, যাদের পরিচ্ছন্ন হিসাব দরকার",
-        "B2B sales teams, with strong coverage of Bangladesh": "B2B সেলস টিম, বাংলাদেশের জন্য বিশেষ সহায়তাসহ",
         "Small and growing companies that run HR from spreadsheets": "যেসব ছোট ও বর্ধনশীল কোম্পানি স্প্রেডশিটে HR চালায়",
         "Sales teams that track leads in spreadsheets or chat threads": "যেসব সেলস টিম স্প্রেডশিট বা চ্যাটে লিডের হিসাব রাখে",
         "Plan SR and DSR routes and see what each team delivered": "SR ও DSR-এর রুট সাজান এবং দেখুন প্রতিটি দল কী ডেলিভারি দিল",
@@ -337,7 +329,6 @@ BN.update(
         "Run discovery campaigns to find businesses worth contacting": "যোগাযোগের উপযুক্ত ব্যবসা খুঁজে পেতে Discovery ক্যাম্পেইন চালান",
         "Research each lead from its website and keep the evidence": "প্রতিটি লিডের ওয়েবসাইট থেকে তথ্য খুঁজুন এবং প্রমাণ সংরক্ষণ করুন",
         "Score leads with fixed rules, then sync them to your CRM": "নির্দিষ্ট নিয়মে লিড স্কোর করুন, তারপর CRM-এ সিঙ্ক করুন",
-        "Send email, SMS and WhatsApp follow-ups only after a person approves": "ইমেইল, SMS ও WhatsApp ফলো-আপ পাঠান শুধু একজন মানুষ অনুমোদন দেওয়ার পরে",
         "Keep one record per employee": "প্রতিটি কর্মীর জন্য একটি রেকর্ড রাখুন",
         "Record attendance and organise shifts": "উপস্থিতি লিখুন ও শিফট সাজান",
         "Let employees request leave and managers approve it": "কর্মীরা ছুটির আবেদন করবেন, ম্যানেজাররা অনুমোদন দেবেন",
@@ -364,12 +355,14 @@ BN.update(
 from reckon_saas_platform import marketing_bn_faq as _faq  # noqa: E402
 from reckon_saas_platform import marketing_bn_modules as _modules  # noqa: E402
 from reckon_saas_platform import marketing_bn_pages as _pages  # noqa: E402
+from reckon_saas_platform import marketing_bn_sales as _sales  # noqa: E402
 
 BN.update(_modules.MODULES)
 BN.update(_pages.FEATURES)
 BN.update(_pages.INDUSTRIES)
 BN.update(_faq.HOME_FAQS)
 BN.update(_faq.SITE)
+BN.update(_sales.SALES)
 
 # "Prefix ... | suffix" titles and "Questions about X" headings, matched when there is no exact entry.
 SUFFIXES = {

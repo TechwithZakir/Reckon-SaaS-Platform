@@ -106,3 +106,13 @@
   <a class="btn" href="mailto:{{ support_email|e }}?subject={{ ("Quote request: custom or on-premises " ~ name)|urlencode }}">{{ tr("Email us") }}</a></div>
 </aside>
 {% endmacro %}
+
+{% macro agent_cards(agents, glyphs) %}
+<ul class="agents">
+  {% for a in agents %}
+  <li><article class="agent"><div class="agent-top"><span class="ico">{{ icon(glyphs[a.icon]) }}</span><span class="agent-mode">{{ a.mode|e }}</span></div>
+    <p class="agent-name">{{ a.name|e }}</p><h3>{{ a.title|e }}</h3><p>{{ a.text|e }}</p>
+    <ul class="tick">{% for p in a.points %}<li>{{ p|e }}</li>{% endfor %}</ul></article></li>
+  {% endfor %}
+</ul>
+{% endmacro %}

@@ -162,6 +162,8 @@ GLYPHS = {
     "lock": "M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3",
     "route": "M5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM19 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM7 17h6a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h6",
     "book": "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11",
+    "image": "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01",
+    "cart": "M3 4h2l2.4 11h10.2L20 7H6M9 19.5h.01M16 19.5h.01",
     "target": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 12h.01",
 }
 
@@ -549,23 +551,23 @@ FEATURE_LIST = (
         "slug": "ai-assisted-selling",
         "title": "AI-assisted selling",
         "icon": "spark",
-        "summary": "Find, research and qualify customers, with a person approving every message.",
-        "description": "The Sales AI Agent finds B2B customers, researches their websites with "
-        "evidence, scores leads and syncs them to CRM, and nothing is sent without human "
-        "approval.",
-        "intro": "The Sales AI Agent module runs discovery campaigns, researches each lead from "
-        "its own website, scores it with fixed rules and drafts follow-ups that a person "
-        "approves before they go out.",
+        "summary": "AI agents for sales, messages, content, online stores and campaigns, on Copilot or Autopilot.",
+        "description": "The Sales AI Agent finds customers, answers messages, creates content, supports online "
+        "orders and runs campaigns, with you in control.",
+        "intro": "The Sales AI Agent module brings five agents together: Sales, Conversations, Content and "
+        "Media, Commerce and Campaign. You choose what waits for your approval and what runs on Autopilot.",
         "points": [
-            "Discovery campaigns that find businesses to contact",
-            "Website research that keeps its evidence next to each claim",
-            "Deterministic lead scoring you can read and explain",
-            "CRM sync and email sequences that wait for approval",
+            "Find new customers and see why each lead is a good fit",
+            "Answer every channel from one inbox, with a person ready to take over",
+            "Create posts, pictures and videos, and publish to your Facebook Page and LinkedIn",
+            "Connect your online store and answer price, stock and order questions",
+            "Run email, SMS and WhatsApp campaigns with Copilot or Autopilot",
         ],
         "faqs": [
             (
-                "Will the AI message customers on its own?",
-                "No. Drafts wait for a person's approval before any message is sent.",
+                "Will it message people without approval?",
+                "Only if you allow it. Replies and messages wait for approval by default. You can switch on "
+                "automatic replies, and let Autopilot send a campaign you have already approved.",
             ),
         ],
     },
@@ -645,28 +647,18 @@ MODULE_COPY = {
         ],
     },
     "sales_agent": {
-        "seo_title": "AI sales agent for B2B lead generation",
-        "headline": "AI sales agent for finding and following up B2B customers",
-        "tagline": "Find, research and follow up B2B customers, with approval before any send.",
-        "audience": "B2B sales teams, with strong coverage of Bangladesh",
+        "seo_title": "AI agents for sales, marketing and customer support",
+        "headline": "AI agents for sales, conversations, content, online stores and campaigns",
+        "tagline": "AI agents that find customers, answer messages, create content, support online orders and run campaigns.",
+        "audience": "Any business that sells or talks to customers online: shops, online stores, service companies, agencies and suppliers",
         "benefits": [
-            "Run discovery campaigns to find businesses worth contacting",
-            "Research each lead from its website and keep the evidence",
-            "Score leads with fixed rules, then sync them to your CRM",
-            "Send email, SMS and WhatsApp follow-ups only after a person approves",
+            "Find new customers and see why each lead is a good fit",
+            "Answer every channel from one inbox, with a person ready to take over",
+            "Create posts, pictures and videos, and publish to your Facebook Page and LinkedIn",
+            "Connect your online store and answer price, stock and order questions",
+            "Run email, SMS and WhatsApp campaigns with Copilot or Autopilot",
         ],
-        "faqs": [
-            (
-                "Which channels can it use?",
-                "Website chat, WhatsApp, Facebook Messenger, Instagram, LinkedIn, Twilio, "
-                "SMS gateways and email. See the integrations page for the full list.",
-            ),
-            (
-                "Does it need my own AI account?",
-                "The platform operator can provide the AI service for everyone, and a "
-                "business may bring its own if the operator allows it.",
-            ),
-        ],
+        "faqs": [],  # module_content has them
     },
 }
 
@@ -745,13 +737,13 @@ SHOWCASE = (
     ("erp", "ERP", "Sales, stock, collections and books for your company, in one place."),
     ("crm", "CRM", "Leads and customers move through a pipeline your whole team can see."),
     ("automation", "Automation", "Triggers hand work to steps that draft, route and sync for you."),
-    ("ai", "AI assistance", "AI drafts and researches; a person approves before anything is sent."),
+    ("ai", "AI assistance", "AI drafts, researches and answers; you choose what needs your approval."),
 )
 
 AI_POINTS = (
     "Aura AI reads and summarises invoices, orders, stock and customer records so people find answers faster",
     "Researches leads from their own websites and keeps the evidence next to every claim",
-    "Drafts replies and follow-ups; a person approves before anything is sent",
+    "Drafts replies and follow-ups, and you choose what needs your approval",
     "Scores leads with fixed rules you can read, then syncs them to your CRM",
 )
 FAMILY_APPS = (
@@ -1251,12 +1243,13 @@ def get_modules() -> list[dict]:
         record = record or {}
         copy = MODULE_COPY.get(key, {})
         label = record.get("module_name") or definition.get("label") or humanise(key)
-        description = scrub_brand(record.get("description") or definition.get("description") or "")
+        description = scrub_brand(module_content.current_description(key, record.get("description") or definition.get("description")))
         feature_keys = [
             line.strip() for line in (record.get("features") or "").splitlines() if line.strip()
         ] or list(definition.get("subscription_features") or [])
         details = module_content.MODULE_DETAILS.get(key, {})
-        features = with_ask_ai([feature_label(k) for k in feature_keys])
+        # A module made of agents lists them; its feature keys name only the oldest part of it.
+        features = with_ask_ai([a["name"] for a in details.get("agents") or []] or [feature_label(k) for k in feature_keys])
         ready = learning_ready()
         inclusions = with_ask_ai(list(details.get("inclusions") or features) + list(module_content.COMMON_INCLUSIONS))
         inclusions.append(module_content.LEARNING_INCLUSION if ready else module_content.LEARNING_SOON)
@@ -1275,6 +1268,7 @@ def get_modules() -> list[dict]:
                 "name": label,
                 "description": description,
                 "overview": list(details.get("overview") or [description]) if (details or description) else [],
+                "agents": list(details.get("agents") or []),
                 "highlights": list(details.get("highlights") or [(f, "") for f in features]),
                 "use_cases": list(details.get("use_cases") or []),
                 "inclusions": inclusions,

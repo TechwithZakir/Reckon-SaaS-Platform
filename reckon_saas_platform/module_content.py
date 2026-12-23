@@ -82,30 +82,103 @@ MODULE_DETAILS = {
         ],
     },
     "sales_agent": {
+        "description": "Use Copilot to approve each step, or Autopilot within the limits you set.",
+        "agents": [
+            {
+                "icon": "target",
+                "name": "Sales Agent",
+                "title": "Finds new customers and scores every lead",
+                "text": "Searches for customers that fit what you sell, reads their websites and adds the good ones to your CRM.",
+                "points": ["Shows the evidence behind each score", "Autopilot finds and approves strong leads up to your weekly target"],
+                "mode": "Copilot or Autopilot",
+            },
+            {
+                "icon": "chat",
+                "name": "Conversations Agent",
+                "title": "All your customer messages on one page",
+                "text": "Website chat, WhatsApp, Messenger, Instagram, Telegram and email arrive in one shared inbox.",
+                "points": ["Answers from your own approved information", "Hands the chat to a person on your team when it is not sure"],
+                "mode": "Draft or auto reply",
+            },
+            {
+                "icon": "image",
+                "name": "Content and Media Agent",
+                "title": "Makes posts, pictures and short videos",
+                "text": "Plans your week, writes the posts and creates pictures, carousels and videos with your logo.",
+                "points": [
+                    "Autopilot makes daily picture posts and publishes them to your Facebook Page or LinkedIn",
+                    "Prepares videos and Instagram, TikTok, X and YouTube posts, ready for you to publish",
+                ],
+                "mode": "Copilot or Autopilot",
+            },
+            {
+                "icon": "cart",
+                "name": "Commerce Agent",
+                "title": "Connects your online store and answers order questions",
+                "text": "Reads products, stock and orders from WooCommerce, Shopify or BigCommerce to support your customers.",
+                "points": [
+                    "Tells customers where their order is, with RedX, Steadfast and Pathao tracking",
+                    "Passes refunds, changes and cancellations to your team",
+                ],
+                "mode": "Draft or auto reply",
+            },
+            {
+                "icon": "send",
+                "name": "Campaign Agent",
+                "title": "Runs email, SMS and WhatsApp campaigns",
+                "text": "Builds the audience, messages and follow-ups, then tracks opens, clicks and replies.",
+                "points": [
+                    "Copilot suggests the next step and you approve each message",
+                    "Autopilot sends a campaign you approved, inside your hours and daily limits",
+                ],
+                "mode": "Copilot or Autopilot",
+            },
+        ],
         "overview": [
-            "ReckonERP Sales AI Agent finds businesses worth contacting, researches each one from its own website, scores the leads and prepares follow-ups, with a person approving every message before it is sent.",
-            "Research keeps its evidence next to each claim, scoring uses fixed rules you can read and explain, and leads sync to your CRM so your team can pick up where the agent stopped.",
-            "Channels such as email, SMS and WhatsApp are connected one by one on a single Integrations page, and each business keeps its own keys.",
+            "ReckonERP Sales AI Agent is a team of five AI agents in one module: Sales, Conversations, Content and Media, Commerce and Campaign. It is made for any business that sells to or supports customers online.",
+            "You decide how much each agent does alone. With Copilot it suggests and drafts while a person approves. With Autopilot it carries on by itself inside the limits you set. Customers who opt out are never messaged again.",
+            "The agents share one CRM, one inbox and one set of approvals, so your team sees the whole story of every customer. Channels, stores and couriers are connected on a single Integrations page.",
         ],
         "highlights": [
-            ("Lead discovery campaigns", "Run campaigns that find businesses worth contacting."),
-            ("Website research with evidence", "Each finding links back to where it came from."),
-            ("Rule-based lead scoring", "Scores you can read, explain and adjust."),
-            ("CRM sync", "Qualified leads flow to your CRM."),
-            ("Email sequences with approval", "Follow-ups are drafted for you and wait for a person to approve."),
-            ("AI research and drafting", "AI helps with research and first drafts, never with sending."),
+            ("Customer discovery", "Search by what you sell and where, or import your own list."),
+            ("Research with evidence", "Each finding links back to where it came from."),
+            ("Clear lead scoring", "Scores follow rules you can read, explain and adjust."),
+            ("CRM sync", "Approved leads flow to your CRM without duplicates."),
+            ("Omnichannel inbox", "Teams, labels, saved replies, working hours and reports for every channel."),
+            ("AI answers and human handoff", "Reply drafts by default, automatic replies when you switch them on, and a person whenever one is needed."),
+            ("Help Center", "Publish help articles in English and Bangla that the agent can answer from."),
+            ("Media Studio", "Pictures, carousels and short videos in the right shape for each channel."),
+            ("Content calendar", "A week of drafts in one click, then approve, schedule and see what worked."),
+            ("Store and courier connections", "WooCommerce, Shopify and BigCommerce stores, with RedX, Steadfast and Pathao parcels."),
+            ("Campaign Studio", "Audiences, templates, follow-up series and results in one place."),
+            ("Safety controls", "Opt-outs, sending hours, daily limits, an activity log and one switch that stops everything."),
         ],
         "use_cases": [
-            "B2B sales teams that need a steady flow of qualified leads",
-            "Agencies and suppliers prospecting businesses in a region",
-            "Teams that want AI help but a human decision before anything is sent",
+            "Shops and online stores that answer the same order questions every day",
+            "Service businesses that want more leads and faster replies",
+            "Small marketing teams that need posts, pictures and campaigns every week",
+            "Suppliers, distributors and agencies that look for new customers",
         ],
-        "inclusions": ["Lead discovery campaigns", "Website research with evidence", "Rule-based lead scoring", "CRM sync", "Email sequences with approval", "AI research and drafting tools"],
-        "exclusions": ["AI usage and channel charges (WhatsApp, SMS, voice, email providers) are billed in addition", "Bought contact lists", "Sending without approval"],
+        "inclusions": [
+            "Sales Agent: customer discovery, research, scoring and CRM sync",
+            "Conversations Agent: one inbox for every channel, AI answers and human handoff",
+            "Content and Media Agent: posts, pictures, short videos and a content calendar",
+            "Commerce Agent: online store, order and parcel answers",
+            "Campaign Agent: email, SMS and WhatsApp campaigns",
+        ],
+        "exclusions": [
+            "AI usage and channel charges (WhatsApp, SMS, voice, email providers) are billed in addition",
+            "Bought contact lists",
+            "Paid advertising budgets and ad account management",
+        ],
         "faqs": [
-            ("Which channels can it use?", "Website chat, WhatsApp, Facebook Messenger, Instagram, LinkedIn, Twilio, SMS gateways and email. See the integrations page for the full list."),
+            ("Is it only for companies that sell to other businesses?", "No. Shops, online stores, service companies, agencies and suppliers can all use it. Start with the agents you need and leave the others off."),
+            ("What is the difference between Copilot and Autopilot?", "Copilot suggests and drafts, and a person approves. Autopilot carries on by itself inside the limits you set, such as sending hours and daily limits. A person still approves each campaign before it starts."),
+            ("Will it message people without approval?", "Only if you allow it. Replies and messages wait for approval by default. You can switch on automatic replies, and let Autopilot send a campaign you have already approved."),
+            ("Which channels can it use?", "The inbox takes website chat, WhatsApp, Facebook Messenger, Instagram, Telegram and email. Campaigns go out by email, SMS and WhatsApp. See the integrations page for the full list."),
+            ("Which social networks can it publish to?", "Text and picture posts go straight to your connected Facebook Page and LinkedIn. For Instagram, TikTok, X and YouTube, and for videos, it prepares everything and you publish it yourself."),
+            ("Can the Commerce Agent change or refund an order?", "No. It reads your store to answer questions about products, stock, orders and delivery. Refunds, changes and cancellations are passed to your team."),
             ("Does it need my own AI account?", "The platform operator can provide the AI service for everyone, and a business may bring its own if the operator allows it."),
-            ("Will it message people without approval?", "No. Drafts wait for a person's approval before any message is sent."),
         ],
     },
     "hrms": {
@@ -197,3 +270,16 @@ def service_faqs(name: str, plans: list[dict], inclusions: list[str], exclusions
         ("Can I add or change modules later?", "Yes. Subscribe to another module from your Subscription page at any time; each module has its own plan and invoice."),
         ("How do I pay?", "After signup you receive an invoice by email (with a PDF), and a link by SMS. Pay by bKash, Nagad, Rocket or bank transfer, enter the transaction reference on your Subscription page, and we unlock your workspace once the payment is verified."),
     ]
+
+
+# Descriptions an app shipped earlier and the vendor never edited. They are stored on the SaaS Module record, so the
+# newer text above replaces them; a description the vendor wrote always wins.
+RETIRED_DESCRIPTIONS = {"sales_agent": "Find, research and qualify B2B customers"}
+
+
+def current_description(key: str, stored: str | None) -> str:
+    stored = stored or ""
+    retired = RETIRED_DESCRIPTIONS.get(key)
+    if retired and (not stored or stored.startswith(retired)):
+        return MODULE_DETAILS[key]["description"]
+    return stored

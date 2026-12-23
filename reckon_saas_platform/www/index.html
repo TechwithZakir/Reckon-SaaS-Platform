@@ -20,6 +20,20 @@
   </div>
 </section>
 
+{% for mod in page.modules if mod.agents %}{% if loop.first %}
+<section class="agents-band home-agents" aria-labelledby="agents-h">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">{{ tr("New: Sales AI Agent") }}</p>
+      <h2 id="agents-h">{{ tr("One AI team for your sales, messages, content, shop and campaigns") }}</h2>
+      <p>{{ tr("Five agents share one workspace. Use Copilot and approve each step, or switch on Autopilot and let them work inside the limits you set.") }}</p>
+    </div>
+    {{ m.agent_cards(mod.agents, glyphs) }}
+    <div class="actions"><a class="btn solid lg" href="{{ u(mod.url)|e }}">{{ tr("See what each agent does") }}</a><a class="btn lg" href="{{ u("/reckonerp-signup?module=" ~ mod.key)|e }}">{{ tr("Sign up") }}</a></div>
+  </div>
+</section>
+{% endif %}{% endfor %}
+
 <section class="ai-band" aria-labelledby="ai-h">
   <div class="wrap cols">
     <div>

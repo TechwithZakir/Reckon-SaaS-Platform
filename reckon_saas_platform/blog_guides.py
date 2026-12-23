@@ -415,7 +415,7 @@ GUIDES = [
         "short": "let an AI agent do the searching, reading and first drafts, such as finding prospects, researching their websites, scoring them and drafting follow-ups, and keep a person in charge of what is sent. That frees your team to talk to customers.",
         "story_title": "Three days to find ten leads",
         "story": [
-            "A small B2B team spends three days a week searching for prospects. They open websites, hunt for a contact, decide whether the company is a fit and paste notes into a spreadsheet. By Friday they have ten leads and no time left to call them.",
+            "A small sales team spends three days a week searching for prospects. They open websites, hunt for a contact, decide whether the company is a fit and paste notes into a spreadsheet. By Friday they have ten leads and no time left to call them.",
             "The searching is necessary but it is not selling. What the team wants is for the research to be done before they sit down, so that Monday begins with a short list of well-understood companies and a draft message ready to review.",
         ],
         "problem": [

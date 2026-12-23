@@ -140,8 +140,6 @@ FEATURES = {
     "Do you build AI agents for companies in Bangladesh?": "আপনারা কি বাংলাদেশের কোম্পানির জন্য AI Agent তৈরি করেন?",
     "Yes, for companies in Bangladesh and worldwide. Multi-language support is supported, and we can work on site on request.": "হ্যাঁ, বাংলাদেশ ও বিশ্বের কোম্পানির জন্য। একাধিক ভাষা দুটোই সমর্থিত, আর অনুরোধে আমরা সরাসরি আপনার অফিসে গিয়েও কাজ করতে পারি।",
     # --- AI-assisted selling ---
-    "The Sales AI Agent finds B2B customers, researches their websites with evidence, scores leads and syncs them to CRM, and nothing is sent without human approval.": "Sales AI Agent B2B গ্রাহক খুঁজে বের করে, প্রমাণসহ তাদের ওয়েবসাইট থেকে তথ্য সংগ্রহ করে, লিড স্কোর করে ও CRM-এ সিঙ্ক করে, আর মানুষের অনুমোদন ছাড়া কিছুই পাঠানো হয় না।",
-    "The Sales AI Agent module runs discovery campaigns, researches each lead from its own website, scores it with fixed rules and drafts follow-ups that a person approves before they go out.": "Sales AI Agent মডিউল Discovery ক্যাম্পেইন চালায়, প্রতিটি লিডের নিজস্ব ওয়েবসাইট থেকে তথ্য সংগ্রহ করে, নির্দিষ্ট নিয়মে স্কোর করে এবং ফলো-আপের খসড়া তৈরি করে, যা বের হওয়ার আগে একজন মানুষ অনুমোদন দেন।",
     "Discovery campaigns that find businesses to contact": "যোগাযোগের উপযুক্ত ব্যবসা খুঁজে বের করার Discovery ক্যাম্পেইন",
     "Website research that keeps its evidence next to each claim": "প্রতিটি দাবির পাশে প্রমাণ রাখা ওয়েবসাইট রিসার্চ",
     "Deterministic lead scoring you can read and explain": "আপনি পড়ে বুঝতে ও বোঝাতে পারেন এমন নির্দিষ্ট নিয়মের লিড স্কোরিং",
