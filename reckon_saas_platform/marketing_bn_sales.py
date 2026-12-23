@@ -94,6 +94,10 @@ SALES = {
     "Can the Commerce Agent change or refund an order?": "Commerce Agent কি অর্ডার বদলাতে বা রিফান্ড দিতে পারে?",
     "No. It reads your store to answer questions about products, stock, orders and delivery. Refunds, changes and cancellations are passed to your team.": "না। পণ্য, স্টক, অর্ডার ও ডেলিভারির প্রশ্নের উত্তর দিতে এটি শুধু আপনার স্টোরের তথ্য পড়ে। রিফান্ড, পরিবর্তন ও বাতিলের অনুরোধ আপনার টিমের কাছে পাঠানো হয়।",
     "The inbox takes website chat, WhatsApp, Facebook Messenger, Instagram, Telegram and email. Campaigns go out by email, SMS and WhatsApp. See the integrations page for the full list.": "ইনবক্সে আসে ওয়েবসাইট চ্যাট, WhatsApp, Facebook Messenger, Instagram, Telegram ও ইমেইল। ক্যাম্পেইন যায় ইমেইল, SMS ও WhatsApp-এ। পূর্ণ তালিকার জন্য Integrations পেজ দেখুন।",
+    # --- plan comparison ---
+    "Automatic posting to Facebook Page and LinkedIn": "Facebook Page ও LinkedIn-এ অটোমেটিক পোস্ট",
+    "Follow-up series with opt-outs and daily limits": "অপ্ট-আউট ও দৈনিক সীমাসহ ফলো-আপ সিরিজ",
+    "Help Center in English and Bangla": "ইংরেজি ও বাংলায় Help Center",
     # --- short lines elsewhere on the site ---
     "AI commerce agent for shops: answers customers on WhatsApp and Messenger, answers order questions and tracks parcels, with the owner in control.": "দোকানের জন্য AI commerce agent: WhatsApp ও Messenger-এ গ্রাহকের উত্তর দেয়, অর্ডারের প্রশ্নের উত্তর দেয় ও পার্সেল ট্র্যাক করে, নিয়ন্ত্রণ থাকে মালিকের হাতে।",
     "AI agents for sales, messages, content, online stores and campaigns, on Copilot or Autopilot.": "বিক্রি, মেসেজ, কনটেন্ট, অনলাইন স্টোর ও ক্যাম্পেইনের AI Agent, Copilot বা Autopilot-এ।",

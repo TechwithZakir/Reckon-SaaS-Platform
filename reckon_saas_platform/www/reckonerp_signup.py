@@ -7,7 +7,7 @@ import frappe
 from frappe.utils import cint, flt, nowdate
 
 from reckon_saas_platform.constants import VENDOR_COMPANY
-from reckon_saas_platform.module_content import current_description
+from reckon_saas_platform.module_content import agent_names, current_description
 from reckon_saas_platform.recaptcha import RECAPTCHA_V3, get_recaptcha_site_key, get_recaptcha_type
 from reckon_saas_platform.saas import email_verification_required, get_signup_settings
 from reckon_saas_platform.signup_i18n import LANGUAGE_COOKIE, LANGUAGES, get_strings, pick_language
@@ -232,7 +232,7 @@ def get_signup_modules() -> list[dict]:
                 "key": row.name,
                 "name": row.module_name or row.name,
                 "description": current_description(row.name, row.description),
-                "features": [
+                "features": agent_names(row.name) or [
                     _feature_label(line) for line in (row.features or "").splitlines() if line.strip()
                 ],
             }

@@ -283,3 +283,8 @@ def current_description(key: str, stored: str | None) -> str:
     if retired and (not stored or stored.startswith(retired)):
         return MODULE_DETAILS[key]["description"]
     return stored
+
+
+def agent_names(key: str) -> list[str]:
+    """The agents a module is made of; its stored feature keys name only the oldest part of it."""
+    return [a["name"] for a in MODULE_DETAILS.get(key, {}).get("agents") or []]
