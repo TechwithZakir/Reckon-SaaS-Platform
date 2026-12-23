@@ -95,7 +95,7 @@ SITE = {
     "Monthly": "মাসিক",
     "Quarterly": "ত্রৈমাসিক",
     "Yearly": "বার্ষিক",
-    "Human approval before every message": "প্রতিটি বার্তার আগে মানুষের অনুমোদন",
+    "Human approval, or Autopilot within your limits": "মানুষের অনুমোদন, অথবা আপনার সীমার মধ্যে Autopilot",
     "Messaging channels": "মেসেজিং চ্যানেল",
     "AI and channel usage": "AI ও চ্যানেল ব্যবহার",
     "Billed separately": "আলাদা বিল",
