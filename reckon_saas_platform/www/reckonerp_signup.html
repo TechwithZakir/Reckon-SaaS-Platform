@@ -491,7 +491,7 @@
               </select>
             </div>{% endif %}
 
-            <div class="rk-field rk-total" data-total hidden data-vat="{{ vat_percent }}">
+            <div class="rk-field rk-total" data-total hidden data-vat="{{ vat_percent }}" data-tax-note="{{ t.tax_note|e }}">
               <div class="rk-total-row"><span data-total-plan-label></span><strong data-total-plan></strong></div>
               <div class="rk-total-row" data-total-pos-row hidden><span>Point of Sale (POS)</span><strong data-total-pos></strong></div>
               <div class="rk-total-row" data-total-service-row hidden><span data-total-service-label></span><strong data-total-service></strong></div>
@@ -770,7 +770,10 @@
       totalBox.querySelector("[data-total-vat-row]").hidden = !vat;
       if (vat) { totalBox.querySelector("[data-total-vat-label]").textContent = "VAT (" + rate + "%)"; totalBox.querySelector("[data-total-vat]").textContent = money(symbol, vat); }
       totalBox.querySelector("[data-total-sum]").textContent = money(symbol, net + vat);
-      totalBox.querySelector("[data-total-note]").textContent = service ? "The implementation and training fee is charged once, with your first invoice." : "";
+      totalBox.querySelector("[data-total-note]").textContent = [
+        taka ? "" : totalBox.getAttribute("data-tax-note"),  // card payments: Paddle adds the tax at checkout
+        service ? "The implementation and training fee is charged once, with your first invoice." : "",
+      ].filter(Boolean).join(" ");
     }
     if (posBox) posBox.addEventListener("change", syncTotal);
     if (serviceSelect) serviceSelect.addEventListener("change", syncTotal);

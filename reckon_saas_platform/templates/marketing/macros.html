@@ -76,6 +76,8 @@
 {% endif %}
 {% endmacro %}
 
+{% macro price_note() %}<p class="note" data-tax-note>{{ tr("Prices are before tax. VAT or sales tax for your country is added when you pay.") }}</p>{% endmacro %}
+
 {% macro faq(faqs, heading) %}
 {% if faqs %}
 <section aria-labelledby="faq-h"><div class="wrap">

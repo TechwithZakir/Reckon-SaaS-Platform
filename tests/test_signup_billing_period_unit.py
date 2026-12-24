@@ -85,5 +85,25 @@ class VisiblePlanTests(unittest.TestCase):
         self.assertIn("syncCycle();", submit)
 
 
+class TaxAndLanguageTests(unittest.TestCase):
+    NOTE = "Prices are before tax. VAT or sales tax for your country is added when you pay."
+
+    def test_pages_with_prices_say_tax_is_added(self):
+        macros = (PKG / "templates" / "marketing" / "macros.html").read_text(encoding="utf-8")
+        self.assertIn(self.NOTE, macros)
+        for name in ("reckon_pricing.html", "reckon_modules.html"):
+            self.assertIn("m.price_note()", (PKG / "www" / name).read_text(encoding="utf-8"))
+        with platform_modules("marketing") as (_f, (marketing,)):
+            self.assertNotEqual(marketing.marketing_bn.translate(self.NOTE), self.NOTE)
+
+    def test_signup_total_says_tax_is_added_on_card_plans(self):
+        self.assertIn('data-tax-note="{{ t.tax_note|e }}"', HTML)
+        self.assertIn('taka ? "" : totalBox.getAttribute("data-tax-note")', HTML)
+        with platform_modules("signup_i18n") as (_f, (i18n,)):
+            self.assertNotEqual(i18n.get_strings("en")["tax_note"], i18n.get_strings("bn")["tax_note"])
+            chrome = (PKG / "templates" / "marketing" / "chrome_js.html").read_text(encoding="utf-8")
+            self.assertIn(i18n.LANGUAGE_COOKIE + "=", chrome)  # a language picked on any page is kept at signup
+
+
 if __name__ == "__main__":
     unittest.main()

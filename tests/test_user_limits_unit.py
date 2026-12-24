@@ -154,7 +154,8 @@ class BillingCycleAndPaddlePriceTests(unittest.TestCase):
         self.assertEqual(macros.count('"&plan=" ~ plan.id|urlencode'), 2)
         script = (PKG / "templates" / "marketing" / "paddle_prices.html").read_text(encoding="utf-8")
         self.assertIn("{% if paddle_public %}", script)
-        self.assertIn("formattedTotals.total", script)
+        self.assertIn("formattedTotals.subtotal", script)  # before tax, the same amount as at signup
+        self.assertNotIn("formattedTotals.total", script)
         self.assertNotIn("Intl.NumberFormat", script)  # Paddle's own formatted totals are shown as they come
         self.assertNotIn("customerIpAddress", script)
         self.assertNotIn("api_key", script)

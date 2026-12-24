@@ -80,6 +80,7 @@ SITE = {
     "Card and wallet payment methods": "কার্ড ও ওয়ালেট পেমেন্টের মাধ্যম",
     "Local methods by country": "দেশভেদে স্থানীয় মাধ্যম",
     "See all Paddle payment methods": "Paddle-এর সব পেমেন্ট মাধ্যম দেখুন",
+    "Prices are before tax. VAT or sales tax for your country is added when you pay.": "মূল্যে কর অন্তর্ভুক্ত নয়। পেমেন্টের সময় আপনার দেশের ভ্যাট বা বিক্রয় কর যোগ হবে।",
     "Paying by card from another country? Checkout shows the price in your local currency, and you can change your country there to pick another.": "অন্য দেশ থেকে কার্ডে পেমেন্ট করছেন? চেকআউটে আপনার স্থানীয় মুদ্রায় মূল্য দেখানো হয়, আর সেখানে দেশ বদলে অন্য মুদ্রাও বেছে নিতে পারবেন।",
     "ReckonBooks": "ReckonBooks",
     "ReckonBooks (accounting, sales, purchase, inventory and stock)": "ReckonBooks (অ্যাকাউন্টিং, বিক্রয়, ক্রয়, ইনভেন্টরি ও স্টক)",
