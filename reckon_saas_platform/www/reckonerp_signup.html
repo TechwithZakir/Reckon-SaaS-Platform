@@ -519,7 +519,7 @@
             {% block signup_captcha %}{% endblock %}
 
             <button class="rk-btn is-block" type="submit" id="rk-submit" data-label-trial="{{ t.submit|e }}" data-label-pay="{{ t.submit_pay|e }}">{{ t.submit }} →</button>
-            <p class="rk-terms">{{ t.terms.format(company=(company.name|e)) }}</p>
+            <p class="rk-terms">{{ t.terms.format(company=(company.name|e)) }} {{ t.terms_agree }} <a href="/terms-and-conditions" target="_blank" rel="noopener">{{ t.terms_link }}</a></p>
           </form>
           {% else %}
           <div class="rk-alert is-visible is-info">{{ t.no_plans }} <a href="mailto:{{ company.email }}">{{ company.email }}</a></div>

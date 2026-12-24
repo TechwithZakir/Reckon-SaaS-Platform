@@ -225,6 +225,7 @@ website_route_rules = [
     {"from_route": "/reckonerp-subscription", "to_route": "reckonerp_subscription"},
     {"from_route": "/reckonerp-pay", "to_route": "reckonerp_pay"},
     {"from_route": "/reckonerp-team", "to_route": "reckonerp_team"},
+    {"from_route": "/terms-and-conditions", "to_route": "reckon_terms"},
     {"from_route": "/privacy-policy", "to_route": "reckon_privacy_policy"},
     {"from_route": "/refund-policy", "to_route": "reckon_refund_policy"},
     {"from_route": "/payment-policy", "to_route": "reckon_payment_policy"},

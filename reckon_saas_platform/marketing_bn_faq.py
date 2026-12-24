@@ -64,6 +64,7 @@ SITE = {
     "Legal": "আইনি",
     "On this page": "এই পাতায়",
     "Last updated": "সর্বশেষ হালনাগাদ",
+    "Terms and conditions": "শর্তাবলি",
     "Security": "নিরাপত্তা",
     "Payment policy": "পেমেন্ট নীতি",
     "Refund policy": "রিফান্ড নীতি",

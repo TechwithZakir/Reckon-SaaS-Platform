@@ -1823,7 +1823,7 @@ def faq_page(base: str, modules: list[dict]) -> dict:
 
 
 def legal_page(base: str, slug: str) -> dict:
-    """A policy page (privacy, refunds, payments, security): English only, linked from checkout and the footers."""
+    """A policy page (terms, privacy, refunds, payments, security): English only, linked from checkout and the footers."""
     from reckon_saas_platform import legal_pages
 
     entry = legal_pages.PAGES[slug]
@@ -1837,7 +1837,7 @@ def legal_page(base: str, slug: str) -> dict:
         legal={
             "lead": entry["lead"],
             "sections": entry["sections"],
-            "updated": legal_pages.UPDATED,
+            "updated": entry.get("updated") or legal_pages.UPDATED,
             "company": legal_pages.COMPANY,
             "email": legal_pages.CONTACT_EMAIL,
             "links": list(legal_pages.LINKS),

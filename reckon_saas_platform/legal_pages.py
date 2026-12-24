@@ -1,4 +1,4 @@
-"""The policy pages linked from checkout and the footers: privacy, refunds, payments and security.
+"""The policy pages linked from checkout and the footers: terms, privacy, refunds, payments and security.
 
 Plain statements of how ReckonERP works today. Edit the text here; the pages, the footer links and the
 payment footer pick it up. Dates are the day the text was last reviewed.
@@ -13,6 +13,68 @@ UPDATED = "17 November 2026"
 
 # slug -> page. A section is (heading, [paragraph or [bullet, ...]]).
 PAGES = {
+    "terms-and-conditions": {
+        "title": "Terms and conditions",
+        "updated": "24 December 2026",
+        "description": "The terms for using ReckonERP and its modules: accounts, plans and payment, renewal and cancellation, your data, acceptable use and liability.",
+        "lead": f"The agreement between your business and {COMPANY} when you use ReckonERP.",
+        "sections": [
+            ("Who these terms are between", [
+                f"These terms are between {COMPANY} (\"Reckon\", \"we\", \"us\") and the business that signs up (\"you\"). They cover the ReckonERP website and every module we offer on it, including ReckonBooks, Distribution, Reckon CRM, Reckon HRMS, Sales AI Agent and Commerce Agent.",
+                "By signing up or using the service you accept these terms for your business and confirm that you are allowed to do so. A module that connects to other services, such as Sales AI Agent, can have extra terms. Where they differ, the extra terms apply to that module.",
+            ]),
+            ("The service", [
+                "ReckonERP is online business software sold by subscription. Your subscription gives your business the right to use the modules in your plan, within that plan's limits, for as long as the subscription is active. Dedicated and on-premises installations follow the quote you accepted for them.",
+            ]),
+            ("Your account", [
+                ["Give correct details at signup and keep them up to date.",
+                 "Keep passwords safe, and give each person their own login.",
+                 "You are responsible for what is done through your account by the people you give access to.",
+                 f"Tell us at {CONTACT_EMAIL} as soon as you think someone has used your account without permission."],
+            ]),
+            ("Plans, trials and payment", [
+                "The price, billing period and any trial days are shown before you sign up. When a free trial ends you need to pay to keep using the service. How to pay, taxes and late payment are described in our Payment policy.",
+                "Card and wallet orders are handled by Paddle, our online reseller. Paddle is the merchant of record for those orders: it takes the payment, adds any sales tax, and helps with payment questions and returns. Paddle's own buyer terms also apply to them.",
+                "We may change prices. We tell you before a change, and it applies from your next billing period.",
+            ]),
+            ("Renewal, cancellation and refunds", [
+                "Card subscriptions renew automatically, each month or each year depending on the plan you chose, until you cancel. You can cancel at any time under Subscription. You keep access to the end of the period you have paid for, and you are not charged again. Plans in Taka are renewed when you pay the invoice.",
+                "Refunds follow our Refund policy.",
+            ]),
+            ("Acceptable use", [
+                "You agree not to:",
+                ["break the law, or infringe the rights of others, through the service",
+                 "send spam, or message people who have not agreed to hear from you",
+                 "upload malware, or try to get into another company's workspace or data",
+                 "overload, copy or resell the service without our written permission",
+                 "break the rules of a service you connect, such as WhatsApp, Meta or your email provider"],
+            ]),
+            ("Your data", [
+                "The records you enter belong to you. You allow us to store and process them so that we can provide and support the service. You are responsible for having the right to use the personal data you put in. Our Privacy policy explains how we handle personal data.",
+                f"You can export your records while your subscription is active. After it ends, write to {CONTACT_EMAIL} if you need an export or want your data deleted.",
+            ]),
+            ("AI features", [
+                "AI answers, drafts and summaries can be wrong. Check them before you rely on them or send them. They are not legal, tax, financial or other professional advice.",
+            ]),
+            ("Our software", [
+                "Reckon owns ReckonERP's own software, design and brand. Some parts are built on open-source software, which stays under its own licences. Nothing in these terms limits the rights those licences give you.",
+            ]),
+            ("Availability and changes", [
+                "We work to keep the service available and secure, but we cannot promise that it will never be interrupted or free of errors. Services run by others can change or stop. We may improve or change features, and we tell you in advance if we plan to remove something important that you pay for.",
+            ]),
+            ("Suspending or ending the service", [
+                "We may suspend or close an account that breaks these terms, puts the service or other customers at risk, or is not paid for after the grace days of its plan. Where we reasonably can, we tell you first and give you time to put it right.",
+            ]),
+            ("Our liability", [
+                "As far as the law allows, we are not liable for indirect losses, lost profit or lost data, and our total liability for a claim is limited to the fees you paid us in the three months before it. Nothing in these terms limits liability that the law does not allow to be limited, or takes away rights you have as a consumer.",
+            ]),
+            ("Law, changes and contact", [
+                "These terms follow the laws of Bangladesh, and the courts of Dhaka have jurisdiction, unless the law where you are requires otherwise.",
+                "We may update these terms. We tell you about important changes before they take effect.",
+                f"Questions: {CONTACT_EMAIL}, {COMPANY}, {ADDRESS}.",
+            ]),
+        ],
+    },
     "privacy-policy": {
         "title": "Privacy policy",
         "description": "A short, plain summary of what ReckonERP collects, why, who it is shared with and how to ask for your data to be corrected or deleted.",
@@ -125,6 +187,12 @@ PAGES = {
 
 # The facts a reader wants first, per page: (label, value). Each page answers its own question.
 GLANCE = {
+    "terms-and-conditions": [
+        ("Covers", "ReckonERP and all its modules"),
+        ("Your data", "Belongs to you"),
+        ("Cancel", "Any time, access to the end of the paid period"),
+        ("Law", "Bangladesh"),
+    ],
     "privacy-policy": [
         ("We collect", "Business, name, email, mobile, usage logs"),
         ("We never", "Sell or share your data with others, or store your card number"),
@@ -153,6 +221,7 @@ GLANCE = {
 }
 
 ICONS = {
+    "terms-and-conditions": "M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7",
     "privacy-policy": "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4",
     "refund-policy": "M4 12a8 8 0 1 0 3-6.2M4 4v4h4M12 8v4l3 2",
     "payment-policy": "M3 7h18v11H3zM3 11h18M7 15h3",
@@ -160,6 +229,7 @@ ICONS = {
 }
 
 LINKS = (
+    ("Terms and conditions", "/terms-and-conditions"),
     ("Security", "/security"),
     ("Payment policy", "/payment-policy"),
     ("Refund policy", "/refund-policy"),
