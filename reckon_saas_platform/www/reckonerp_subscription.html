@@ -91,7 +91,7 @@
         <form class="rs-portal__form" data-pay-subscription="{{ sub.name|e }}">
           <label class="rs-portal__label" for="provider-{{ loop.index }}">{% if sub.payment_pending %}Update payment reference{% else %}Report a payment{% endif %}</label>
           <select id="provider-{{ loop.index }}" name="provider">
-            {% for provider in payment_providers %}<option value="{{ provider }}"{% if sub.payment.gateway_provider == provider %} selected{% endif %}>{{ provider }}</option>{% endfor %}
+            {% for provider in sub.pay_providers or payment_providers %}<option value="{{ provider }}"{% if sub.payment.gateway_provider == provider %} selected{% endif %}>{{ provider }}</option>{% endfor %}
           </select>
           <input name="reference" maxlength="140" required placeholder="Transaction ID / reference" value="{{ (sub.payment.gateway_reference or '')|e if sub.payment_pending else '' }}">
           <button class="rs-portal__button{% if not sub.card_payment %} rs-portal__button--primary{% endif %}" type="submit">Submit for verification</button>
@@ -109,7 +109,8 @@
 
       <article class="rs-portal__card rs-portal__card--wide">
         <p class="rs-portal__eyebrow">How to pay</p><h2>Payment</h2>
-        {% if pay_show == "usd" %}<div style="border:1px solid rgba(128,128,128,.4);border-radius:12px;padding:14px 16px;margin:0 0 12px"><p style="margin:0">Click Pay by card on the subscription card above. Card payments renew automatically each billing cycle and unlock the module as soon as the payment goes through. Our reseller Paddle processes card payments and appears on your statement.</p></div>{% if paddle_environment %}<p class="rs-portal__notice">Your module unlocks as soon as the payment goes through. No reference to enter. Outside the US? Checkout shows your local currency, and you can change your country there to pick another. If your card is declined, try another card.</p>{% endif %}
+        {% if payoneer %}<p><strong>Dollar plans:</strong> {{ payoneer_text|e }}</p>{% if pay_show != "usd" %}<p><strong>Taka plans:</strong> {{ payment_instructions|e }}</p>{% endif %}
+        {% elif pay_show == "usd" %}<div style="border:1px solid rgba(128,128,128,.4);border-radius:12px;padding:14px 16px;margin:0 0 12px"><p style="margin:0">Click Pay by card on the subscription card above. Card payments renew automatically each billing cycle and unlock the module as soon as the payment goes through. Our reseller Paddle processes card payments and appears on your statement.</p></div>{% if paddle_environment %}<p class="rs-portal__notice">Your module unlocks as soon as the payment goes through. No reference to enter. Outside the US? Checkout shows your local currency, and you can change your country there to pick another. If your card is declined, try another card.</p>{% endif %}
         {% elif paddle_environment %}<p class="rs-portal__notice">Your module unlocks as soon as the payment goes through. No reference to enter. Outside the US? Checkout shows your local currency, and you can change your country there to pick another. If your card is declined, try another card or use "Other ways to pay" on the subscription card.</p>
         <p><strong>By card (default for plans priced in USD):</strong> click Pay by card on the subscription card above. Card payments renew automatically each billing cycle and unlock the module as soon as the payment goes through. Our reseller Paddle processes card payments and appears on your statement.</p>
         <p><strong>Other ways:</strong> {{ payment_instructions|e }} Then open "Other ways to pay" on the subscription card, enter the transaction reference, and we unlock the module once the payment is verified.</p>

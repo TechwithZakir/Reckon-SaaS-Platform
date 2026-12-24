@@ -498,6 +498,7 @@ def _latest_payment(subscription: str):
     )
 
 
+_EMAIL = re.compile(r"[^@\s<>]+@[^@\s<>]+\.[^@\s<>]{2,}")
 PAYMENT_PROVIDERS = ("bKash", "Nagad", "Rocket", "Bank Transfer", "Cash", "Other")
 MAX_PAYMENT_REFERENCE_LENGTH = 140
 
@@ -517,7 +518,7 @@ def submit_payment_reference(subscription: str, reference: str, provider: str | 
         reference
     ):
         frappe.throw(_("Please enter the payment transaction reference."), SignupValidationError)
-    if provider not in PAYMENT_PROVIDERS:
+    if provider not in (*PAYMENT_PROVIDERS, "Payoneer"):
         frappe.throw(_("Please select a payment method."), SignupValidationError)
 
     row = frappe.db.get_value(
@@ -1328,8 +1329,10 @@ def submit_registration_payment(registration: str, provider: str, reference: str
     reference = (reference or "").strip() if isinstance(reference, str) else ""
     if not reference or len(reference) > 140:
         frappe.throw(_("Enter the transaction ID or reference of your payment."), SignupValidationError)
-    if provider not in PAYMENT_PROVIDERS:
+    if provider not in (*PAYMENT_PROVIDERS, "Payoneer"):
         frappe.throw(_("Choose how you paid."), SignupValidationError)
+    if provider == "Payoneer" and not _EMAIL.fullmatch(reference):
+        frappe.throw(_("Enter the email address to send the Payoneer payment request to."), SignupValidationError)
     status = frappe.db.get_value("SaaS Registration", registration, "status") if isinstance(registration, str) and registration else None
     if status != "Awaiting Payment":
         frappe.throw(_("This signup is not waiting for a payment."), SignupValidationError)
@@ -1339,7 +1342,7 @@ def submit_registration_payment(registration: str, provider: str, reference: str
 
 def signup_payment_info(registration: str) -> dict:
     """What the signup page needs to take the first payment: the amount, and how to pay."""
-    from reckon_saas_platform import invoices, marketing, paddle
+    from reckon_saas_platform import invoices, marketing, paddle, payoneer
     from reckon_saas_platform.plan_billing import plan_variant
 
     row = frappe.db.get_value(
@@ -1359,6 +1362,7 @@ def signup_payment_info(registration: str) -> dict:
     extra = sum(line["amount"] for line in extras)
     due = vat.with_vat(max(float(plan.price or 0) - discount, 0) + extra, plan.currency, vat.configured_rate())[2]
     vat_note = vat.vat_text(plan.currency)
+    by_payoneer = payoneer.pays_plan(plan.currency)
     info = {
         "plan": " + ".join([plan.plan_name or plan.name, *(line["label"] for line in extras)]),
         "amount": invoices.money(due, plan.currency) + (f" (incl. {vat_note})" if vat_note else ""),
@@ -1366,8 +1370,9 @@ def signup_payment_info(registration: str) -> dict:
         "coupon": coupon if discount else "",
         "billing_cycle": plan.billing_cycle or "Monthly",
         "currency": plan.currency or "",
-        "instructions": invoices._setting("invoice_payment_instructions") or invoices.DEFAULT_INSTRUCTIONS,
-        "providers": list(PAYMENT_PROVIDERS),
+        "instructions": payoneer.SIGNUP_TEXT if by_payoneer else payoneer.plan_instructions(plan.currency),
+        "providers": [payoneer.NAME] if by_payoneer else list(PAYMENT_PROVIDERS),
+        "payoneer": by_payoneer,
         "card": None,
     }
     public = marketing.paddle_public()

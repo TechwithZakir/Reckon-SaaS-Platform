@@ -563,7 +563,7 @@
 
         <div data-step="payment" hidden>
           <h2>{{ t.pay_title }}</h2>
-          <p class="rk-sub">{{ t.pay_sub }}</p>
+          <p class="rk-sub" data-pay-sub>{{ t.pay_sub }}</p>
           <div class="rk-paybox"><strong data-pay-plan></strong><span data-pay-amount></span></div>
           <div data-pay-card hidden>
             <div class="rk-field"><label for="rk-pay-currency">{{ t.pay_currency }}</label><select id="rk-pay-currency" data-pay-currency></select><small class="rk-hint" data-pay-preview>{{ t.pay_currency_hint }}</small></div>
@@ -571,12 +571,12 @@
             <small class="rk-hint">{{ t.pay_card_hint }}</small>
           </div>
           <details class="rk-paymore" data-pay-more>
-            <summary>{{ t.pay_other }}</summary>
+            <summary data-pay-summary>{{ t.pay_other }}</summary>
             <p class="rk-sub" data-pay-instructions></p>
             <form id="rk-pay-form" novalidate>
-              <div class="rk-field"><label for="rk-pay-provider">{{ t.pay_provider }}</label><select id="rk-pay-provider" name="provider" data-pay-provider></select></div>
-              <div class="rk-field"><label for="rk-pay-reference">{{ t.pay_reference }}</label><input id="rk-pay-reference" name="reference" maxlength="140" autocomplete="off" required></div>
-              <button type="submit" class="rk-btn is-blue is-block">{{ t.pay_submit }}</button>
+              <div class="rk-field" data-pay-provider-field><label for="rk-pay-provider">{{ t.pay_provider }}</label><select id="rk-pay-provider" name="provider" data-pay-provider></select></div>
+              <div class="rk-field"><label for="rk-pay-reference" data-pay-reference-label>{{ t.pay_reference }}</label><input id="rk-pay-reference" name="reference" maxlength="140" autocomplete="off" required></div>
+              <button type="submit" class="rk-btn is-blue is-block" data-pay-submit>{{ t.pay_submit }}</button>
             </form>
           </details>
         </div>
@@ -1021,6 +1021,21 @@
       const more = document.querySelector("[data-pay-more]");
       more.hidden = info.manual === false;
       more.open = !info.card;
+      if (info.payoneer) {
+        // Cards are off: the vendor sends a Payoneer request, so ask where to send it instead of for a reference.
+        const P = {{ {"title": t.pay_payoneer, "text": t.pay_payoneer_text, "email": t.pay_payoneer_email, "submit": t.pay_payoneer_submit}|tojson }};
+        const field = document.getElementById("rk-pay-reference");
+        document.querySelector("[data-pay-sub]").hidden = true;
+        document.querySelector("[data-pay-summary]").textContent = P.title;
+        document.querySelector("[data-pay-instructions]").textContent = P.text;
+        document.querySelector("[data-pay-provider-field]").hidden = true;
+        document.querySelector("[data-pay-reference-label]").textContent = P.email;
+        document.querySelector("[data-pay-submit]").textContent = P.submit;
+        field.type = "email";
+        field.autocomplete = "email";
+        try { field.value = field.value || state.email || localStorage.getItem("reckon_signup_email") || ""; } catch (e) { /* no storage */ }
+        document.querySelectorAll("[data-pf]").forEach(function (box) { box.hidden = true; });
+      }
     }
     document.querySelector("[data-pay-card-button]").addEventListener("click", function () {
       const card = state.card, button = this;

@@ -20,7 +20,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, add_months, cint, nowdate
 
-from reckon_saas_platform import marketing
+from reckon_saas_platform import marketing, payoneer
 from reckon_saas_platform.constants import VENDOR_COMPANY
 from reckon_saas_platform.custom_services import is_custom, pay_instructions, providers_for
 from reckon_saas_platform.custom_services import ready as services_ready
@@ -210,7 +210,7 @@ def invoice_context(invoice, pdf: bool = False) -> dict:
         "net_text": money(invoice.get("net_amount") or invoice.amount or 0, invoice.currency),
         "discount_text": money(invoice.get("discount_amount") or 0, invoice.currency),
         "paid": invoice.status == "Paid",
-        "instructions": pay_instructions(invoice.currency) if custom else _setting("invoice_payment_instructions") or DEFAULT_INSTRUCTIONS,
+        "instructions": pay_instructions(invoice.currency) if custom else payoneer.plan_instructions(invoice.get("currency")),
         "note": _setting("invoice_footer_note") or "",
         "subscription_url": f"{base}/reckonerp-subscription",
         "public_url": public_url(invoice),
