@@ -159,7 +159,7 @@ class BillingCycleAndPaddlePriceTests(unittest.TestCase):
         self.assertNotIn("customerIpAddress", script)
         self.assertNotIn("api_key", script)
         signup = (PKG / "www" / "reckonerp_signup.html").read_text(encoding="utf-8")
-        self.assertIn('new URLSearchParams(window.location.search).get("plan")', signup)
+        self.assertIn('asked.get("plan")', signup)
 
 
 if __name__ == "__main__":

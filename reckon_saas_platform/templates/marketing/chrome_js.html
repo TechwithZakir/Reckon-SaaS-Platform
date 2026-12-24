@@ -66,6 +66,8 @@
     var pick=avail.indexOf(saved)>-1?saved:((tz==='Asia/Dhaka'&&avail.indexOf('BDT')>-1)?'BDT':(avail.indexOf('USD')>-1?'USD':avail[0]));
     // One set is shown per group: the chosen currency, in the chosen billing period when that currency has it.
     var cyc='Monthly';try{cyc=localStorage.getItem('reckon_cycle')||cyc}catch(e){}
+    // A billing period in the address (a plan link from the pricing page) wins over the remembered one.
+    try{var ac=new URLSearchParams(location.search).get('cycle');if(/^(Monthly|Quarterly|Yearly)$/.test(ac||''))cyc=ac}catch(e){}
     var cur=pick;
     function paint(){
       var any=false;
@@ -78,6 +80,7 @@
       d.querySelectorAll('[data-cur-set]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-cur-set')===cur))});
       d.querySelectorAll('[data-cycle-set]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-cycle-set')===cyc))});
       d.querySelectorAll('.rk-cycle').forEach(function(x){x.style.display=any?'':'none'});
+      try{d.dispatchEvent(new CustomEvent('reckon:plan-set'))}catch(e){}
     }
     function showCur(v){cur=v;paint()}
     paint();

@@ -445,7 +445,7 @@
               <div class="rk-plans" role="radiogroup" aria-labelledby="rk-plan-label">
                 {% for plan in plan_cards %}
                 <label class="rk-plan" data-plan-module="{{ plan.module }}" data-trial-days="{{ plan.trial_days }}"{% if show_module_picker and modules|length > 1 %} hidden{% endif %}>
-                  <input type="radio" name="plan" value="{{ plan.name|e }}"{% if plan_cards|length == 1 %} checked{% endif %}>
+                  <input type="radio" name="plan" value="{{ plan.name|e }}"{% if plan_cards|length == 1 %} checked{% endif %} data-tier="{{ plan.tier|e }}" data-cycle="{{ plan.cycle|e }}" data-pd-name="{{ plan.plan_name|e }}" data-pd-price="{{ plan.symbol|e }}{{ plan.amount }} / {{ plan.period }}" data-pd-trial="{{ plan.trial|e }}" data-pos="{{ plan.get('pos', '')|e }}" data-pos-amount="{{ plan.get('pos_amount', 0) }}" data-amount="{{ plan.get('price', 0) }}" data-cur="{{ plan.get('cur', '')|e }}" data-symbol="{{ plan.get('symbol', '')|e }}">
                   <span class="rk-plan-body">
                     <span class="rk-plan-name">{{ plan.plan_name|e }}</span>
                     {% if plan.module_name and not module %}<small class="rk-plan-module">{{ plan.module_name|e }}</small>{% endif %}
@@ -779,7 +779,6 @@
     function syncCycle() {
       const chosen = document.querySelector('input[name="plan"]:checked');
       if (cycleField && chosen) cycleField.value = chosen.getAttribute("data-cycle") || "Monthly";
-      syncTotal();
       // Plans that let a subscriber add POS show the checkbox with its price.
       const posGroup = document.querySelector("[data-pos-group]");
       if (posGroup) {
@@ -788,6 +787,7 @@
         posGroup.querySelector("[data-pos-price]").textContent = pos;
         if (!pos) posGroup.querySelector("input").checked = false;
       }
+      syncTotal();  // after the POS box, which the total depends on
     }
     document.querySelectorAll('input[name="plan"]').forEach(function (input) { input.addEventListener("change", function () { syncCycle(); syncStart(); }); });
     syncCycle();
@@ -840,7 +840,9 @@
     function ensurePlanSelected() {
       const radios = visiblePlanRadios();
       if (!radios.length || radios.some(function (i) { return i.checked; })) return;
-      const wanted = window.__rkLastTier;
+      // The plan chosen so far may sit in a set that is now hidden: keep its tier in the set on show.
+      const before = document.querySelector('input[name="plan"]:checked');
+      const wanted = (before && before.getAttribute("data-tier")) || window.__rkLastTier;
       const pick = (wanted && radios.find(function (i) { return i.getAttribute("data-tier") === wanted; })) || radios[0];
       pick.checked = true;
       pick.dispatchEvent(new Event("change", { bubbles: true }));
@@ -850,14 +852,28 @@
     });
     syncDetail();
 
-    // A plan chosen on the pricing page arrives selected.
-    const wantedPlan = new URLSearchParams(window.location.search).get("plan");
+    // A plan chosen on the pricing page arrives selected. Its monthly and yearly cards share one plan name, so the
+    // billing period decides: the one in the link, else the one on show.
+    const asked = new URLSearchParams(window.location.search);
+    const wantedPlan = asked.get("plan");
     if (wantedPlan) {
-      document.querySelectorAll('input[name="plan"]').forEach(function (input) {
-        if (input.value === wantedPlan && !input.closest("[data-plan-module]").hidden) input.checked = true;
+      const matches = Array.from(document.querySelectorAll('input[name="plan"]')).filter(function (input) {
+        return input.value === wantedPlan && !input.closest("[data-plan-module]").hidden;
       });
+      const pick = matches.find(function (i) { return i.getAttribute("data-cycle") === asked.get("cycle"); })
+        || matches.find(function (i) { return i.offsetParent !== null; }) || matches[0];
+      if (pick) {
+        pick.checked = true;
+        pick.dispatchEvent(new Event("change", { bubbles: true }));
+      }
     }
-    if (moduleSelect) moduleSelect.addEventListener("change", syncStart);
+    // The currency and billing-period switch (chrome_js.html) can show another set at any time, also on load
+    // from the visitor's last choice: the selected plan must always be one the visitor can see.
+    if (!moduleSelect) {
+      document.addEventListener("reckon:plan-set", ensurePlanSelected);
+      ensurePlanSelected();
+    }
+    if (moduleSelect) moduleSelect.addEventListener("change", function () { syncCycle(); syncStart(); });
     syncStart();
 
     function setStep(step) {
@@ -1213,6 +1229,7 @@
         const submit = document.getElementById("rk-submit");
         submit.disabled = true;
         showAlert("");
+        syncCycle();  // the billing period sent is always the selected card's
         try {
           const data = await call("reckon_saas_platform.saas.public_signup", new FormData(form));
           state.registration = data.registration;

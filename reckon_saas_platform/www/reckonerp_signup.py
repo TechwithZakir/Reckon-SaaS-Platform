@@ -134,6 +134,7 @@ def _whatsapp_url(t: dict, module: dict | None) -> str:
 
 
 def _plan_card(plan, t: dict, module_names: dict | None = None) -> dict:
+    from reckon_saas_platform.marketing import feature_label
     from reckon_saas_platform.saas import plan_tier
 
     currency = plan.get("currency") or ""
@@ -159,8 +160,13 @@ def _plan_card(plan, t: dict, module_names: dict | None = None) -> dict:
         "pos": _pos_text(plan, currency),
         "pos_amount": _pos_amount(plan),
         "period": t.get(plan.get("billing_cycle") or "Monthly", ""),
-        "features": [line.strip() for line in (plan.get("features") or "").splitlines() if line.strip()],
+        "features": [_feature_text(line.strip(), feature_label) for line in (plan.get("features") or "").splitlines() if line.strip()],
     }
+
+
+def _feature_text(line: str, label) -> str:
+    """A feature key such as ``ask_ai`` as words; a line already written in words stays as it is."""
+    return label(line) if re.fullmatch(r"[a-z0-9_]+", line) else line
 
 
 def _pos_amount(plan) -> float:
