@@ -6,6 +6,7 @@ It comes out of those plans; customers take it as its own subscription. Taka pla
 import frappe
 
 from reckon_saas_platform.card_sales import NOT_BY_CARD
+from reckon_saas_platform.patches.reckonerp_module_description import execute as refresh_description
 
 AGENT_ROW = "Reckon Sales AI Agent"
 
@@ -20,4 +21,5 @@ def execute():
             "update `tabSaaS Plan Feature` set included = 0, value = '' where parent = %s and feature = %s",
             (plan.name, AGENT_ROW),
         )
+    refresh_description()
     frappe.clear_cache()

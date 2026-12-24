@@ -41,7 +41,7 @@ class CardSalesTests(unittest.TestCase):
     def test_the_patch_takes_the_agent_out_of_dollar_suites(self):
         with platform_modules("patches.dollar_suite_without_sales_agent") as (frappe, (patch,)):
             frappe.get_all = Mock(return_value=[_Dict(name="E", covered_modules="accounts\nhrms\nsales_agent\ncrm\ncommerce_agent"), _Dict(name="B", covered_modules="accounts\nhrms\ncrm")])
-            frappe.db.set_value, frappe.db.sql, frappe.clear_cache = Mock(), Mock(), Mock()
+            frappe.db.set_value, frappe.db.sql, frappe.clear_cache, patch.refresh_description = Mock(), Mock(), Mock(), Mock()
             patch.execute()
             self.assertEqual(frappe.get_all.call_args.kwargs["filters"]["currency"], ["!=", "BDT"])
             frappe.db.set_value.assert_called_once_with("SaaS Plan", "E", "covered_modules", "accounts\nhrms\ncrm")
