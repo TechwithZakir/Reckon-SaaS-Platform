@@ -461,7 +461,7 @@
             {# On one-column (phone/tablet) layouts the plan detail panel moves here, under the plans. #}
             <div class="rk-pd-slot" data-plan-detail-slot></div>
 
-            <aside class="rk-quote" data-quote data-template="{{ t.quote_text|e }}" data-fallback="{{ t.quote_this|e }}">
+            <aside class="rk-quote" data-cur-only="BDT" data-quote data-template="{{ t.quote_text|e }}" data-fallback="{{ t.quote_this|e }}">
               <div><strong>{{ t.quote_title }}</strong>
                 <span data-quote-text>{{ t.quote_text.replace("{module}", module.name if module else t.quote_this) }}</span></div>
               <div class="rk-quote-actions"><a class="rk-btn is-whatsapp" href="{{ whatsapp_url }}" target="_blank" rel="noopener">{{ t.quote_cta }}</a>
@@ -486,8 +486,8 @@
             {% if service_options %}<div class="rk-field rk-service" data-service-group hidden>
               <label for="service_package">Implementation and training (optional, one-time)</label>
               <select id="service_package" name="service_package">
-                <option value="" data-bdt="0" data-usd="0">No implementation or training</option>
-                {% for o in service_options %}<option value="{{ o.label|e }}" data-bdt="{{ o.amount }}" data-usd="{{ o.usd or 0 }}">{{ o.label|e }}</option>{% endfor %}
+                <option value="" data-bdt="0">No implementation or training</option>
+                {% for o in service_options %}<option value="{{ o.label|e }}" data-bdt="{{ o.amount }}">{{ o.label|e }}</option>{% endfor %}
               </select>
             </div>{% endif %}
 
@@ -741,7 +741,8 @@
       const posOn = posBox && posBox.checked && !document.querySelector("[data-pos-group]").hidden;
       const pos = posOn ? parseFloat(chosen.getAttribute("data-pos-amount")) || 0 : 0;
       const taka = cur === "BDT";
-      const key = taka ? "data-bdt" : cur === "USD" ? "data-usd" : "";
+      const key = taka ? "data-bdt" : "";  // packages go with Taka plans only: services are not sold by card
+      document.querySelectorAll("[data-cur-only]").forEach(function (box) { box.style.display = box.getAttribute("data-cur-only") === cur ? "" : "none"; });
       if (serviceGroup) serviceGroup.hidden = !key;
       if (serviceSelect) {
         // Each package is listed in the plan's own currency; one with no price in it is not offered.

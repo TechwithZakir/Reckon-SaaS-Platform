@@ -594,18 +594,14 @@ def get_addable_modules(company: str) -> list[dict]:
     currency = frappe.db.get_value(
         "SaaS Subscription", {"company": company, "status": ["not in", list(CLOSED_SUBSCRIPTION_STATUSES)]}, "currency"
     )
-    return [
-        {
-            "key": m["key"],
-            "name": m["name"],
-            "tagline": m["tagline"],
-            "plans": (m.get("plans_by_currency") or {}).get(currency) or m["plans"],
-            "cycles": plan_cycles((m.get("plans_by_currency") or {}).get(currency) or m["plans"]),
-            "url": m["url"],
-        }
-        for m in marketing.get_modules()
-        if m["key"] not in held and m["plans"] and not held & {c for p in m["plans"] for c in p.get("covered", [])}
-    ]
+    offered = []
+    for m in marketing.get_modules():
+        if m["key"] in held or not m["plans"] or held & {c for p in m["plans"] for c in p.get("covered", [])}:
+            continue
+        plans = [p for p in (m.get("plans_by_currency") or {}).get(currency) or m["plans"] if not p.get("quote_only")]
+        if plans:
+            offered.append({"key": m["key"], "name": m["name"], "tagline": m["tagline"], "plans": plans, "cycles": plan_cycles(plans), "url": m["url"]})
+    return offered
 
 
 CYCLE_ORDER = ("Monthly", "Quarterly", "Yearly")
@@ -627,6 +623,13 @@ def plan_cycles(plans: list[dict]) -> list[dict]:
         {"cycle": cycle, "plans": groups[cycle]}
         for cycle in sorted(groups, key=lambda c: CYCLE_ORDER.index(c) if c in CYCLE_ORDER else len(CYCLE_ORDER))
     ]
+
+
+def _assert_sold_online(plan_row) -> None:
+    from reckon_saas_platform.card_sales import quote_only
+
+    if quote_only(plan_row):
+        frappe.throw(_("This plan is not sold online in this currency. Please contact us for a quote."), SignupValidationError)
 
 
 def _require_company_admin(tenant) -> None:
@@ -663,13 +666,14 @@ def add_module_subscription(plan: str, billing_cycle: str | None = None, coupon_
     _require_company_admin(tenant)
     plan_row = (
         frappe.db.get_value(
-            "SaaS Plan", plan, ["name", "enabled", "saas_module", "billing_cycle"], as_dict=True
+            "SaaS Plan", plan, ["name", "enabled", "saas_module", "billing_cycle", "currency", "covered_modules"], as_dict=True
         )
         if isinstance(plan, str) and plan
         else None
     )
     if not plan_row or not plan_row.enabled or not plan_row.saas_module:
         frappe.throw(_("Please select a valid plan."), SignupValidationError)
+    _assert_sold_online(plan_row)
     module_key = plan_row.saas_module
     if not get_module_definition(module_key) or not frappe.db.get_value("SaaS Module", module_key, "enabled"):
         frappe.throw(_("This module is not available right now."), SignupValidationError)
@@ -1074,12 +1078,13 @@ def create_registration(
     if billing_cycle not in BILLING_CYCLES:
         frappe.throw(_("Please select a valid billing cycle."), SignupValidationError)
     plan_row = (
-        frappe.db.get_value("SaaS Plan", plan, ["enabled", "saas_module", "billing_cycle", "allow_yearly_payment", "yearly_months_charged", "currency"], as_dict=True)
+        frappe.db.get_value("SaaS Plan", plan, ["enabled", "saas_module", "billing_cycle", "allow_yearly_payment", "yearly_months_charged", "currency", "covered_modules"], as_dict=True)
         if plan
         else None
     )
     if not plan_row or not plan_row.enabled:
         frappe.throw(_("Please select a valid SaaS plan."), SignupValidationError)
+    _assert_sold_online(plan_row)
     from reckon_saas_platform.plan_billing import cycle_for
 
     billing_cycle = cycle_for(plan_row, billing_cycle)

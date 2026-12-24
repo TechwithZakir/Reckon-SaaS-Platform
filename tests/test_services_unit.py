@@ -24,9 +24,9 @@ class ServiceTests(unittest.TestCase):
         opts = self.s.parse("Setup = 1,500\nnonsense\nFree = 0\n= 5\nBig = 2500.50")
         self.assertEqual(opts, [{"label": "Setup", "amount": 1500.0, "usd": None}, {"label": "Big", "amount": 2500.5, "usd": None}])
 
-    def test_a_package_without_a_dollar_price_is_not_offered_on_usd_plans(self):
+    def test_packages_go_with_taka_plans_only(self):
         opts = self.s.parse("Setup = 1000\nPack = 2000 | 20")
-        self.assertEqual([self.s.amount_in(o, "USD") for o in opts], [0.0, 20.0])
+        self.assertEqual([self.s.amount_in(o, "USD") for o in opts], [0.0, 0.0])  # dollar plans are paid by card, which cannot sell services
         self.assertEqual([self.s.amount_in(o, "BDT") for o in opts], [1000.0, 2000.0])
         self.assertEqual(self.s.amount_in(opts[0], "EUR"), 0.0)
 

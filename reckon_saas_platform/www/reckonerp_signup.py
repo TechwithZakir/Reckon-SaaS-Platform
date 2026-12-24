@@ -267,6 +267,7 @@ def get_signup_plans(module_key: str | None = None, currency: str | None = None)
     module's other billing periods bundled in with them. Every plan the module sells is returned, in
     every currency and billing period, grouped on the page instead.
     """
+    from reckon_saas_platform.card_sales import quote_only
     from reckon_saas_platform.module_registry import addon_keys
 
     modules = {
@@ -303,11 +304,12 @@ def get_signup_plans(module_key: str | None = None, currency: str | None = None)
                 "allow_pos_addon",
                 "pos_addon_price",
                 "pos_addon_yearly_price",
+                "covered_modules",
             ],
             order_by="price asc",
             ignore_permissions=True,
         )
-        if not plan.saas_module or plan.saas_module in modules
+        if (not plan.saas_module or plan.saas_module in modules) and not quote_only(plan)
     ]
     # A Monthly plan that lets people pay a year at once also appears as its yearly option (same plan, yearly price).
     from reckon_saas_platform.plan_billing import yearly_offered

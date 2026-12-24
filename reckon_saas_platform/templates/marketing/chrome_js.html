@@ -83,6 +83,8 @@
       });
       d.querySelectorAll('[data-cur-set]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-cur-set')===cur))});
       d.querySelectorAll('[data-cycle-set]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-cycle-set')===cyc))});
+      // Offers that are not sold in dollars (custom work, services) are shown with Taka plans only.
+      d.querySelectorAll('[data-cur-only]').forEach(function(x){x.style.display=x.getAttribute('data-cur-only')===cur?'':'none'});
       d.querySelectorAll('.rk-cycle').forEach(function(x){x.style.display=any?'':'none'});
       try{d.dispatchEvent(new CustomEvent('reckon:plan-set'))}catch(e){}
     }

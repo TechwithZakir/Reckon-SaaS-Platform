@@ -19,7 +19,14 @@ from xml.sax.saxutils import escape as xml_escape
 
 import frappe
 
-from reckon_saas_platform import company_links, marketing_bn, module_assets, module_content
+from reckon_saas_platform import (
+    card_sales,
+    company_links,
+    marketing_bn,
+    module_assets,
+    module_content,
+)
+from reckon_saas_platform.card_sales import quote_only
 
 SITE_NAME = "ReckonERP"
 BRAND_NAME = SITE_NAME
@@ -1192,9 +1199,10 @@ def get_plans() -> dict[str, list[dict]]:
                 "amount_text": _price_text(price, symbol, cycle).split(" per ")[0],
                 # Paddle shows this price in the visitor's own currency; only for the configured environment
                 "paddle_price": (row.get("paddle_price_id") or "")
-                if paddle and row.get("paddle_price_id") and (row.get("paddle_environment") or "") == paddle["environment"]
+                if not quote_only(row) and paddle and row.get("paddle_price_id") and (row.get("paddle_environment") or "") == paddle["environment"]
                 else "",
                 "price": price,
+                "quote_only": quote_only(row),  # price shown, but sold on request instead of at signup
                 "currency": currency,
                 "symbol": symbol,
                 "cycle": cycle,
@@ -1704,7 +1712,7 @@ def plan_offers(base: str, module: dict) -> list[dict]:
             "availability": "https://schema.org/InStock",
         }
         for plan in (p for group in (module.get("plans_by_currency") or {"": module["plans"]}).values() for p in group)
-        if len(plan["currency"]) == 3 and plan["price"] > 0
+        if len(plan["currency"]) == 3 and plan["price"] > 0 and not plan.get("quote_only")
     ]
 
 
@@ -2157,6 +2165,8 @@ def shared_context(context, modules: list[dict], lang: str = "en") -> None:
     context.tracking = get_tracking()
     context.learning_ready = learning_ready()
     context.paddle_public = paddle_public()
+    context.card_note = card_sales.NOTE
+    context.services_note = card_sales.SERVICES_NOTE
     # Not called ``company``: the signup page already uses that name for the vendor's own details.
     context.company_links = {
         "name": company_links.COMPANY_NAME,

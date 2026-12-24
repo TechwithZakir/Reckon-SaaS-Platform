@@ -80,6 +80,8 @@ SITE = {
     "Card and wallet payment methods": "কার্ড ও ওয়ালেট পেমেন্টের মাধ্যম",
     "Local methods by country": "দেশভেদে স্থানীয় মাধ্যম",
     "See all Paddle payment methods": "Paddle-এর সব পেমেন্ট মাধ্যম দেখুন",
+    "Card payment is for software subscriptions only: ReckonBooks, Distribution, Reckon CRM, Reckon HRMS, and ReckonERP Basic and Standard. Sales AI Agent, Commerce Agent, ReckonERP Enterprise, and implementation, training and custom development are not sold by card. Contact us for a quote.": "কার্ডে শুধু সফটওয়্যার সাবস্ক্রিপশনের মূল্য দেওয়া যায়: ReckonBooks, Distribution, Reckon CRM, Reckon HRMS এবং ReckonERP Basic ও Standard। Sales AI Agent, Commerce Agent, ReckonERP Enterprise এবং বাস্তবায়ন, প্রশিক্ষণ ও কাস্টম ডেভেলপমেন্ট কার্ডে বিক্রি হয় না। মূল্য জানতে আমাদের সঙ্গে যোগাযোগ করুন।",
+    "These services are optional. We quote and invoice them separately, and they are not sold by card.": "এই সেবাগুলো ঐচ্ছিক। এগুলোর মূল্য ও ইনভয়েস আমরা আলাদাভাবে দিই এবং এগুলো কার্ডে বিক্রি হয় না।",
     "Prices are before tax. VAT or sales tax for your country is added when you pay.": "মূল্যে কর অন্তর্ভুক্ত নয়। পেমেন্টের সময় আপনার দেশের ভ্যাট বা বিক্রয় কর যোগ হবে।",
     "Paying by card from another country? Checkout shows the price in your local currency, and you can change your country there to pick another.": "অন্য দেশ থেকে কার্ডে পেমেন্ট করছেন? চেকআউটে আপনার স্থানীয় মুদ্রায় মূল্য দেখানো হয়, আর সেখানে দেশ বদলে অন্য মুদ্রাও বেছে নিতে পারবেন।",
     "ReckonBooks": "ReckonBooks",

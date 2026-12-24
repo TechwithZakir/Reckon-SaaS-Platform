@@ -6,6 +6,8 @@ payment footer pick it up. Dates are the day the text was last reviewed.
 
 from __future__ import annotations
 
+from reckon_saas_platform import card_sales
+
 COMPANY = "Reckon Technologies Ltd."
 CONTACT_EMAIL = "info@reckon.tech"
 ADDRESS = "Saleh Tower, 5th Floor, Garib-E-Nawaz Avenue, Plot 1, Road 13, Sector 13, Uttara, Dhaka 1230, Bangladesh"
@@ -34,6 +36,7 @@ PAGES = {
             ]),
             ("Plans, trials and payment", [
                 "The price, billing period and any trial days are shown before you sign up. When a free trial ends you need to pay to keep using the service. How to pay, taxes and late payment are described in our Payment policy.",
+                card_sales.NOTE,
                 "Card and wallet orders are handled by Paddle, our online reseller. Paddle is the merchant of record for those orders: it takes the payment, adds any sales tax, and helps with payment questions and returns. Paddle's own buyer terms also apply to them.",
                 "We may change prices. We tell you before a change, and it applies from your next billing period.",
             ]),
@@ -134,6 +137,7 @@ PAGES = {
     },
     "payment-policy": {
         "title": "Payment policy",
+        "updated": "24 December 2026",
         "description": "How ReckonERP is billed: Taka payments, card and wallet payments through Paddle, renewals, taxes, invoices and what happens when a payment fails.",
         "lead": "How you pay for ReckonERP, and what to expect.",
         "sections": [
@@ -144,7 +148,8 @@ PAGES = {
                 "Plans priced in Taka are paid by bank transfer, bKash, Nagad or Rocket using the details on your invoice. Enter your transaction ID on the signup or Subscription page and we unlock your workspace once we verify the payment.",
             ]),
             ("Paying by card and wallet", [
-                "Plans priced in US dollars can be paid by card and wallet. Card payments are processed by Paddle, our payment provider and reseller, which appears on your statement and shows the available payment methods for your country at checkout. Paddle can show the price in your local currency; the amount you are charged is the one shown at checkout.",
+                "Software subscriptions priced in US dollars can be paid by card and wallet. Card payments are processed by Paddle, our payment provider and reseller, which appears on your statement and shows the available payment methods for your country at checkout. Paddle can show the price in your local currency; the amount you are charged is the one shown at checkout.",
+                card_sales.NOTE,
                 "Card subscriptions renew automatically each billing period until you cancel. You can change your card or cancel in the customer portal under Subscription.",
             ]),
             ("Taxes and invoices", [
@@ -208,7 +213,7 @@ GLANCE = {
     ],
     "payment-policy": [
         ("Taka plans", "Bank transfer, bKash, Nagad, Rocket"),
-        ("USD plans", "Card and wallet through Paddle"),
+        ("USD software plans", "Card and wallet through Paddle"),
         ("Renewal", "Automatic by card; invoice for Taka"),
         ("Late payment", "Grace days, then workspace locks, data kept"),
     ],

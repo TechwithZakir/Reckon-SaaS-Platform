@@ -109,7 +109,7 @@ class SyncPlanTests(unittest.TestCase):
             _paddle_on(frappe)
             frappe.get_doc.return_value = plan
             frappe.db.get_value.side_effect = lambda doctype, *a, **k: (
-                module or _Dict(name="sales_agent", module_name="Sales AI Agent", description="d")
+                module or _Dict(name="crm", module_name="Sales AI Agent", description="d")
             ) if doctype == "SaaS Module" else None
             with patch.object(saas, "_require_vendor") as vendor, \
                     patch.object(paddle, "_api_create_product", return_value="pro_1") as create_product, \
@@ -120,11 +120,11 @@ class SyncPlanTests(unittest.TestCase):
             return result, frappe, create_product, create_price, archive
 
     def test_new_plan_creates_product_and_price(self):
-        plan = _Dict(name="SA USD Monthly", plan_name="SA USD Monthly", saas_module="sales_agent", currency="USD",
+        plan = _Dict(name="SA USD Monthly", plan_name="SA USD Monthly", saas_module="crm", currency="USD",
                      price=49, billing_cycle="Quarterly")
         result, frappe, create_product, create_price, archive = self._sync(plan)
         self.assertEqual(result, {"price_id": "pri_new", "product_id": "pro_1", "created": True})
-        create_product.assert_called_once_with("Sales AI Agent", "d", "sales_agent")
+        create_product.assert_called_once_with("Sales AI Agent", "d", "crm")
         kwargs = create_price.call_args.kwargs
         self.assertEqual((kwargs["amount"], kwargs["currency"], kwargs["cycle"]), ("4900", "USD", "Quarterly"))
         saved = {call.args[0]: call.args[2] for call in frappe.db.set_value.call_args_list}
@@ -134,9 +134,9 @@ class SyncPlanTests(unittest.TestCase):
         archive.assert_not_called()
 
     def test_unchanged_plan_is_a_no_op_and_changed_price_archives_the_old_one(self):
-        module = _Dict(name="sales_agent", module_name="Sales AI Agent", paddle_product_id="pro_1",
+        module = _Dict(name="crm", module_name="Sales AI Agent", paddle_product_id="pro_1",
                        paddle_product_environment="sandbox")
-        plan = _Dict(name="P", plan_name="P", saas_module="sales_agent", currency="USD", price=49,
+        plan = _Dict(name="P", plan_name="P", saas_module="crm", currency="USD", price=49,
                      billing_cycle="Monthly", paddle_price_id="pri_old", paddle_environment="sandbox",
                      paddle_price_signature="sandbox:USD:4900:Monthly")
         result, _frappe, create_product, create_price, archive = self._sync(plan, module)
@@ -150,7 +150,7 @@ class SyncPlanTests(unittest.TestCase):
         archive.assert_called_once_with("pri_old")
 
     def test_bdt_plan_is_refused(self):
-        plan = _Dict(name="P", plan_name="P", saas_module="sales_agent", currency="BDT", price=2500,
+        plan = _Dict(name="P", plan_name="P", saas_module="crm", currency="BDT", price=2500,
                      billing_cycle="Monthly")
         with self.assertRaisesRegex(Exception, "cannot charge in BDT"):
             self._sync(plan)

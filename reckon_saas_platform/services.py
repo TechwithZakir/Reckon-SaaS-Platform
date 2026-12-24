@@ -1,7 +1,8 @@
 """One-time implementation, training and support packages sold with a plan.
 
 The list lives in Platform Settings ("Implementation and Training Options"), one line per package:
-``label = taka amount | dollar amount`` (the dollar part is optional; a package without it is not offered on USD plans).
+``label = taka amount``. Packages are sold on Taka plans only: dollar plans are paid by card, and Paddle does not sell
+services (see card_sales). A dollar amount after ``|`` is still read, but only as a reference for quotes.
 A signup picks one by its label and may skip it; the amount always comes from the list here, never from the browser.
 The package is charged once, on the subscription's first invoice, and carries VAT on Taka plans like the plan does.
 """
@@ -51,11 +52,9 @@ def options() -> list[dict]:
 
 
 def amount_in(option: dict, currency: str | None) -> float:
-    """What the package costs in a plan currency: Taka, dollars, or 0 when it is not offered in that currency."""
+    """What the package costs in a plan currency, or 0 when it is not offered in that currency (Taka plans only)."""
     if (currency or "") == CURRENCY:
         return float(option.get("amount") or 0)
-    if (currency or "") == "USD":
-        return float(option.get("usd") or 0)
     return 0.0
 
 
