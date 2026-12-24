@@ -30,6 +30,30 @@
     </div>
     <section class="rs-portal__grid" data-panel="plans">
 
+      {% for svc in services_due %}
+      <article class="rs-portal__card" data-service-card>
+        <div class="rs-portal__label">Optional service for you</div>
+        <h2 style="margin:4px 0 8px">{{ svc.module_name|e }}</h2>
+        {% if svc.details %}<p style="white-space:pre-line">{{ svc.details|e }}</p>{% endif %}
+        <div class="rs-portal__list">
+          <div class="rs-portal__row"><span>Amount</span><strong>{{ svc.amount_text|e }} &middot; one-time</strong></div>
+          <div class="rs-portal__row"><span>Due</span><strong>{{ svc.due_date|e }}</strong></div>
+          <div class="rs-portal__row"><span>Invoice</span><strong><a href="{{ svc.url|e }}">{{ svc.name|e }}</a> &middot; <a href="{{ svc.pdf_url|e }}">PDF</a></strong></div>
+          {% if svc.reported_reference %}<div class="rs-portal__row"><span>Your payment</span><strong>Being checked &middot; {{ svc.reported_reference|e }}</strong></div>{% endif %}
+        </div>
+        <p class="rs-portal__notice">{{ svc.instructions|e }} This does not change your plan.</p>
+        <form class="rs-portal__form" data-pay-service="{{ svc.name|e }}">
+          <label class="rs-portal__label" for="svc-{{ loop.index }}">{% if svc.reported_reference %}Update payment reference{% else %}Report a payment{% endif %}</label>
+          <select id="svc-{{ loop.index }}" name="provider">
+            {% for provider in svc.providers %}<option value="{{ provider }}"{% if svc.reported_provider == provider %} selected{% endif %}>{{ provider }}</option>{% endfor %}
+          </select>
+          <input name="reference" maxlength="140" required aria-label="Transaction ID / reference" placeholder="Transaction ID / reference" value="{{ svc.reported_reference|e }}">
+          <button class="rs-portal__button rs-portal__button--primary" type="submit">Submit for verification</button>
+          <div class="rs-portal__message" role="status"></div>
+        </form>
+      </article>
+      {% endfor %}
+
       {% for sub in subscriptions %}
       <article class="rs-portal__card">
         <div class="rs-portal__label">{{ sub.module_name|e }}</div>
@@ -98,7 +122,7 @@
       <article class="rs-portal__card rs-portal__card--full">
         <p class="rs-portal__eyebrow">Billing</p><h2>Invoices</h2>
         <div class="rs-portal__list">
-          {% for inv in invoices %}<div class="rs-portal__row"><span><a href="{{ inv.url|e }}">{{ inv.name|e }}</a> &middot; {{ inv.module_name|e }} &middot; due {{ inv.due_date|e }}</span><strong>{{ inv.amount_text|e }} &middot; {{ inv.status|e }} &middot; <a href="{{ inv.pdf_url|e }}">PDF</a>{% if inv.status == "Unpaid" and inv.subscription %} &middot; <button type="button" class="rs-portal__button rs-portal__button--primary" style="padding:4px 14px;min-height:0" data-invoice-pay="{{ inv.subscription|e }}">Pay</button>{% endif %}</strong></div>{% endfor %}
+          {% for inv in invoices %}<div class="rs-portal__row"><span><a href="{{ inv.url|e }}">{{ inv.name|e }}</a> &middot; {{ inv.module_name|e }} &middot; due {{ inv.due_date|e }}</span><strong>{{ inv.amount_text|e }} &middot; {{ inv.status|e }} &middot; <a href="{{ inv.pdf_url|e }}">PDF</a>{% if inv.status == "Unpaid" and inv.custom %} &middot; <button type="button" class="rs-portal__button rs-portal__button--primary" style="padding:4px 14px;min-height:0" data-service-pay="{{ inv.name|e }}">Pay</button>{% elif inv.status == "Unpaid" and inv.subscription %} &middot; <button type="button" class="rs-portal__button rs-portal__button--primary" style="padding:4px 14px;min-height:0" data-invoice-pay="{{ inv.subscription|e }}">Pay</button>{% endif %}</strong></div>{% endfor %}
         </div>
       </article>
     </section>{% endif %}
@@ -258,17 +282,18 @@
         }
       });
     });
-    document.querySelectorAll("[data-pay-subscription]").forEach(function (form) {
+    document.querySelectorAll("[data-pay-subscription], [data-pay-service]").forEach(function (form) {
+      const service = form.getAttribute("data-pay-service");
       form.addEventListener("submit", async function (event) {
         event.preventDefault();
         const message = form.querySelector(".rs-portal__message");
         const button = form.querySelector("button[type=submit]");
         const body = new FormData(form);
-        body.append("subscription", form.getAttribute("data-pay-subscription"));
+        body.append(service ? "invoice" : "subscription", service || form.getAttribute("data-pay-subscription"));
         button.disabled = true;
         message.textContent = "";
         try {
-          const response = await fetch("/api/method/reckon_saas_platform.saas.submit_payment_reference", {
+          const response = await fetch("/api/method/reckon_saas_platform." + (service ? "custom_services.report_service_payment" : "saas.submit_payment_reference"), {
             method: "POST",
             body: body,
             credentials: "same-origin",
@@ -397,6 +422,15 @@
   })();
 
     // Pay on an unpaid invoice: card plans open checkout, Taka plans go to the payment form for that subscription.
+    document.querySelectorAll("[data-service-pay]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        const plansTab = document.querySelector('[data-tab="plans"]');
+        if (plansTab) plansTab.click();
+        const name = button.getAttribute("data-service-pay");
+        const form = Array.from(document.querySelectorAll("[data-pay-service]")).find(function (f) { return f.getAttribute("data-pay-service") === name; });
+        if (form) { form.scrollIntoView({ block: "center" }); form.querySelector("input[name=reference]").focus(); }
+      });
+    });
     document.querySelectorAll("[data-invoice-pay]").forEach(function (button) {
       button.addEventListener("click", function () {
         const name = button.getAttribute("data-invoice-pay");

@@ -52,7 +52,10 @@ def get_context(context):
         context.addable = _safely(lambda: get_addable_modules(company), [])
         context.can_add_modules = _safely(lambda: _is_company_admin(company), False)
     by_subscription = {}
+    context.services_due = [i for i in context.invoices if i.get("custom") and i["status"] == "Unpaid"]
     for invoice in context.invoices:
+        if invoice.get("custom"):
+            continue  # a one-time service, not this plan's bill
         by_subscription.setdefault(invoice["subscription"], invoice)
     for card in context.subscriptions:
         card["invoice"] = by_subscription.get(card["name"])

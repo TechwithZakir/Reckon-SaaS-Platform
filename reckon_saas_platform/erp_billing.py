@@ -10,6 +10,8 @@ from __future__ import annotations
 import frappe
 from frappe.utils import flt, getdate, nowdate
 
+from reckon_saas_platform.custom_services import is_custom
+
 DOCTYPE = "SaaS Invoice"
 DEFAULT_ITEM = "ReckonERP Subscription"
 
@@ -184,7 +186,9 @@ def create_sales_invoice(invoice: str) -> str | None:
             "item_code": ensure_item(company),
             "qty": 1,
             "rate": list_price,
-            "description": f"{doc.get('saas_module') or 'ReckonERP'} subscription {doc.get('period_start')} to {doc.get('period_end')}",
+            "description": doc.get("service_label")
+            if is_custom(doc)
+            else f"{doc.get('saas_module') or 'ReckonERP'} subscription {doc.get('period_start')} to {doc.get('period_end')}",
         }
         if settings.get("erp_income_account"):
             row["income_account"] = settings.get("erp_income_account")
@@ -253,7 +257,7 @@ def record_payment(invoice: str) -> str | None:
             entry.target_exchange_rate = entry.source_exchange_rate
             entry.received_amount = entry.paid_amount
             entry.mode_of_payment = None
-        entry.reference_no = (payment or {}).get("gateway_reference") or doc.name
+        entry.reference_no = (payment or {}).get("gateway_reference") or doc.get("reported_reference") or doc.name
         entry.reference_date = getdate(doc.get("paid_on") or nowdate())
         entry.posting_date = getdate(doc.get("paid_on") or nowdate())
         entry.insert(ignore_permissions=True)

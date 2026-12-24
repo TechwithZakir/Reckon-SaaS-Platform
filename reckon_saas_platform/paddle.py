@@ -1048,7 +1048,7 @@ def _ensure_renewal_invoice(row, period_start, period_end) -> None:
             return  # Not a new period, for example the difference charged for an upgrade.
         from reckon_saas_platform import invoices
 
-        if frappe.db.exists(invoices.DOCTYPE, {"subscription": row.name, "status": "Unpaid"}):
+        if frappe.db.exists(invoices.DOCTYPE, {"subscription": row.name, "status": "Unpaid", "period_start": ["is", "set"]}):
             return
         start = getdate(add_days(end, 1))
         start = max(start, period_start) if period_start else start

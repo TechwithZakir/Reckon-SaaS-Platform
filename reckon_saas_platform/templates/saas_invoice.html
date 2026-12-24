@@ -39,8 +39,8 @@ td,th{padding:8px 6px;vertical-align:top;text-align:left}
 
   <table class="lines" style="margin-top:22px">
     <tr><th>Description</th><th>Period</th><th class="right">Amount</th></tr>
-    <tr><td>{{ description|e }}<br><span class="muted">{{ billing_cycle|e }} subscription</span></td>
-        <td>{{ invoice.period_start|e }} to {{ invoice.period_end|e }}</td>
+    <tr><td>{{ description|e }}<br><span class="muted"{% if custom %} style="white-space:pre-line"{% endif %}>{% if custom %}{{ service_details|e }}{% else %}{{ billing_cycle|e }} subscription{% endif %}</span></td>
+        <td>{% if custom %}One-time{% else %}{{ invoice.period_start|e }} to {{ invoice.period_end|e }}{% endif %}</td>
         <td class="right">{{ list_amount_text|e if (discount or vat or service or pos) else amount_text|e }}</td></tr>
     {% if pos %}<tr><td colspan="2">Point of Sale (POS) add-on</td><td class="right">{{ pos_text|e }}</td></tr>{% endif %}
     {% if service %}<tr><td colspan="2">{{ service_label|e }} <span class="muted">(one-time)</span></td><td class="right">{{ service_text|e }}</td></tr>{% endif %}

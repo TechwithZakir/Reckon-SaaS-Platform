@@ -22,6 +22,7 @@ from frappe.utils import add_days, add_months, cint, nowdate
 
 from reckon_saas_platform import marketing
 from reckon_saas_platform.constants import VENDOR_COMPANY
+from reckon_saas_platform.custom_services import is_custom, pay_instructions, providers_for
 
 DOCTYPE = "SaaS Invoice"
 SETTINGS = "SaaS Platform Settings"
@@ -124,8 +125,8 @@ def _owner(subscription) -> dict:
 
 
 def mark_paid(subscription_name: str, payment_name: str | None = None):
-    """A verified payment settles the subscription's open invoice."""
-    name = frappe.db.get_value(DOCTYPE, {"subscription": subscription_name, "status": "Unpaid"}, "name", order_by="period_start asc")
+    """A verified payment settles the subscription's open invoice. A custom service has no period and is never settled by it."""
+    name = frappe.db.get_value(DOCTYPE, {"subscription": subscription_name, "status": "Unpaid", "period_start": ["is", "set"]}, "name", order_by="period_start asc")
     if not name:
         return None
     invoice = frappe.get_doc(DOCTYPE, name)
@@ -181,9 +182,14 @@ def _module_label(key: str | None) -> str:
 
 def invoice_context(invoice, pdf: bool = False) -> dict:
     base = marketing.site_base()
+    custom = is_custom(invoice)
     plan_name = frappe.db.get_value("SaaS Plan", invoice.plan, "plan_name") if invoice.get("plan") else ""
     description = f"ReckonERP {_module_label(invoice.get('saas_module'))}" + (f" - {plan_name or invoice.plan}" if invoice.get("plan") else "")
+    if custom:
+        description = invoice.get("service_label") or "Service"
     return {
+        "custom": custom,
+        "service_details": invoice.get("service_details") or "",
         "pdf": pdf,
         "invoice": invoice,
         "seller": VENDOR_COMPANY,
@@ -194,7 +200,7 @@ def invoice_context(invoice, pdf: bool = False) -> dict:
         "list_amount_text": money(float(invoice.get("net_amount") or invoice.amount or 0) - float(invoice.get("service_amount") or 0) - float(invoice.get("pos_amount") or 0) + float(invoice.get("discount_amount") or 0), invoice.currency),
         "pos": float(invoice.get("pos_amount") or 0),
         "pos_text": money(invoice.get("pos_amount") or 0, invoice.currency),
-        "service": float(invoice.get("service_amount") or 0),
+        "service": 0.0 if custom else float(invoice.get("service_amount") or 0),
         "service_label": invoice.get("service_label") or "Implementation and training",
         "service_text": money(invoice.get("service_amount") or 0, invoice.currency),
         "vat": float(invoice.get("vat_amount") or 0),
@@ -203,7 +209,7 @@ def invoice_context(invoice, pdf: bool = False) -> dict:
         "net_text": money(invoice.get("net_amount") or invoice.amount or 0, invoice.currency),
         "discount_text": money(invoice.get("discount_amount") or 0, invoice.currency),
         "paid": invoice.status == "Paid",
-        "instructions": _setting("invoice_payment_instructions") or DEFAULT_INSTRUCTIONS,
+        "instructions": pay_instructions(invoice.currency) if custom else _setting("invoice_payment_instructions") or DEFAULT_INSTRUCTIONS,
         "note": _setting("invoice_footer_note") or "",
         "subscription_url": f"{base}/reckonerp-subscription",
         "public_url": public_url(invoice),
@@ -312,7 +318,7 @@ def invoices_for_company(company: str) -> list[dict]:
     rows = frappe.get_all(
         DOCTYPE,
         filters={"company": company},
-        fields=["name", "subscription", "saas_module", "plan", "amount", "currency", "status", "issue_date", "due_date", "access_key"],
+        fields=["name", "subscription", "saas_module", "plan", "amount", "currency", "status", "issue_date", "due_date", "access_key", "invoice_type", "service_label", "service_details", "reported_provider", "reported_reference"],
         order_by="creation desc",
         limit=50,
         ignore_permissions=True,
@@ -322,7 +328,13 @@ def invoices_for_company(company: str) -> list[dict]:
         {
             "name": r.name,
             "subscription": r.get("subscription") or "",
-            "module_name": _module_label(r.saas_module),
+            "module_name": (r.get("service_label") or "Service") if is_custom(r) else _module_label(r.saas_module),
+            "custom": is_custom(r),
+            "details": r.get("service_details") or "",
+            "providers": providers_for(r.currency) if is_custom(r) else [],
+            "instructions": pay_instructions(r.currency) if is_custom(r) else "",
+            "reported_provider": r.get("reported_provider") or "",
+            "reported_reference": r.get("reported_reference") or "",
             "plan": r.plan,
             "amount_text": money(r.amount, r.currency),
             "status": r.status,
@@ -474,7 +486,7 @@ def send_payment_reminders() -> list[str]:
     rows = frappe.get_all(
         DOCTYPE,
         filters={"status": "Unpaid", "reminders_sent": ["<", len(schedule)], "due_date": ["is", "set"]},
-        fields=["name", "due_date", "reminders_sent", "subscription"],
+        fields=["name", "due_date", "reminders_sent", "subscription", "invoice_type"],
         order_by="due_date asc",
         limit=MAX_REMINDER_ROWS,
         ignore_permissions=True,
@@ -487,7 +499,7 @@ def send_payment_reminders() -> list[str]:
             if reached <= cint(row.reminders_sent):
                 continue
             subscription = frappe.db.get_value("SaaS Subscription", row.subscription, ["status", *CARD_FIELDS], as_dict=True) or {}
-            if subscription.get("status") in QUIET_SUBSCRIPTION_STATUSES or renews_by_card(subscription):
+            if subscription.get("status") in QUIET_SUBSCRIPTION_STATUSES or (renews_by_card(subscription) and not is_custom(row)):
                 continue
             invoice = frappe.get_doc(DOCTYPE, row.name)
             step = schedule[reached - 1]
