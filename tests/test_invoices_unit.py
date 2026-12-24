@@ -340,7 +340,7 @@ class ReminderTests(unittest.TestCase):
         inv = mods[MODS.index("invoices")]
         inv.cint = frappe.utils.cint
         frappe.get_all = Mock(return_value=rows)
-        frappe.db.get_value = Mock(return_value=status)
+        frappe.db.get_value = Mock(return_value=_Dict(status=status))
         self.docs = {}
 
         def get_doc(doctype, name):

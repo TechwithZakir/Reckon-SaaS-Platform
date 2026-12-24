@@ -126,7 +126,7 @@ class CardPaymentTests(unittest.TestCase):
 class WiringTests(unittest.TestCase):
     def test_the_page_takes_the_payment_before_the_workspace(self):
         html = (PKG / "www" / "reckonerp_signup.html").read_text(encoding="utf-8")
-        needles = ('data-step="payment"', "data-pay-card-button", "rk-pay-form", 'status.stage === "payment"', "checkout.completed", "customData: card.custom_data", "submit_registration_payment")
+        needles = ('data-step="payment"', "data-pay-card-button", "rk-pay-form", 'status.stage === "payment"', "checkout.completed", "options.customData = card.custom_data", "submit_registration_payment")
         for needle in needles:
             self.assertIn(needle, html)
         data = json.loads((PKG / "saas_platform" / "doctype" / "saas_registration" / "saas_registration.json").read_text(encoding="utf-8"))

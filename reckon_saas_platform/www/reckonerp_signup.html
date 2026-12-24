@@ -962,6 +962,25 @@
         document.head.appendChild(script);
       });
     }
+    function setupPaddle(card) {
+      // Paddle.js can be initialized once per page: a second call is ignored, and its event callback with it.
+      return loadPaddle().then(function () {
+        if (state.paddleReady) return;
+        if (card.environment === "sandbox") window.Paddle.Environment.set("sandbox");
+        window.Paddle.Initialize({
+          token: card.client_token,
+          eventCallback: function (event) {
+            if (event && event.name === "checkout.completed") {
+              state.payWait = true;
+              showAlert(PAY.wait, "success");
+              clearTimeout(state.timer);
+              state.timer = setTimeout(refreshStatus, 2000);
+            }
+          },
+        });
+        state.paddleReady = true;
+      });
+    }
     function renderPayment(info) {
       document.querySelector("[data-pay-plan]").textContent = info.plan || "";
       document.querySelector("[data-pay-amount]").textContent = (info.amount || "") + (info.coupon ? " (" + info.coupon + ": " + (info.list_amount || "") + ")" : "");
@@ -984,27 +1003,21 @@
       more.open = !info.card;
     }
     document.querySelector("[data-pay-card-button]").addEventListener("click", function () {
-      const card = state.card;
+      const card = state.card, button = this;
       if (!card) return;
-      loadPaddle().then(function () {
-        if (card.environment === "sandbox") window.Paddle.Environment.set("sandbox");
-        window.Paddle.Initialize({
-          token: card.client_token,
-          eventCallback: function (event) {
-            if (event && event.name === "checkout.completed") {
-              state.payWait = true;
-              showAlert(PAY.wait, "success");
-              clearTimeout(state.timer);
-              state.timer = setTimeout(refreshStatus, 2000);
-            }
-          },
-        });
-        const options = {
-          items: [{ priceId: card.price_id, quantity: 1 }],
-          customData: card.custom_data,
-          settings: { displayMode: "overlay", variant: "one-page" },
-        };
-        if (card.discount_id) options.discountId = card.discount_id;  // the coupon's first-payment discount
+      button.disabled = true;
+      setupPaddle(card).then(function () {
+        // POS or training: the server makes the transaction, so checkout charges every line.
+        return card.has_extras ? call("reckon_saas_platform.paddle.create_signup_checkout", { registration: state.registration }) : {};
+      }).then(function (made) {
+        const options = { settings: { displayMode: "overlay", variant: "one-page" } };
+        if (card.has_extras) {
+          options.transactionId = made.transaction_id;
+        } else {
+          options.items = [{ priceId: card.price_id, quantity: 1 }];
+          options.customData = card.custom_data;
+          if (card.discount_id) options.discountId = card.discount_id;  // the coupon's first-payment discount
+        }
         let email = state.email;
         try { email = email || localStorage.getItem("reckon_signup_email") || ""; } catch (e) { /* no storage */ }
         const country = document.querySelector("[data-pay-currency]").value;
@@ -1013,14 +1026,12 @@
           if (country) options.customer.address = { countryCode: country };  // checkout opens in that country's currency
         }
         window.Paddle.Checkout.open(options);
-      }).catch(function () { showAlert(PAY.cardError, "error"); });
+      }).catch(function () { showAlert(PAY.cardError, "error"); }).then(function () { button.disabled = false; });
     });
     document.querySelector("[data-pay-currency]").addEventListener("change", function (event) {
       const card = state.card, note = document.querySelector("[data-pay-preview]");
-      if (!card) return;
-      loadPaddle().then(function () {
-        if (card.environment === "sandbox") window.Paddle.Environment.set("sandbox");
-        window.Paddle.Initialize({ token: card.client_token });
+      if (!card || card.has_extras) return;  // with extras the total is shown at checkout
+      setupPaddle(card).then(function () {
         const request = { items: [{ priceId: card.price_id, quantity: 1 }] };
         if (event.target.value) request.address = { countryCode: event.target.value };
         return window.Paddle.PricePreview(request);

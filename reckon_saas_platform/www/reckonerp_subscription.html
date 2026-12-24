@@ -55,6 +55,7 @@
           </select>
           <small id="curnote-{{ loop.index }}" class="rs-portal__message" data-card-preview>Paddle shows the price in your currency. Tax follows the country you enter at checkout.</small>
           <button class="rs-portal__button rs-portal__button--primary" type="button" data-card-action="checkout">Pay {{ sub.currency|e }} {{ sub.price }} by card &middot; renews automatically</button>
+          {% if sub.service_due %}<small class="rs-portal__message">Plus {{ sub.service_due|e }}, charged once with this first payment.</small>{% endif %}
           {% endif %}
           {% if sub.paddle and sub.paddle.can_manage %}<button class="rs-portal__button" type="button" data-card-action="portal">Manage card or cancel</button>{% endif %}
           <div class="rs-portal__message" role="status"></div>
@@ -305,8 +306,8 @@
       return token === "None" ? "" : token;
     }
 
-    async function call(method, subscription) {
-      const body = new URLSearchParams();
+    async function call(method, subscription, extra) {
+      const body = new URLSearchParams(extra || {});
       body.append("subscription", subscription);
       const response = await fetch("/api/method/reckon_saas_platform.paddle." + method, {
         method: "POST",
@@ -350,7 +351,8 @@
         // Show what the price is in the chosen currency, straight from Paddle.
         const note = box.querySelector("[data-card-preview]");
         try {
-          const checkout = await call("create_checkout", subscription);
+          const checkout = await call("create_checkout", subscription, { preview: 1 });
+          if (checkout.has_extras) { note.textContent = "The total in your currency is shown at checkout."; return; }
           setupPaddle(checkout.client_token, message);
           const options = { items: [{ priceId: checkout.price_id, quantity: 1 }] };
           if (picker.value) options.address = { countryCode: picker.value };
@@ -376,7 +378,8 @@
             const country = (box.querySelector("[data-card-currency]") || {}).value || "";
             let customer = checkout.customer_email ? { email: checkout.customer_email } : undefined;
             if (customer && country) customer.address = { countryCode: country };  // checkout opens in that country's currency
-            window.Paddle.Checkout.open({
+            // POS or training: the server made the transaction, so checkout charges every line.
+            window.Paddle.Checkout.open(checkout.transaction_id ? { transactionId: checkout.transaction_id, customer: customer } : {
               items: [{ priceId: checkout.price_id, quantity: 1 }],
               customer: customer,
               customData: checkout.custom_data,

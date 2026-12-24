@@ -123,7 +123,7 @@ web_include_js = ["/assets/reckon_saas_platform/js/reckon_login.js"]
 # Access itself is decided from the dates, so the gate never waits for this job.
 scheduler_events = {
     "weekly": ["reckon_saas_platform.seo_agent.run_agent_weekly"],
-    "hourly": ["reckon_saas_platform.paddle.sync_all_plans"],
+    "hourly": ["reckon_saas_platform.paddle.sync_all_plans", "reckon_saas_platform.paddle.retry_events"],
     "daily": [
         "reckon_saas_platform.saas.refresh_subscription_statuses",
         "reckon_saas_platform.seo.refresh_seo_daily",
@@ -223,6 +223,7 @@ website_route_rules = [
     {"from_route": "/reckonerp-signup", "to_route": "reckonerp_signup"},
     {"from_route": "/reckon-saas-admin", "to_route": "reckon_saas_admin"},
     {"from_route": "/reckonerp-subscription", "to_route": "reckonerp_subscription"},
+    {"from_route": "/reckonerp-pay", "to_route": "reckonerp_pay"},
     {"from_route": "/reckonerp-team", "to_route": "reckonerp_team"},
     {"from_route": "/privacy-policy", "to_route": "reckon_privacy_policy"},
     {"from_route": "/refund-policy", "to_route": "reckon_refund_policy"},

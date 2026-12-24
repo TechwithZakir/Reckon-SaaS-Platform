@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import re
+
 import frappe
 
 from reckon_saas_platform import invoices, paddle
@@ -20,6 +22,12 @@ BILLING_LABELS = {
 
 
 def get_context(context):
+    # Payment links Paddle makes (?_ptxn=...) land here; whoever pays may not have a login, so they get their own page.
+    transaction = str(frappe.form_dict.get("_ptxn") or "")
+    if re.fullmatch(r"txn_[a-z0-9]{10,40}", transaction):
+        frappe.local.flags.redirect_location = f"/reckonerp-pay?_ptxn={transaction}"
+        raise frappe.Redirect
+
     if frappe.session.user == "Guest":
         frappe.local.flags.redirect_location = "/login"
         raise frappe.Redirect
@@ -89,7 +97,7 @@ def _add_card_payment(cards: list[dict]) -> str:
         details = frappe.db.get_value(
             "SaaS Subscription",
             card["name"],
-            ["paddle_subscription_id", "paddle_customer_id", "paddle_status", "paddle_scheduled_change"],
+            ["paddle_subscription_id", "paddle_customer_id", "paddle_status", "paddle_scheduled_change", "service_label", "service_amount"],
             as_dict=True,
         ) or {}
         from reckon_saas_platform.plan_billing import plan_variant
@@ -107,6 +115,8 @@ def _add_card_payment(cards: list[dict]) -> str:
         card["card_payment"] = bool(
             card.get("can_pay") and plan and not card_live and paddle.card_payment_available(plan)
         )
+        if card["card_payment"] and details.get("service_amount") and not paddle._has_verified_payment(card["name"]):
+            card["service_due"] = f"{details.get('service_label') or 'training'} ({invoices.money(details['service_amount'], card['currency'])})"
         offered = offered or card["card_payment"] or card["paddle"]["can_manage"]
     return paddle.environment() if offered else ""
 

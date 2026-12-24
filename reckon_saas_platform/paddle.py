@@ -6,9 +6,11 @@ others; never BDT). Those plans keep the manual bKash / bank flow as well.
 * ``sync_plan`` (vendor) creates the module's Paddle product and the plan's price.
 * ``create_checkout`` (tenant admin) hands Paddle.js what it needs to open checkout.
 * ``webhook`` (Paddle) verifies the signature, stores the event once and queues it.
+* ``retry_events`` (hourly) runs events again that failed or were never picked up.
 * ``process_event`` applies it: a completed transaction is a verified SaaS Payment
   whose period ends where Paddle's billing period ends; subscription events keep
-  the Paddle id, status and scheduled change on the SaaS Subscription.
+  the Paddle id, status and scheduled change on the SaaS Subscription; a full refund or
+  chargeback marks the payment refunded and ends the access it bought.
 
 The Paddle SDK (``paddle-python-sdk``) is imported only where it is used, so the
 rest of the app keeps working on a bench where it is not installed yet.
@@ -23,7 +25,7 @@ from decimal import ROUND_HALF_UP, Decimal
 import frappe
 from frappe import _
 from frappe.rate_limiter import rate_limit
-from frappe.utils import cint, now_datetime
+from frappe.utils import add_days, add_to_date, cint, getdate, now_datetime, nowdate
 
 from reckon_saas_platform.constants import HARD_BLOCKED_STATUSES
 
@@ -50,8 +52,14 @@ HANDLED_EVENTS = frozenset(
         "subscription.paused",
         "subscription.resumed",
         "subscription.canceled",
+        "adjustment.created",
+        "adjustment.updated",
     }
 )
+# Marks a checkout line that is not the plan itself (custom_data of its price): "pos" or "service".
+EXTRA_KEY = "saas_extra"
+# A failed event is tried again by the hourly job this many times in all; after that the vendor reviews it.
+MAX_EVENT_ATTEMPTS = 5
 
 
 # Paddle chooses the currency from the buyer's country. A buyer who wants another currency picks one here, and
@@ -188,6 +196,7 @@ def _api_create_price(
         Duration,
         Interval,
         Money,
+        PriceQuantity,
         TaxMode,
     )
     from paddle_billing.Resources.Prices.Operations import CreatePrice
@@ -201,10 +210,74 @@ def _api_create_price(
             unit_price=Money(amount, CurrencyCode(currency)),
             billing_cycle=Duration(Interval(interval), frequency),
             tax_mode=TaxMode.External,  # listed prices exclude tax; Paddle adds it on top where it applies
+            quantity=PriceQuantity(1, 1),  # one subscription per company: no quantity picker at checkout
             custom_data=CustomData({"saas_plan": plan}),
         )
     )
     return price.id
+
+
+def _api_create_transaction(price_id: str, extras: list[dict], discount: float, custom_data: dict, currency: str, cycle: str) -> str:
+    """An unpaid Paddle transaction for the plan plus its extras; Paddle.js opens checkout for its id.
+
+    The extras' prices are made here, on the server, so the browser can neither drop nor change them.
+    The coupon comes off the plan only, never off the extras.
+    """
+    from paddle_billing.Entities.Discounts import DiscountType
+    from paddle_billing.Entities.Shared import (
+        CurrencyCode,
+        CustomData,
+        Duration,
+        Interval,
+        Money,
+        PriceQuantity,
+        TaxCategory,
+        TaxMode,
+    )
+    from paddle_billing.Resources.Transactions.Operations import CreateTransaction
+    from paddle_billing.Resources.Transactions.Operations.Create import (
+        TransactionCreateItem,
+        TransactionCreateItemWithPrice,
+    )
+    from paddle_billing.Resources.Transactions.Operations.Discount.TransactionNonCatalogDiscount import (
+        TransactionNonCatalogDiscount,
+    )
+    from paddle_billing.Resources.Transactions.Operations.Price import (
+        TransactionNonCatalogPriceWithProduct,
+        TransactionNonCatalogProduct,
+    )
+
+    interval, frequency = CYCLE_TO_PADDLE[cycle]
+    items: list = [TransactionCreateItem(price_id, 1)]
+    for extra in extras:
+        items.append(
+            TransactionCreateItemWithPrice(
+                TransactionNonCatalogPriceWithProduct(
+                    name=extra["label"],
+                    description=extra["label"],
+                    unit_price=Money(to_lowest_unit(extra["amount"], currency), CurrencyCode(currency)),
+                    product=TransactionNonCatalogProduct(name=extra["product"], tax_category=TaxCategory(extra["tax_category"])),
+                    billing_cycle=Duration(Interval(interval), frequency) if extra["recurring"] else None,
+                    tax_mode=TaxMode.External,
+                    quantity=PriceQuantity(1, 1),
+                    custom_data=CustomData({EXTRA_KEY: extra["kind"]}),
+                ),
+                1,
+            )
+        )
+    options = {}
+    if discount > 0:
+        options = {
+            "currency_code": CurrencyCode(currency),  # Paddle requires it with a discount made on the spot
+            "discount": TransactionNonCatalogDiscount(
+                amount=to_lowest_unit(discount, currency),
+                description="Coupon, first payment",
+                type=DiscountType.Flat,
+                recur=False,
+                restrict_to=[price_id],
+            ),
+        }
+    return _client().transactions.create(CreateTransaction(items=items, custom_data=CustomData(custom_data), **options)).id
 
 
 def _api_create_discount(coupon) -> str:
@@ -487,6 +560,88 @@ def _module_product(saas_module: str, env: str) -> str:
     return product_id
 
 
+# Extras: what a checkout charges besides the plan
+
+
+def checkout_extras(row, plan_name: str | None, cycle: str | None, first_payment: bool = True) -> list[dict]:
+    """The extra lines of a signup or subscription: the POS add-on every cycle, a training package once."""
+    extras = []
+    if cint(row.get("pos_addon")):
+        from reckon_saas_platform import pos_addon
+
+        plan = frappe.db.get_value(
+            "SaaS Plan", plan_name, ["allow_pos_addon", "pos_addon_price", "pos_addon_yearly_price", "yearly_months_charged"], as_dict=True
+        ) or {}
+        amount = pos_addon.addon_price(plan, cycle)
+        if amount > 0:
+            extras.append({"kind": "pos", "label": "Point of Sale (POS)", "product": "Point of Sale (POS) add-on",
+                           "amount": amount, "recurring": True, "tax_category": "saas"})
+    service = float(row.get("service_amount") or 0)
+    if first_payment and service > 0:
+        extras.append({"kind": "service", "label": row.get("service_label") or "Implementation and training",
+                       "product": "Implementation and training", "amount": service, "recurring": False, "tax_category": "standard"})
+    return extras
+
+
+def _paid_items(items) -> tuple[set[str], dict[str, tuple[int, str]]]:
+    """A Paddle event's items as the plan price ids and the extras paid: ``{kind: (lowest unit amount, currency)}``."""
+    prices: set[str] = set()
+    extras: dict[str, tuple[int, str]] = {}
+    for item in items or []:
+        price = item.get("price") or {}
+        kind = (price.get("custom_data") or {}).get(EXTRA_KEY)
+        if kind:
+            unit = price.get("unit_price") or {}
+            extras[kind] = (cint(unit.get("amount")), (unit.get("currency_code") or "").upper())
+        elif price.get("id"):
+            prices.add(price["id"])
+    return prices, extras
+
+
+def _unpaid_extras(due: list[dict], items, currency: str | None) -> list[str]:
+    """Labels of the extras that were due but are missing from what was paid, or paid at less than their price."""
+    _prices, paid = _paid_items(items)
+    missing = []
+    for extra in due:
+        amount, paid_currency = paid.get(extra["kind"], (0, ""))
+        if paid_currency != (currency or "").upper() or amount < int(to_lowest_unit(extra["amount"], currency or "")):
+            missing.append(extra["label"])
+    return missing
+
+
+def _has_verified_payment(subscription: str) -> bool:
+    return bool(frappe.db.exists("SaaS Payment", {"subscription": subscription, "status": "Verified"}))
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=30, seconds=60 * 60)
+def create_signup_checkout(registration: str) -> dict:
+    """The Paddle transaction for a Pay Now signup that has extras. The plan alone needs none: checkout opens its price."""
+    from reckon_saas_platform import coupons
+    from reckon_saas_platform.plan_billing import plan_variant
+
+    row = (
+        frappe.db.get_value(
+            "SaaS Registration", registration,
+            ["name", "status", "plan", "billing_cycle", "pos_addon", "service_label", "service_amount", "coupon"], as_dict=True,
+        )
+        if isinstance(registration, str) and registration
+        else None
+    )
+    if not row or row.status != "Awaiting Payment":
+        frappe.throw(_("This signup is not waiting for a payment."))
+    plan = plan_variant(row.plan, row.billing_cycle)
+    if not plan or not card_payment_available(plan):
+        frappe.throw(_("Card payment is not available for this plan."))
+    cycle = plan.billing_cycle or "Monthly"
+    coupon = frappe.db.get_value(coupons.DOCTYPE, row.coupon, ["*"], as_dict=True) if row.coupon else None
+    discount = coupons.discount_for(coupon, plan.price, plan.currency) if coupon else 0
+    transaction = _api_create_transaction(
+        plan_price_id(plan), checkout_extras(row, row.plan, cycle), discount, {"registration": row.name}, plan.currency, cycle
+    )
+    return {"transaction_id": transaction}
+
+
 # Tenant: checkout and customer portal
 
 
@@ -501,8 +656,8 @@ def _tenant_subscription(subscription: str):
         frappe.db.get_value(
             "SaaS Subscription",
             subscription,
-            ["name", "company", "company_admin", "plan", "status", "paddle_subscription_id", "paddle_customer_id",
-             "paddle_status"],
+            ["name", "company", "company_admin", "plan", "billing_cycle", "status", "paddle_subscription_id", "paddle_customer_id",
+             "paddle_status", "pos_addon", "service_label", "service_amount", "discount_amount"],
             as_dict=True,
         )
         if isinstance(subscription, str) and subscription
@@ -515,8 +670,11 @@ def _tenant_subscription(subscription: str):
 
 @frappe.whitelist(methods=["POST"])
 @rate_limit(limit=30, seconds=60 * 60)
-def create_checkout(subscription: str) -> dict:
+def create_checkout(subscription: str, preview: int | str = 0) -> dict:
     """Everything Paddle.js needs to open checkout for one of the tenant's subscriptions.
+
+    With extras (POS, or training on the first payment) checkout opens a transaction made here, so
+    every line is charged. ``preview`` only shows a price, so it makes no transaction.
 
     The price comes from the plan on the server. The webhook checks the paid price
     belongs to the subscription's module before it extends anything.
@@ -538,15 +696,25 @@ def create_checkout(subscription: str) -> dict:
     email = frappe.db.get_value("User", row.company_admin, "email") if row.get("company_admin") else None
     discount_id = None
     coupon_name = frappe.db.get_value("SaaS Subscription", row.name, "coupon")
-    if coupon_name and not frappe.db.exists("SaaS Payment", {"subscription": row.name, "status": "Verified"}):
+    first_payment = not _has_verified_payment(row.name)
+    if coupon_name and first_payment:
         discount_id = coupon_discount_id(frappe.db.get_value("SaaS Coupon", coupon_name, ["*"], as_dict=True))
+    cycle = plan.billing_cycle or "Monthly"
+    custom_data = {"saas_subscription": row.name, "company": row.company}
+    extras = checkout_extras(row, row.plan, cycle, first_payment)
+    transaction_id = None
+    if extras and not cint(preview):
+        discount = float(row.get("discount_amount") or 0) if first_payment else 0
+        transaction_id = _api_create_transaction(plan_price_id(plan), extras, discount, custom_data, plan.currency, cycle)
     return {
+        "transaction_id": transaction_id,
+        "has_extras": bool(extras),
         "discount_id": discount_id,
         "environment": environment(),
         "client_token": client_token,
         "price_id": plan_price_id(plan),
         "customer_email": email or None,
-        "custom_data": {"saas_subscription": row.name, "company": row.company},
+        "custom_data": custom_data,
     }
 
 
@@ -646,8 +814,34 @@ def reprocess_event(event_id: str):
     return process_event(event_id)
 
 
+def retry_events() -> None:
+    """Hourly: queue events again that failed, or that were stored but never picked up (a lost background job).
+
+    Processing is safe to repeat, and most failures pass by themselves: a workspace still being created, or a
+    refund that arrived before the payment it is about. Each event gets MAX_EVENT_ATTEMPTS tries in all.
+    """
+    try:
+        names = frappe.get_all(
+            EVENT_DOCTYPE,
+            filters={"status": ["in", ["Received", "Failed"]], "attempts": ["<", MAX_EVENT_ATTEMPTS],
+                     "creation": ["<", add_to_date(now_datetime(), minutes=-10)]},
+            pluck="name",
+            order_by="occurred_at asc",
+            limit=200,
+            ignore_permissions=True,
+        )
+        for name in names:
+            frappe.enqueue(
+                "reckon_saas_platform.paddle.process_event", event_id=name, queue="short",
+                job_id=f"paddle-event::{name}", deduplicate=True,
+            )
+    except Exception:
+        frappe.log_error(frappe.get_traceback(), "Retry Paddle events")
+
+
 def process_event(event_id: str) -> str:
-    doc = frappe.get_doc(EVENT_DOCTYPE, event_id)
+    # Locked, so a retry and the first run can never both apply the same event.
+    doc = frappe.get_doc(EVENT_DOCTYPE, event_id, for_update=True)
     if doc.status == "Processed":
         return doc.status
     doc.attempts = cint(doc.get("attempts")) + 1
@@ -675,6 +869,8 @@ def apply_event(event: dict) -> bool:
         return False
     if event_type == "transaction.completed":
         return _apply_transaction(data, event.get("event_id"))
+    if event_type.startswith("adjustment."):
+        return _apply_adjustment(data)
     return _apply_subscription(data, event.get("occurred_at"))
 
 
@@ -682,20 +878,22 @@ def _registration_paid(registration: str, data: dict, event_id: str | None) -> b
     """The first payment of a Pay Now signup: it unlocks creating the workspace, once it is for the plan chosen."""
     from reckon_saas_platform import saas
 
-    row = frappe.db.get_value("SaaS Registration", registration, ["status", "plan", "subscription", "billing_cycle"], as_dict=True)
+    row = frappe.db.get_value("SaaS Registration", registration, ["status", "plan", "subscription", "billing_cycle", "pos_addon", "service_label", "service_amount"], as_dict=True)
     if not row:
         raise PaddleEventError(f"No signup {registration}; review and refund in Paddle.")
     if row.subscription or row.status in {"Provisioning", "Pending Payment", "Active"}:
         return True  # already handled: a replayed event
     if row.status != "Awaiting Payment":
         raise PaddleEventError(f"Signup {registration} is {row.status}, not waiting for a payment; review and refund in Paddle.")
-    paid = {((item.get("price") or {}).get("id")) for item in data.get("items") or []}
-    paid.discard(None)
+    paid, _extras = _paid_items(data.get("items"))
     from reckon_saas_platform.plan_billing import plan_variant
 
     plan = plan_variant(row.plan, row.billing_cycle)
     if not paid or paid != {plan_price_id(plan)}:
         raise PaddleEventError(f"Paddle price(s) {sorted(paid)} are not the price of {row.plan}; review and refund in Paddle.")
+    missing = _unpaid_extras(checkout_extras(row, row.plan, plan.get("billing_cycle")), data.get("items"), plan.get("currency"))
+    if missing:
+        raise PaddleEventError(f"Signup {registration} was paid without {', '.join(missing)}; review it, or refund in Paddle.")
     saas.mark_registration_paid(registration, PROVIDER, data.get("id"), event_id)
     return True
 
@@ -727,7 +925,8 @@ def finish_registration_payment(registration: str) -> None:
 
 def _find_saas_subscription(custom_data: dict | None, paddle_subscription_id: str | None):
     """The SaaS Subscription an event is about: by the Paddle id, else by checkout custom data."""
-    fields = ["name", "company", "plan", "saas_module", "status", "paddle_subscription_id", "paddle_updated_at"]
+    fields = ["name", "company", "plan", "saas_module", "billing_cycle", "currency", "status", "end_date", "paddle_subscription_id",
+              "paddle_updated_at", "pos_addon", "service_label", "service_amount"]
     if paddle_subscription_id:
         row = frappe.db.get_value(
             "SaaS Subscription", {"paddle_subscription_id": paddle_subscription_id}, fields, as_dict=True
@@ -795,9 +994,13 @@ def _apply_transaction(data: dict, event_id: str | None = None) -> bool:
         "SaaS Payment", {"gateway_provider": PROVIDER, "gateway_reference": transaction_id}, ["name", "status"],
         as_dict=True,
     )
-    if payment and payment.status == "Verified":
+    if payment and payment.status in {"Verified", "Refunded"}:
         return True  # Already applied.
     blocked = row.status in HARD_BLOCKED_STATUSES
+    first_payment = not _has_verified_payment(row.name)
+    missing = []
+    if first_payment and not blocked:
+        missing = _unpaid_extras(checkout_extras(row, row.plan, row.get("billing_cycle")), data.get("items"), row.get("currency"))
     if not payment:
         payment_doc = frappe.get_doc(
             {
@@ -813,6 +1016,8 @@ def _apply_transaction(data: dict, event_id: str | None = None) -> bool:
                     "Paid by card through Paddle while the subscription is "
                     f"{row.status}. Verify to reopen it, or refund in Paddle."
                     if blocked
+                    else f"Paid by card through Paddle without {', '.join(missing)}. Verify to accept it, or refund in Paddle."
+                    if missing
                     else "Paid by card through Paddle."
                 ),
             }
@@ -820,16 +1025,100 @@ def _apply_transaction(data: dict, event_id: str | None = None) -> bool:
         payment_name = payment_doc.name
     else:
         payment_name = payment.name
-    if blocked:
-        # The vendor suspended or cancelled it: money is recorded, the decision stays theirs.
+    if blocked or missing:
+        # The vendor suspended or cancelled it, or it was paid for less than was ordered: money is recorded,
+        # the decision stays theirs.
         return True
 
     from reckon_saas_platform.saas import invalidate_operational_access_cache, verify_payment
 
+    if not first_payment:
+        _ensure_renewal_invoice(row, _date_of((data.get("billing_period") or {}).get("starts_at")), period_end)
     verify_payment(payment_name, reference=transaction_id, period_end=period_end)
     _close_placeholder_payments(row.name, payment_name, transaction_id)
     invalidate_operational_access_cache(row.company)
     return True
+
+
+def _ensure_renewal_invoice(row, period_start, period_end) -> None:
+    """The invoice a card renewal settles. None is sent ahead for card subscribers, since the card pays by itself."""
+    try:
+        end = getdate(row.end_date) if row.get("end_date") else None
+        if not (end and period_end) or period_end <= end:
+            return  # Not a new period, for example the difference charged for an upgrade.
+        from reckon_saas_platform import invoices
+
+        if frappe.db.exists(invoices.DOCTYPE, {"subscription": row.name, "status": "Unpaid"}):
+            return
+        start = getdate(add_days(end, 1))
+        start = max(start, period_start) if period_start else start
+        invoices.create_invoice(row.name, period_start=str(start), due_date=str(start))
+    except Exception:
+        # An invoice problem never stops a payment from being applied.
+        frappe.log_error(frappe.get_traceback(), f"Renewal invoice for card payment of {row.name}")
+
+
+def _apply_adjustment(data: dict) -> bool:
+    """A refund or chargeback. In full, the payment becomes Refunded and the access it bought ends; in part, it is noted."""
+    action, status = data.get("action") or "", data.get("status") or ""
+    if action not in {"refund", "chargeback", "chargeback_reverse"} or status not in {"approved", "reversed"}:
+        return False  # Credits, warnings, and refunds Paddle has not approved (yet) change nothing here.
+    transaction_id, adjustment_id = data.get("transaction_id"), data.get("id")
+    payment = frappe.db.get_value(
+        "SaaS Payment", {"gateway_provider": PROVIDER, "gateway_reference": transaction_id},
+        ["name", "subscription", "company", "status", "amount", "currency", "notes", "creation"], as_dict=True,
+    )
+    if not payment:
+        raise PaddleEventError(f"No payment for Paddle transaction {transaction_id}, which has a {action}.")
+    undone = action == "chargeback_reverse" or status == "reversed"
+    tag = f"{adjustment_id} {'undone' if undone else action}"
+    if tag in (payment.notes or ""):
+        return True  # Already applied: Paddle sends created and updated for the same adjustment.
+    currency = (data.get("currency_code") or "").upper()
+    amount = from_lowest_unit((data.get("totals") or {}).get("total") or 0, currency)
+    full = data.get("type") == "full" or (currency == payment.currency and amount >= float(payment.amount or 0) > 0)
+    values = {"notes": f"{payment.notes or ''}\n{tag}: {currency} {amount:g}{'' if undone else ' in full' if full else ' in part'}".strip()}
+    ends_access = full and not undone and payment.status == "Verified"
+    if full and not undone:
+        values["status"] = "Refunded"
+    frappe.db.set_value("SaaS Payment", payment.name, values)
+    if undone:
+        note = f"Paddle {adjustment_id}: the {action.replace('_reverse', '')} of {transaction_id} was undone. Review payment {payment.name} and the access."
+    elif not full:
+        note = f"Paddle {adjustment_id}: part of {transaction_id} was returned by {action} ({currency} {amount:g}). Access is unchanged."
+    else:
+        note = f"Paddle {adjustment_id}: {transaction_id} was returned in full by {action}. If the customer is leaving, cancel the card subscription in Paddle too."
+        # An older period refunded later does not take away the period paid since.
+        if ends_access and not frappe.db.exists(
+            "SaaS Payment", {"subscription": payment.subscription, "status": "Verified", "creation": [">", payment.creation]}
+        ):
+            _end_paid_access(payment.subscription)
+    try:
+        frappe.get_doc("SaaS Subscription", payment.subscription).add_comment("Info", note)
+    except Exception:
+        pass  # the note is a courtesy; the change itself is saved
+    return True
+
+
+def _end_paid_access(subscription: str) -> None:
+    """The money for the current period went back: the paid period is over, without grace days. A running trial goes on."""
+    from reckon_saas_platform.saas import (
+        invalidate_operational_access_cache,
+        subscription_billing_state,
+        subscription_status_for_state,
+    )
+
+    row = frappe.db.get_value(
+        "SaaS Subscription", subscription,
+        ["name", "company", "status", "start_date", "end_date", "trial_end_date", "grace_until", "grace_days"], as_dict=True,
+    )
+    if not row or row.status in HARD_BLOCKED_STATUSES:
+        return
+    # Grace days are counted from end_date, so it goes back by them as well.
+    row.update(status="Expired", end_date=getdate(add_days(nowdate(), -1 - max(cint(row.grace_days), 0))), grace_until=None)
+    status = subscription_status_for_state(row, subscription_billing_state(row))
+    frappe.db.set_value("SaaS Subscription", subscription, {"status": status, "end_date": row.end_date, "grace_until": None})
+    invalidate_operational_access_cache(row.company)
 
 
 def _close_placeholder_payments(subscription: str, paid_by: str, transaction_id: str) -> None:
@@ -881,7 +1170,8 @@ def _apply_subscription(data: dict, occurred_at) -> bool:
         values.update(
             {
                 "plan": switched.name,
-                "price": switched.price,
+                # The POS add-on keeps its own line on the card subscription, so it stays in the price.
+                "price": float(switched.price or 0) + _pos_price(data.get("items")),
                 "currency": switched.currency,
                 "billing_cycle": switched.billing_cycle or "Monthly",
                 "plan_version": switched.plan_version or "1",
@@ -903,14 +1193,18 @@ def _apply_subscription(data: dict, occurred_at) -> bool:
     return True
 
 
+def _pos_price(items) -> float:
+    amount, currency = _paid_items(items)[1].get("pos", (0, ""))
+    return from_lowest_unit(amount, currency)
+
+
 def _plan_for_items(row, items):
     """The SaaS Plan a Paddle subscription now bills, when it is a different plan of the same module.
 
-    ``None`` when nothing should change: the same plan, more than one item, or a price that is no
+    ``None`` when nothing should change: the same plan, more than one plan price, or a price that is no
     plan's current price in this environment (a renewal on a price the plan has since replaced).
     """
-    price_ids = {((item.get("price") or {}).get("id")) for item in items or []}
-    price_ids.discard(None)
+    price_ids, _extras = _paid_items(items)
     if len(price_ids) != 1 or not row.get("saas_module"):
         return None
     from reckon_saas_platform.plan_billing import variant_of
@@ -937,8 +1231,7 @@ def _check_first_link(row, paddle_subscription_id: str, items) -> None:
     """
     if row.get("paddle_subscription_id") == paddle_subscription_id:
         return
-    price_ids = {((item.get("price") or {}).get("id")) for item in items or []}
-    price_ids.discard(None)
+    price_ids, _extras = _paid_items(items)
     if not price_ids or not price_ids <= _module_price_ids(row.get("saas_module")):
         raise PaddleEventError(
             f"Paddle price(s) {sorted(price_ids)} are not prices of module {row.get('saas_module')}; "

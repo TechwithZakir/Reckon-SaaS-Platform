@@ -375,13 +375,28 @@ def renewal_lead_days() -> int:
     return DEFAULT_RENEWAL_DAYS if value in (None, "") else max(cint(value), 0)
 
 
+CARD_FIELDS = ["paddle_subscription_id", "paddle_status", "paddle_scheduled_change"]
+
+
+def renews_by_card(subscription) -> bool:
+    """True while Paddle charges the card for this subscription by itself, so nobody has to be asked to pay."""
+    from reckon_saas_platform.paddle import LIVE_PADDLE_STATUSES
+
+    return bool(
+        subscription
+        and subscription.get("paddle_subscription_id")
+        and subscription.get("paddle_status") in LIVE_PADDLE_STATUSES
+        and not subscription.get("paddle_scheduled_change")
+    )
+
+
 def create_renewal_invoices() -> list[str]:
     """Daily job: invoice the next period of every paying subscription that is about to run out.
 
     A subscription is renewable while it is Active, Due or in Grace and has a paid-until date. Its next
     period starts the day after that date; the invoice is due on the date itself. One invoice per
     period, so running the job twice, or after an outage, never doubles up. One bad subscription never
-    stops the others.
+    stops the others. A subscription renewed by card is left out: its invoice is made when the card pays.
     """
     lead = renewal_lead_days()
     if not lead:
@@ -390,14 +405,14 @@ def create_renewal_invoices() -> list[str]:
     rows = frappe.get_all(
         "SaaS Subscription",
         filters={"status": ["in", RENEWABLE_STATUSES], "end_date": ["<=", cutoff]},
-        fields=["name", "end_date"],
+        fields=["name", "end_date", *CARD_FIELDS],
         order_by="end_date asc",
         limit=MAX_RENEWALS_PER_RUN,
         ignore_permissions=True,
     )
     created = []
     for row in rows:
-        if not row.get("end_date"):
+        if not row.get("end_date") or renews_by_card(row):
             continue
         start = str(add_days(row.end_date, 1))
         try:
@@ -450,7 +465,7 @@ def send_payment_reminders() -> list[str]:
 
     The default schedule is 2 days before, then 1 and 7 days after. Each invoice gets each step once.
     If the job missed days, one reminder goes out, not one per missed step. Paid or cancelled invoices,
-    and invoices of cancelled, suspended or expired subscriptions, are left alone.
+    and invoices of cancelled, suspended or expired subscriptions, or ones paid by card, are left alone.
     """
     schedule = reminder_schedule()
     if not schedule:
@@ -471,7 +486,8 @@ def send_payment_reminders() -> list[str]:
             reached = sum(1 for offset in schedule if offset <= days)
             if reached <= cint(row.reminders_sent):
                 continue
-            if frappe.db.get_value("SaaS Subscription", row.subscription, "status") in QUIET_SUBSCRIPTION_STATUSES:
+            subscription = frappe.db.get_value("SaaS Subscription", row.subscription, ["status", *CARD_FIELDS], as_dict=True) or {}
+            if subscription.get("status") in QUIET_SUBSCRIPTION_STATUSES or renews_by_card(subscription):
                 continue
             invoice = frappe.get_doc(DOCTYPE, row.name)
             step = schedule[reached - 1]

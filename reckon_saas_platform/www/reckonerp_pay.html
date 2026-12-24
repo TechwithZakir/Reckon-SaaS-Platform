@@ -1,0 +1,34 @@
+{% extends "reckon_saas_platform/templates/marketing/base.html" %}
+
+{% block content %}
+{% import "reckon_saas_platform/templates/marketing/macros.html" as m with context %}
+{{ m.crumbs(page.trail) }}
+<section class="page-hero">
+  <h1>{{ page.h1|e }}</h1>
+  <p class="lead" id="rk-pay-status" role="status">{% if paddle_public %}Opening secure checkout...{% else %}Card payment is not available right now. Please contact support.{% endif %}</p>
+  <p><a href="/reckonerp-subscription">Go to your subscription</a></p>
+</section>
+{% if paddle_public %}
+<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+<script>
+(function () {
+  var cfg = {{ paddle_public|tojson }}, status = document.getElementById("rk-pay-status");
+  function say(text) { status.textContent = text; }
+  if (!/[?&]_ptxn=txn_[a-z0-9]+/.test(location.search)) { say("This payment link is not complete. Open the link from your email again, or pay from your subscription page."); return; }
+  if (!window.Paddle) { say("Checkout could not load. Check your connection and open the link again."); return; }
+  if (cfg.environment === "sandbox") window.Paddle.Environment.set("sandbox");
+  // Paddle.js opens checkout for the transaction in the address by itself.
+  window.Paddle.Initialize({
+    token: cfg.client_token,
+    eventCallback: function (event) {
+      if (!event) return;
+      if (event.name === "checkout.loaded") say("Checkout is open.");
+      if (event.name === "checkout.completed") say("Payment received. Thank you. Your workspace updates in a moment.");
+      if (event.name === "checkout.closed" && status.textContent.indexOf("received") < 0) say("Checkout was closed. Open the link again to pay.");
+      if (event.name === "checkout.error") say("This payment link could not be opened. It may already be paid. Please contact support.");
+    }
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}

@@ -1342,7 +1342,9 @@ def signup_payment_info(registration: str) -> dict:
     from reckon_saas_platform import invoices, marketing, paddle
     from reckon_saas_platform.plan_billing import plan_variant
 
-    row = frappe.db.get_value("SaaS Registration", registration, ["plan", "billing_cycle"], as_dict=True)
+    row = frappe.db.get_value(
+        "SaaS Registration", registration, ["plan", "billing_cycle", "pos_addon", "service_label", "service_amount"], as_dict=True
+    )
     plan = plan_variant(row.plan, row.billing_cycle) if row else None
     if not plan:
         return {}
@@ -1353,12 +1355,14 @@ def signup_payment_info(registration: str) -> dict:
     discount = coupons.discount_for(coupon_row, plan.price, plan.currency) if coupon_row else 0
     from reckon_saas_platform import vat
 
-    due = vat.with_vat(max(float(plan.price or 0) - discount, 0), plan.currency, vat.configured_rate())[2]
+    extras = paddle.checkout_extras(row, row.plan, plan.billing_cycle)
+    extra = sum(line["amount"] for line in extras)
+    due = vat.with_vat(max(float(plan.price or 0) - discount, 0) + extra, plan.currency, vat.configured_rate())[2]
     vat_note = vat.vat_text(plan.currency)
     info = {
-        "plan": plan.plan_name or plan.name,
+        "plan": " + ".join([plan.plan_name or plan.name, *(line["label"] for line in extras)]),
         "amount": invoices.money(due, plan.currency) + (f" (incl. {vat_note})" if vat_note else ""),
-        "list_amount": invoices.money(plan.price, plan.currency) if discount else "",
+        "list_amount": invoices.money(float(plan.price or 0) + extra, plan.currency) if discount else "",
         "coupon": coupon if discount else "",
         "billing_cycle": plan.billing_cycle or "Monthly",
         "currency": plan.currency or "",
@@ -1373,6 +1377,8 @@ def signup_payment_info(registration: str) -> dict:
             "environment": public["environment"],
             "client_token": public["client_token"],
             "price_id": price_id,
+            # POS or training: the server makes the transaction (paddle.create_signup_checkout) so every line is charged.
+            "has_extras": bool(extras),
             "custom_data": {"registration": registration},
             "currencies": [dict(c) for c in paddle.PAY_CURRENCIES],
             "discount_id": paddle.coupon_discount_id(coupon_row) if discount else None,
