@@ -2,7 +2,7 @@
 
 A vendor user opens the customer's SaaS Subscription and clicks "Send Custom Service". That makes a one-time SaaS
 Invoice of type "Custom Service", emails it, and shows it on the customer's Subscription page. The customer pays by
-bank transfer or mobile wallet and enters the reference there; the vendor checks it and clicks "Mark as Paid".
+Payoneer, bank transfer or mobile wallet and enters the reference there; the vendor checks it and clicks "Mark as Paid".
 
 It is kept apart from the plan's own billing: it has no period, makes no SaaS Payment, never extends or blocks the
 subscription, and is never charged through Paddle, which does not sell services (see card_sales).
@@ -43,18 +43,17 @@ def providers_for(currency: str | None) -> list[str]:
     """How a service can be paid: the Bangladeshi wallets go with Taka only."""
     from reckon_saas_platform.saas import PAYMENT_PROVIDERS
 
-    return list(PAYMENT_PROVIDERS) if currency == "BDT" else ["Bank Transfer", "Other"]
+    return list(PAYMENT_PROVIDERS) if currency == "BDT" else ["Payoneer", "Bank Transfer", "Other"]
 
 
 def pay_instructions(currency: str | None) -> str:
-    """The vendor's payment details from Settings, or wording that fits a one-time service."""
+    """How to pay for a service. Outside Taka it is Payoneer: the vendor sends the payment request from their Payoneer account."""
     from reckon_saas_platform import invoices
 
-    how = "bKash, Nagad, Rocket or bank transfer" if currency == "BDT" else "bank transfer"
-    return invoices._setting("invoice_payment_instructions") or (
-        f"Pay by {how} using the details we gave you, then open your Subscription page and enter the transaction reference. "
-        "We email your receipt once we have checked the payment."
-    )
+    after = "then open your Subscription page and enter the payment reference. We email your receipt once we have checked the payment."
+    if currency != "BDT":
+        return f"We will email you a Payoneer payment request for this invoice. Pay it, {after}"
+    return invoices._setting("invoice_payment_instructions") or f"Pay by bKash, Nagad, Rocket or bank transfer using the details we gave you, {after}"
 
 
 @frappe.whitelist()

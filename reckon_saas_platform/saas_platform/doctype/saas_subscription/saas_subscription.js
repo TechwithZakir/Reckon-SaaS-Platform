@@ -59,7 +59,14 @@ function send_custom_service(frm, options) {
 						message: __("Invoice {0} for {1} is on the customer's Subscription page.", [
 							`<a href="/app/saas-invoice/${encodeURIComponent(r.message.invoice)}">${frappe.utils.escape_html(r.message.invoice)}</a>`,
 							frappe.utils.escape_html(r.message.amount),
-						]),
+						]) +
+							(options.currency === "BDT"
+								? ""
+								: "<br><br>" +
+								  __("Next: in Payoneer, send a payment request for {0} to {1} and write the invoice number on it.", [
+										frappe.utils.escape_html(r.message.amount),
+										frappe.utils.escape_html(r.message.email || __("the customer")),
+								  ])),
 					});
 				});
 		},

@@ -122,6 +122,8 @@ class PaymentTests(Base):
         ):
             self.assertIsNone(self.report(row, **kw))
         self.assertIsNotNone(self.report(self.row(currency="BDT"), provider="bKash"))
+        self.assertIsNotNone(self.report(self.row(), provider="Payoneer"))
+        self.assertIsNone(self.report(self.row(currency="BDT"), provider="Payoneer"))
 
     def test_marking_paid_settles_only_the_service(self):
         frappe, saas, _i, services = self.env()
@@ -162,6 +164,7 @@ class PageTests(Base):
         self.assertIn("Two sessions", html)
         self.assertNotIn("None", html)
         self.assertNotIn("Monthly", html)
+        self.assertIn("Payoneer payment request", html)
         self.assertNotIn("bKash", html)
         self.assertNotIn("unlock", html)
 
