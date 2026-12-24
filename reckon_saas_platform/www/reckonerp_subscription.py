@@ -65,10 +65,12 @@ def get_context(context):
     context.pay_currencies = [dict(c) for c in paddle.PAY_CURRENCIES]
     currencies = {card["currency"] for card in context.subscriptions if card.get("currency")}
     context.pay_show = "bdt" if currencies == {"BDT"} else ("usd" if currencies and "BDT" not in currencies else "both")
-    context.payoneer = False
     for card in context.subscriptions:
-        card["pay_providers"] = payoneer.plan_providers(card.get("currency"))
-        context.payoneer = context.payoneer or payoneer.pays_plan(card.get("currency"))
+        plan = _safely(lambda card=card: payoneer.for_record(card), card)
+        card["by_transfer"] = payoneer.pays_plan(plan)
+        card["pay_providers"] = payoneer.plan_providers(plan)
+    context.transfer_names = [card["module_name"] for card in context.subscriptions if card["by_transfer"]]
+    context.other_ways = not context.subscriptions or any(not card["by_transfer"] for card in context.subscriptions)
     context.payoneer_text = payoneer.PLAN_TEXT
     context.payment_instructions = _safely(lambda: invoices._setting("invoice_payment_instructions"), "") or invoices.DEFAULT_INSTRUCTIONS
     context.product = " · ".join(card["module_name"] for card in context.subscriptions if card["module_name"])

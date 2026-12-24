@@ -592,7 +592,7 @@ MODULE_COPY = {
             "ReckonBooks and Reckon HRMS in one subscription and one invoice",
             "Biometric attendance from your ZKTeco devices, and a mobile app for staff",
             "App-based geo check-in so you know where field staff clock in from",
-            "The top plan adds Sales AI Agent to find and follow up customers",
+            "The Enterprise plan in Taka adds Sales AI Agent; with dollar plans it is a separate subscription",
             "Reckon CRM is included and runs on the same company as ReckonBooks, so selling and booking stay in one place",
             "Asset and project management for ReckonBooks are available on request",
         ],
@@ -600,12 +600,12 @@ MODULE_COPY = {
             (
                 "What is in a ReckonERP plan?",
                 "Every plan includes ReckonBooks and Reckon HRMS, with biometric attendance, the mobile app and geo check-in. "
-                "The Enterprise plan also includes Reckon Sales AI Agent. AI and channel usage is billed separately.",
+                "The Enterprise plan in Taka also includes Reckon Sales AI Agent; with dollar plans it is a separate subscription. AI and channel usage is billed separately.",
             ),
             (
                 "Are CRM, Sales AI Agent, assets and projects part of ReckonERP?",
                 "Reckon CRM is included in every ReckonERP plan and runs on the same company as ReckonBooks, so selling and booking stay in one place. "
-                "Sales AI Agent comes with the top plan. Asset and project management are available on request.",
+                "Sales AI Agent comes with the Enterprise plan in Taka; with dollar plans it is a separate subscription. Asset and project management are available on request.",
             ),
         ],
     },
@@ -1197,8 +1197,9 @@ def get_plans() -> dict[str, list[dict]]:
                 "id": row.get("name") or row.get("plan_name"),
                 "amount_text": _price_text(price, symbol, cycle).split(" per ")[0],
                 # Paddle shows this price in the visitor's own currency; only for the configured environment
+                "by_transfer": card_sales.not_by_card(row),  # paid by Payoneer or wire transfer, never by card
                 "paddle_price": (row.get("paddle_price_id") or "")
-                if paddle and row.get("paddle_price_id") and (row.get("paddle_environment") or "") == paddle["environment"]
+                if not card_sales.not_by_card(row) and paddle and row.get("paddle_price_id") and (row.get("paddle_environment") or "") == paddle["environment"]
                 else "",
                 "price": price,
                 "currency": currency,

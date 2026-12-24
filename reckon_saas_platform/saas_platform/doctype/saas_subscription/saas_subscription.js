@@ -63,7 +63,7 @@ function send_custom_service(frm, options) {
 							(options.currency === "BDT"
 								? ""
 								: "<br><br>" +
-								  __("Next: in Payoneer, send a payment request for {0} to {1} and write the invoice number on it.", [
+								  __("Next: send a Payoneer payment request for {0} to {1}, or email your bank details for a wire transfer. Write the invoice number on it.", [
 										frappe.utils.escape_html(r.message.amount),
 										frappe.utils.escape_html(r.message.email || __("the customer")),
 								  ])),

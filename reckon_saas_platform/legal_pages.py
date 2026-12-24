@@ -41,7 +41,7 @@ PAGES = {
                 "We may change prices. We tell you before a change, and it applies from your next billing period.",
             ]),
             ("Renewal, cancellation and refunds", [
-                "Card subscriptions renew automatically, each month or each year depending on the plan you chose, until you cancel. You can cancel at any time under Subscription. You keep access to the end of the period you have paid for, and you are not charged again. Plans in Taka are renewed when you pay the invoice.",
+                "Card subscriptions renew automatically, each month or each year depending on the plan you chose, until you cancel. You can cancel at any time under Subscription. You keep access to the end of the period you have paid for, and you are not charged again. Plans paid another way (in Taka, by Payoneer or by wire transfer) are renewed when you pay the invoice.",
                 "Refunds follow our Refund policy.",
             ]),
             ("Acceptable use", [
@@ -130,7 +130,8 @@ PAGES = {
             ]),
             ("How refunds are paid", [
                 ["Card and wallet payments are refunded by our payment provider Paddle to the original payment method. Banks usually take 5 to 10 working days to show it.",
-                 "Payments made in Taka by bank transfer, bKash, Nagad or Rocket are refunded to the account or wallet they came from, after we verify the request."],
+                 "Payments made in Taka by bank transfer, bKash, Nagad or Rocket are refunded to the account or wallet they came from, after we verify the request.",
+                 "Payments made by Payoneer or wire transfer are refunded the same way, after we verify the request. Your bank or Payoneer may charge a fee."],
                 "If you are covered by consumer rights that give you more than this policy, those rights still apply.",
             ]),
         ],
@@ -148,9 +149,12 @@ PAGES = {
                 "Plans priced in Taka are paid by bank transfer, bKash, Nagad or Rocket using the details on your invoice. Enter your transaction ID on the signup or Subscription page and we unlock your workspace once we verify the payment.",
             ]),
             ("Paying by card and wallet", [
-                "Plans priced in US dollars can be paid by card and wallet. Card payments are processed by Paddle, our payment provider and reseller, which appears on your statement and shows the available payment methods for your country at checkout. Paddle can show the price in your local currency; the amount you are charged is the one shown at checkout.",
+                "Plans priced in US dollars, except Sales AI Agent, can be paid by card and wallet. Card payments are processed by Paddle, our payment provider and reseller, which appears on your statement and shows the available payment methods for your country at checkout. Paddle can show the price in your local currency; the amount you are charged is the one shown at checkout.",
                 card_sales.NOTE,
                 "Card subscriptions renew automatically each billing period until you cancel. You can change your card or cancel in the customer portal under Subscription.",
+            ]),
+            ("Paying by Payoneer or wire transfer", [
+                "Sales AI Agent plans priced in US dollars, and services for customers outside Bangladesh, are paid by Payoneer or wire transfer. We email you a Payoneer payment request or our bank details. Your workspace opens, or the service starts, once we have received the payment. These payments do not renew automatically: we send an invoice for each period. Your bank or Payoneer may charge you a transfer fee.",
             ]),
             ("Taxes and invoices", [
                 "Listed prices exclude VAT, GST and other sales taxes. Where tax applies to your purchase, it is added on top at checkout, and the total is shown before you pay. Business customers are responsible for the taxes that apply to them in their own country, and can enter a tax ID at checkout where it is accepted. We send an invoice and a receipt by email for every payment.",
@@ -214,7 +218,8 @@ GLANCE = {
     "payment-policy": [
         ("Taka plans", "Bank transfer, bKash, Nagad, Rocket"),
         ("USD plans", "Card and wallet through Paddle"),
-        ("Renewal", "Automatic by card; invoice for Taka"),
+        ("Sales AI Agent, services", "Payoneer or wire transfer (USD)"),
+        ("Renewal", "Automatic by card; otherwise by invoice"),
         ("Late payment", "Grace days, then workspace locks, data kept"),
     ],
     "security": [

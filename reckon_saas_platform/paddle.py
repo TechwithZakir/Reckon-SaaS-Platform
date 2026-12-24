@@ -27,6 +27,7 @@ from frappe import _
 from frappe.rate_limiter import rate_limit
 from frappe.utils import add_days, add_to_date, cint, getdate, now_datetime, nowdate
 
+from reckon_saas_platform.card_sales import not_by_card
 from reckon_saas_platform.constants import HARD_BLOCKED_STATUSES
 
 EVENT_DOCTYPE = "Paddle Webhook Event"
@@ -154,7 +155,7 @@ def plan_price_id(plan) -> str | None:
 
 
 def card_payment_available(plan) -> bool:
-    return is_enabled() and supports_currency(plan.get("currency")) and bool(plan_price_id(plan))
+    return is_enabled() and supports_currency(plan.get("currency")) and not not_by_card(plan) and bool(plan_price_id(plan))
 
 
 # Paddle API (the only place the SDK is used for API calls)
@@ -388,6 +389,8 @@ def plan_needs_sync(doc) -> bool:
     """A card-currency plan whose Paddle price is missing or was made from different values."""
     if not (supports_currency(doc.get("currency")) and doc.get("saas_module") and doc.get("billing_cycle") in CYCLE_TO_PADDLE):
         return False
+    if not_by_card(doc):
+        return False  # never put in the Paddle catalog
     from reckon_saas_platform.plan_billing import variant_of, yearly_offered
 
     current = bool(
@@ -468,6 +471,8 @@ def _sync_plan_doc(doc) -> dict:
                 currency or "-"
             )
         )
+    if not_by_card(doc):
+        frappe.throw(_("This plan is not sold by card: it is, or includes, a module Paddle does not sell."))
     cycle = doc.get("billing_cycle") or "Monthly"
     if cycle not in CYCLE_TO_PADDLE:
         frappe.throw(_("Unsupported billing cycle: {0}").format(cycle))

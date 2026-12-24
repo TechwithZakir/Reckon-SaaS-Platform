@@ -210,7 +210,7 @@ def invoice_context(invoice, pdf: bool = False) -> dict:
         "net_text": money(invoice.get("net_amount") or invoice.amount or 0, invoice.currency),
         "discount_text": money(invoice.get("discount_amount") or 0, invoice.currency),
         "paid": invoice.status == "Paid",
-        "instructions": pay_instructions(invoice.currency) if custom else payoneer.plan_instructions(invoice.get("currency")),
+        "instructions": pay_instructions(invoice.currency) if custom else payoneer.plan_instructions(payoneer.for_record(invoice)),
         "note": _setting("invoice_footer_note") or "",
         "subscription_url": f"{base}/reckonerp-subscription",
         "public_url": public_url(invoice),

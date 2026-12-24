@@ -1023,12 +1023,12 @@
       more.open = !info.card;
       if (info.payoneer) {
         // Cards are off: the vendor sends a Payoneer request, so ask where to send it instead of for a reference.
-        const P = {{ {"title": t.pay_payoneer, "text": t.pay_payoneer_text, "email": t.pay_payoneer_email, "submit": t.pay_payoneer_submit}|tojson }};
+        const P = {{ {"title": t.pay_payoneer, "text": t.pay_payoneer_text, "email": t.pay_payoneer_email, "submit": t.pay_payoneer_submit, "way": t.pay_payoneer_way}|tojson }};
         const field = document.getElementById("rk-pay-reference");
         document.querySelector("[data-pay-sub]").hidden = true;
         document.querySelector("[data-pay-summary]").textContent = P.title;
         document.querySelector("[data-pay-instructions]").textContent = P.text;
-        document.querySelector("[data-pay-provider-field]").hidden = true;
+        document.querySelector("[data-pay-provider-field] label").textContent = P.way;
         document.querySelector("[data-pay-reference-label]").textContent = P.email;
         document.querySelector("[data-pay-submit]").textContent = P.submit;
         field.type = "email";

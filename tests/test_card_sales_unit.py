@@ -1,9 +1,10 @@
-"""Every dollar plan is sold by card; services are optional and never are (no database)."""
+"""Dollar plans are sold by card, except those with Sales AI Agent; services never are (no database)."""
 
 from __future__ import annotations
 
 import unittest
 from pathlib import Path
+from unittest.mock import Mock
 
 from frappe_stub import _Dict, platform_modules
 from test_signup_page_unit import _page_context
@@ -21,13 +22,29 @@ def text(*parts):
 
 
 class CardSalesTests(unittest.TestCase):
-    def test_ai_plans_and_enterprise_are_sold_by_card(self):
+    def test_every_dollar_plan_but_the_ai_ones_is_sold_by_card(self):
         with platform_modules("paddle") as (frappe, (paddle,)):
             frappe.settings.update(paddle_enabled=1, paddle_environment="Sandbox")
             frappe.settings["passwords"] = {"paddle_api_key": "x"}
-            for row in (plan("sales_agent"), plan("reckonerp", covered="hrms\nsales_agent\ncommerce_agent"), plan("accounts")):
+            for row in (plan("accounts"), plan("crm"), plan("reckonerp", covered="accounts\nhrms\ncrm")):
                 self.assertTrue(paddle.card_payment_available(row))
-            self.assertFalse(paddle.card_payment_available(plan("sales_agent", "BDT")))
+            for row in (plan("sales_agent"), plan("commerce_agent"), plan("reckonerp", covered="hrms\nsales_agent"), plan("reckonerp", covered="hrms,commerce_agent"), plan("accounts", "BDT")):
+                self.assertFalse(paddle.card_payment_available(row))
+
+    def test_an_ai_plan_never_reaches_the_paddle_catalog(self):
+        with platform_modules("paddle") as (frappe, (paddle,)):
+            frappe.settings.update(paddle_enabled=1, paddle_environment="Sandbox")
+            frappe.settings["passwords"] = {"paddle_api_key": "x"}
+            with self.assertRaisesRegex(Exception, "not sold by card"):
+                paddle._sync_plan_doc(plan("sales_agent"))
+
+    def test_the_patch_takes_the_agent_out_of_dollar_suites(self):
+        with platform_modules("patches.dollar_suite_without_sales_agent") as (frappe, (patch,)):
+            frappe.get_all = Mock(return_value=[_Dict(name="E", covered_modules="accounts\nhrms\nsales_agent\ncrm\ncommerce_agent"), _Dict(name="B", covered_modules="accounts\nhrms\ncrm")])
+            frappe.db.set_value, frappe.db.sql, frappe.clear_cache = Mock(), Mock(), Mock()
+            patch.execute()
+            self.assertEqual(frappe.get_all.call_args.kwargs["filters"]["currency"], ["!=", "BDT"])
+            frappe.db.set_value.assert_called_once_with("SaaS Plan", "E", "covered_modules", "accounts\nhrms\ncrm")
 
     def test_signup_lists_the_dollar_ai_plan(self):
         module = _Dict(name="sales_agent", module_name="Sales AI Agent", description="", features="")
@@ -41,7 +58,7 @@ class CardSalesTests(unittest.TestCase):
                 self.assertIn(cs.NOTE, str(legal.PAGES[slug]["sections"]))
             for note in (cs.NOTE, cs.SERVICES_NOTE):
                 self.assertIn("optional", note)
-                self.assertIn("not sold by card", note)
+                self.assertIn("not by card", note)
                 self.assertNotEqual(marketing.marketing_bn.translate(note), note)
         for page in ("reckon_pricing.html", "reckon_modules.html"):
             self.assertIn("m.card_note_line()", text("www", page))

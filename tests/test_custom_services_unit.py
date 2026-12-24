@@ -103,7 +103,7 @@ class PaymentTests(Base):
         saas.resolve_tenant = Mock(return_value=_Dict(company="Co"))
         frappe.db.get_value = Mock(return_value=row)
         frappe.db.set_value = Mock()
-        args = {"invoice": "INV-9", "reference": "TRX1", "provider": "Bank Transfer", **kw}
+        args = {"invoice": "INV-9", "reference": "TRX1", "provider": "Wire Transfer", **kw}
         try:
             services.report_service_payment(**args)
         except Exception:
