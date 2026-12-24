@@ -89,6 +89,7 @@ BN = {
     "Learn more": "বিস্তারিত দেখুন",
     "See {name}": "{name} দেখুন",
     "about {name}": "{name} সম্পর্কে",
+    "From {price}": "{price} থেকে শুরু",
     "About {name}": "{name} সম্পর্কে জানুন",
     "Choose": "বেছে নিন",
     "Start here": "এখান থেকে শুরু করুন",

@@ -117,7 +117,7 @@ class PricingTests(unittest.TestCase):
             page = marketing.pricing_page(BASE, modules)
             sitemap = marketing.sitemap_xml(BASE, modules)
             llms = marketing.llms_txt(BASE, modules)
-        self.assertEqual([m["key"] for m in page["priced"]], ["distribution", "hrms"])
+        self.assertEqual([m["key"] for m in page["priced"]], ["hrms", "distribution"])
         self.assertEqual(page["canonical"], f"{BASE}/pricing")
         self.assertLessEqual(len(page["title"]), 70)
         self.assertIn(f"<loc>{BASE}/pricing</loc>", sitemap)
@@ -183,10 +183,9 @@ class RenderTests(unittest.TestCase):
         self.assertNotIn("frappe", html.lower())
         self.assertIn("৳15,000 per year", pricing)
         self.assertIn("Reckon HRMS", pricing)
-        self.assertIn('<h2><a href="/modules/hrms"', pricing)
-        self.assertEqual(pricing.count('class="price-thumb"'), pricing.count('<div class="price-mod">'))
-        self.assertIn('<a href="/modules/hrms" tabindex="-1" aria-hidden="true"><img class="price-thumb"', pricing)
-        self.assertNotIn('<h2><a href="/modules/crm"', pricing)  # no plans, so no section
+        self.assertIn('<a href="/modules/hrms">About Reckon HRMS</a>', pricing)
+        self.assertEqual(pricing.count('class="price-thumb"'), pricing.count('<details class="price-mod"'))
+        self.assertNotIn('id="module-crm"', pricing)  # no plans, so no section
         self.assertEqual(len(re.findall(r"<h1[ >]", pricing)), 1)
         self.assertIn('href="/pricing"', html)
         self.assertRegex(html, r'aria-label="Main">\s*<a href="/">Home</a>')

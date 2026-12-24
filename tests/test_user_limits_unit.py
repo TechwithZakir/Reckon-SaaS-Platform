@@ -149,8 +149,8 @@ class BillingCycleAndPaddlePriceTests(unittest.TestCase):
 
     def test_templates_carry_the_cycle_the_paddle_price_and_the_chosen_plan(self):
         macros = (PKG / "templates" / "marketing" / "macros.html").read_text(encoding="utf-8")
-        self.assertEqual(macros.count('data-cycle="{{ set.cycle|e }}"'), 2)
-        self.assertEqual(macros.count('data-paddle-price="{{ plan.paddle_price|e }}"'), 2)
+        self.assertEqual(macros.count('data-cycle="{{ set.cycle|e }}"'), 3)  # plan cards, comparison table, starting price
+        self.assertEqual(macros.count('data-paddle-price="{{ plan.paddle_price|e }}"'), 3)
         self.assertEqual(macros.count('"&plan=" ~ plan.id|urlencode'), 2)
         script = (PKG / "templates" / "marketing" / "paddle_prices.html").read_text(encoding="utf-8")
         self.assertIn("{% if paddle_public %}", script)

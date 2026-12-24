@@ -59,6 +59,11 @@
 {% else %}{{ plan_cards(mod) }}{% endif %}
 {% endmacro %}
 
+{# The cheapest plan's price, one per currency and billing period, so the page's switches change it like the plans. #}
+{% macro starting_price(mod) %}
+{% if mod.plan_sets %}<span class="set-group price-from">{% for set in mod.plan_sets %}{% set plan = (set.plans|sort(attribute="price"))[0] %}<span class="cur-set{% if loop.first %} primary{% endif %}" data-cur="{{ set.cur|e }}" data-cycle="{{ set.cycle|e }}"{% if plan.paddle_price %} data-paddle-price="{{ plan.paddle_price|e }}" data-amount="{{ plan.amount_text|e }}"{% endif %}>{{ tr("From {price}")|replace("{price}", plan.price_text|e) }}</span>{% endfor %}</span>{% endif %}
+{% endmacro %}
+
 {% macro currency_switch(currencies) %}
 {% if currencies and currencies|length > 1 %}
 <div class="rk-cur" role="group" aria-label="{{ tr("Currency") }}">{% for c in currencies %}<button type="button" data-cur-set="{{ c|e }}" aria-pressed="false">{{ c|e }}</button>{% endfor %}</div>

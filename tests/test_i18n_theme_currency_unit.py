@@ -304,7 +304,7 @@ class CurrencySwitchTests(unittest.TestCase):
         self.assertIn('data-cur-set="BDT"', html)
         self.assertIn('data-cur-set="USD"', html)
         self.assertEqual(len(re.findall(r'class="grid plans cur-set', html)), 2)
-        self.assertEqual(len(re.findall(r'cur-set primary', html)), 1)
+        self.assertEqual(len(re.findall(r'cur-set primary', html)), 2)  # the plans and the starting price
         self.assertIn("$5 per month", html)
         self.assertIn("৳500 per month", html)
 

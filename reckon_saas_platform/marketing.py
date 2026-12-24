@@ -44,6 +44,8 @@ FEATURES = "/features"
 MODULES = "/modules"
 INTEGRATIONS = "/integrations"
 PRICING = "/pricing"
+# The order modules are shown in on the pricing page, by key; any other module on sale follows in its usual order.
+PRICING_ORDER = ("sales_agent", "reckonerp", "accounts", "crm", "hrms")
 CURRENCY_SYMBOLS = {"BDT": "\u09f3", "USD": "$", "EUR": "\u20ac", "INR": "\u20b9"}
 CYCLE_WORDS = {"Monthly": "month", "Quarterly": "quarter", "Half Yearly": "6 months", "Yearly": "year", "Annual": "year"}
 FAQ = "/faq"
@@ -1706,6 +1708,12 @@ def plan_offers(base: str, module: dict) -> list[dict]:
     ]
 
 
+def pricing_order(modules: list[dict]) -> list[dict]:
+    """``modules`` in ``PRICING_ORDER``, with the rest after them in the order they came."""
+    rank = {key: i for i, key in enumerate(PRICING_ORDER)}
+    return sorted(modules, key=lambda m: rank.get(m["key"], len(rank)))
+
+
 def pricing_page(base: str, modules: list[dict]) -> dict:
     return make_page(
         base,
@@ -1717,7 +1725,7 @@ def pricing_page(base: str, modules: list[dict]) -> dict:
         trail=[("Home", HOME), ("Pricing", PRICING)],
         faqs=[row for row in HOME_FAQS if any(w in row[0].lower() for w in ("pricing", "implementation", "ai and integration", "licences", "ask ai", "my language"))],
         modules=modules,
-        priced=[m for m in modules if m["plans"]],
+        priced=pricing_order([m for m in modules if m["plans"]]),
         currencies=sorted({c for m in modules for c in m.get("currencies", [])}, key=lambda c: (c != "BDT", c)),
         cycles=[c for c in CYCLE_ORDER if any(c in m.get("cycles", []) for m in modules)],
     )
