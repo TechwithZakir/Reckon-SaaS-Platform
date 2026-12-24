@@ -25,6 +25,16 @@ MAX_REFERENCE = 140
 DEFAULT_DUE_DAYS = 7
 
 
+def ready() -> bool:
+    """False on a site that shares this code but has not been migrated to the custom service fields yet."""
+    return bool(frappe.db.has_column(INVOICE, "invoice_type"))
+
+
+def _require_ready() -> None:
+    if not ready():
+        frappe.throw(_("Custom services need a site update (bench migrate) first."))
+
+
 def is_custom(invoice) -> bool:
     return (invoice.get("invoice_type") or "") == CUSTOM
 
@@ -53,6 +63,7 @@ def service_options(subscription: str) -> dict:
     from reckon_saas_platform import invoices, services
 
     invoices._require_vendor()
+    _require_ready()
     currency = frappe.db.get_value("SaaS Subscription", subscription, "currency") or "BDT"
     key = {"BDT": "amount", "USD": "usd"}.get(currency)
     packages = [{"label": o["label"], "amount": o[key]} for o in services.options() if key and o.get(key)]
@@ -66,6 +77,7 @@ def send_custom_service(subscription: str, label: str, amount: float | str, deta
     from reckon_saas_platform.saas import CLOSED_SUBSCRIPTION_STATUSES
 
     invoices._require_vendor()
+    _require_ready()
     label, details = str(label or "").strip(), str(details or "").strip()
     price = flt(amount, 2)
     due = getdate(due_date) if due_date else getdate(add_days(nowdate(), DEFAULT_DUE_DAYS))

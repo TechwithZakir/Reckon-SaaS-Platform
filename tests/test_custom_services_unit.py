@@ -85,6 +85,17 @@ class SendTests(Base):
             frappe.db.get_value = Mock(return_value=currency)
             self.assertEqual(services.service_options("SUB-1")["packages"][0]["amount"], first)
 
+    def test_a_site_without_the_new_fields_keeps_its_invoices_and_cannot_send(self):
+        frappe, _s, invoices, services = self.env()
+        frappe.get_all = Mock(return_value=[])
+        for has, expected in ((True, True), (False, False)):
+            frappe.db.has_column = Mock(return_value=has)
+            invoices.invoices_for_company("Co")
+            self.assertEqual("invoice_type" in frappe.get_all.call_args.kwargs["fields"], expected)
+        with self.assertRaisesRegex(Exception, "migrate"):
+            services.send_custom_service("SUB-1", "A", 5)
+        self.assertEqual(self.made, [])
+
 
 class PaymentTests(Base):
     def report(self, row, **kw):

@@ -23,6 +23,7 @@ from frappe.utils import add_days, add_months, cint, nowdate
 from reckon_saas_platform import marketing
 from reckon_saas_platform.constants import VENDOR_COMPANY
 from reckon_saas_platform.custom_services import is_custom, pay_instructions, providers_for
+from reckon_saas_platform.custom_services import ready as services_ready
 
 DOCTYPE = "SaaS Invoice"
 SETTINGS = "SaaS Platform Settings"
@@ -313,12 +314,15 @@ def issue_and_send(subscription: str) -> str | None:
     return invoice.name
 
 
+SERVICE_FIELDS = ["invoice_type", "service_label", "service_details", "reported_provider", "reported_reference"]
+
+
 def invoices_for_company(company: str) -> list[dict]:
     """A tenant's invoices for the Subscription page: newest first, each with its link."""
     rows = frappe.get_all(
         DOCTYPE,
         filters={"company": company},
-        fields=["name", "subscription", "saas_module", "plan", "amount", "currency", "status", "issue_date", "due_date", "access_key", "invoice_type", "service_label", "service_details", "reported_provider", "reported_reference"],
+        fields=["name", "subscription", "saas_module", "plan", "amount", "currency", "status", "issue_date", "due_date", "access_key", *(SERVICE_FIELDS if services_ready() else [])],
         order_by="creation desc",
         limit=50,
         ignore_permissions=True,
@@ -486,7 +490,7 @@ def send_payment_reminders() -> list[str]:
     rows = frappe.get_all(
         DOCTYPE,
         filters={"status": "Unpaid", "reminders_sent": ["<", len(schedule)], "due_date": ["is", "set"]},
-        fields=["name", "due_date", "reminders_sent", "subscription", "invoice_type"],
+        fields=["name", "due_date", "reminders_sent", "subscription", *(["invoice_type"] if services_ready() else [])],
         order_by="due_date asc",
         limit=MAX_REMINDER_ROWS,
         ignore_permissions=True,
