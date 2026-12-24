@@ -148,7 +148,7 @@ PAGES = {
                 "Plans priced in Taka are paid by bank transfer, bKash, Nagad or Rocket using the details on your invoice. Enter your transaction ID on the signup or Subscription page and we unlock your workspace once we verify the payment.",
             ]),
             ("Paying by card and wallet", [
-                "Software subscriptions priced in US dollars can be paid by card and wallet. Card payments are processed by Paddle, our payment provider and reseller, which appears on your statement and shows the available payment methods for your country at checkout. Paddle can show the price in your local currency; the amount you are charged is the one shown at checkout.",
+                "Plans priced in US dollars can be paid by card and wallet. Card payments are processed by Paddle, our payment provider and reseller, which appears on your statement and shows the available payment methods for your country at checkout. Paddle can show the price in your local currency; the amount you are charged is the one shown at checkout.",
                 card_sales.NOTE,
                 "Card subscriptions renew automatically each billing period until you cancel. You can change your card or cancel in the customer portal under Subscription.",
             ]),
@@ -213,7 +213,7 @@ GLANCE = {
     ],
     "payment-policy": [
         ("Taka plans", "Bank transfer, bKash, Nagad, Rocket"),
-        ("USD software plans", "Card and wallet through Paddle"),
+        ("USD plans", "Card and wallet through Paddle"),
         ("Renewal", "Automatic by card; invoice for Taka"),
         ("Late payment", "Grace days, then workspace locks, data kept"),
     ],

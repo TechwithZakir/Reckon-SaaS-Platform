@@ -26,7 +26,6 @@ from reckon_saas_platform import (
     module_assets,
     module_content,
 )
-from reckon_saas_platform.card_sales import quote_only
 
 SITE_NAME = "ReckonERP"
 BRAND_NAME = SITE_NAME
@@ -1199,10 +1198,9 @@ def get_plans() -> dict[str, list[dict]]:
                 "amount_text": _price_text(price, symbol, cycle).split(" per ")[0],
                 # Paddle shows this price in the visitor's own currency; only for the configured environment
                 "paddle_price": (row.get("paddle_price_id") or "")
-                if not quote_only(row) and paddle and row.get("paddle_price_id") and (row.get("paddle_environment") or "") == paddle["environment"]
+                if paddle and row.get("paddle_price_id") and (row.get("paddle_environment") or "") == paddle["environment"]
                 else "",
                 "price": price,
-                "quote_only": quote_only(row),  # price shown, but sold on request instead of at signup
                 "currency": currency,
                 "symbol": symbol,
                 "cycle": cycle,
@@ -1712,7 +1710,7 @@ def plan_offers(base: str, module: dict) -> list[dict]:
             "availability": "https://schema.org/InStock",
         }
         for plan in (p for group in (module.get("plans_by_currency") or {"": module["plans"]}).values() for p in group)
-        if len(plan["currency"]) == 3 and plan["price"] > 0 and not plan.get("quote_only")
+        if len(plan["currency"]) == 3 and plan["price"] > 0
     ]
 
 
