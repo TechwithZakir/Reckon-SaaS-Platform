@@ -2,6 +2,7 @@
 
 {% block content %}
 {% import "reckon_saas_platform/templates/marketing/macros.html" as m with context %}
+{% import "reckon_saas_platform/templates/marketing/motion.html" as mo with context %}
 {{ m.crumbs(page.trail) }}
 <section class="page-hero">
   <div class="wrap">
@@ -10,6 +11,7 @@
       <h1>{{ page.h1|e }}</h1>
       <p class="lead">{{ tr("Pricing, deployment, implementation, licences, AI and support, answered in one place.") }}</p>
     </div>
+    <div class="mo-wide" style="margin-bottom:32px">{{ mo.story(page.motion) }}</div>
     {% for group in page.groups %}
     <h2 style="margin-top:28px;font-size:1.4rem">{{ group.title|e }}</h2>
     {% for q, a in group["faqs"] %}

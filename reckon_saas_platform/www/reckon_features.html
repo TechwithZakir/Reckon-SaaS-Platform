@@ -44,6 +44,7 @@
       <h1>{{ page.h1|e }}</h1>
       <p class="lead">{{ tr("One page for each thing the platform does, from signup to integrations.") }}</p>
     </div>
+    <div class="mo-wide" style="margin-bottom:32px">{{ mo.story(page.motion) }}</div>
     <ul class="grid">
       {% for f in page.features %}
       <li><article class="card"><span class="ico">{{ m.icon(glyphs[f.icon]) }}</span><h2 style="font-size:1.1rem">{{ f.title|e }}</h2><p>{{ f.summary|e }}</p><a class="more" href="{{ u("/features/" ~ f.slug)|e }}">{{ tr("Learn more") }}<span class="sr"> {{ tr("about {name}")|replace("{name}", f.title|e) }}</span></a></article></li>

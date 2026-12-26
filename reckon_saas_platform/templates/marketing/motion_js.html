@@ -1,21 +1,52 @@
 <script>
-/* Animated stories: a step every 4.8 s, only while on screen. Choosing a step or Pause stops it; reduced motion starts paused. */
+/* Plays the "Ask AI" demos: type, send, pass to the agent, work, answer. Only while on screen. Pause and a chosen turn
+   leave a complete answer on screen; with reduced motion nothing plays until Play is pressed. */
 (function(){
   var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function letters(t){return window.Intl&&Intl.Segmenter?Array.from(new Intl.Segmenter().segment(t),function(s){return s.segment}):Array.from(t)}
   document.querySelectorAll('[data-motion]').forEach(function(m){
-    var f=m.querySelectorAll('[data-frame]'),b=m.querySelectorAll('[data-step]'),p=m.querySelector('[data-mo-pause]'),i=0,t=0,seen=false,stop=calm;
-    function show(n){i=n;
-      f.forEach(function(x,k){x.classList.toggle('on',k===n)});
-      b.forEach(function(x,k){k===n?x.setAttribute('aria-current','step'):x.removeAttribute('aria-current')});}
-    function go(){clearTimeout(t);var run=seen&&!stop&&!document.hidden;m.classList.toggle('run',run);
-      if(run)t=setTimeout(function(){show((i+1)%f.length);go()},4800);}
+    var f=m.querySelectorAll('[data-frame]'),b=m.querySelectorAll('[data-step]'),p=m.querySelector('[data-mo-pause]'),
+      box=m.querySelector('.mo-in'),line=box.querySelector('[data-type]'),send=box.querySelector('[data-send]'),
+      i=0,run=0,on=false,once=false,seen=false,stop=calm;
+    m.querySelectorAll('.mo-say').forEach(function(s){
+      var w=s.textContent.split(' ');s.textContent='';
+      w.forEach(function(x,k){var e=document.createElement('span');e.textContent=x;if(k)s.append(' ');s.append(e)});
+    });
+    function idle(){box.classList.remove('typing','short');line.textContent=line.getAttribute('data-empty')}
+    function whole(){run++;on=false;m.classList.remove('fresh');send.classList.remove('sent');show(i);f[i].classList.remove('hide');f[i].querySelectorAll('.busy,.press').forEach(function(x){x.classList.remove('busy','press')});idle()}
+    function show(n){f.forEach(function(x,k){x.classList.toggle('on',k===n)});mark(n)}
+    function mark(n){i=n;b.forEach(function(x,k){k===n?x.setAttribute('aria-current','step'):x.removeAttribute('aria-current')})}
+    function clear(x){x.querySelectorAll('.in,.busy,.press').forEach(function(e){e.classList.remove('in','busy','press')});x.classList.add('hide')}
+    async function play(){
+      var me=++run,x=f[i],q=function(s){return x.querySelector(s)},ask=letters(q('[data-ask]').textContent),k,t='';
+      function wait(ms){return new Promise(function(ok,no){setTimeout(function(){me===run?ok():no(0)},ms)})}
+      function put(e){e.classList.add('in')}
+      on=true;if(x.classList.contains('on')){clear(x);m.classList.add('fresh')}
+      mark(i);idle(); /* the last answer stays on screen while the next question is typed */
+      try{
+        await wait(500);line.textContent='';box.classList.add('typing','short');
+        for(k=0;k<ask.length;k++){t+=ask[k];line.textContent=t;box.classList.toggle('short',line.scrollWidth<=line.clientWidth);await wait(ask[k]===' '?60:30)}
+        await wait(350);send.classList.add('sent');await wait(250);send.classList.remove('sent');idle();
+        clear(x);m.classList.remove('fresh');show(i);
+        put(q('[data-p=me]'));await wait(650);put(q('[data-p=pass]'));await wait(800);
+        put(q('[data-p=who]'));await wait(350);
+        for(var w of x.querySelectorAll('[data-p=work]')){w.classList.add('busy');put(w);await wait(850);w.classList.remove('busy')}
+        put(q('[data-p=say]'));for(var s of x.querySelectorAll('.mo-say span')){put(s);await wait(55)}
+        if(q('[data-p=card]')){await wait(250);put(q('[data-p=card]'))}
+        if(q('[data-yes]')){await wait(1100);q('[data-yes]').classList.add('press');await wait(1400);put(q('[data-p=done]'))}
+        await wait(3600);
+        if(once||stop){whole();return}
+        mark((i+1)%f.length);play();
+      }catch(e){if(e)throw e}
+    }
+    function go(){var may=seen&&!document.hidden&&(!stop||once);if(may&&!on)play();else if(!may&&on)whole()}
     function label(){p.textContent=p.getAttribute(stop?'data-play':'data-pause')}
-    p.hidden=false;label();
-    p.addEventListener('click',function(){stop=!stop;label();go()});
-    b.forEach(function(x,k){x.addEventListener('click',function(){stop=true;m.classList.add('live');label();show(k);go()})});
+    p.hidden=false;label();if(!calm&&window.IntersectionObserver){f[0].classList.add('hide');m.classList.add('fresh')}
+    p.addEventListener('click',function(){stop=!stop;once=false;label();if(on)whole();go()});
+    b.forEach(function(x,k){x.addEventListener('click',function(){stop=true;label();whole();once=!calm;if(once){mark(k);go()}else show(k);})});
     document.addEventListener('visibilitychange',go);
-    if(!window.IntersectionObserver){seen=true;m.classList.add('live');go();return}
-    new IntersectionObserver(function(e){seen=e[e.length-1].isIntersecting;if(seen)m.classList.add('live');go()},{threshold:.35}).observe(m);
+    if(!window.IntersectionObserver){seen=true;go();return}
+    new IntersectionObserver(function(e){seen=e[e.length-1].isIntersecting;if(!seen)once=false;go()},{threshold:.25}).observe(m);
   });
 })();
 </script>

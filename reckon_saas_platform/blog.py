@@ -15,7 +15,7 @@ from xml.sax.saxutils import escape as xml_escape
 
 import frappe
 
-from reckon_saas_platform import company_links, marketing
+from reckon_saas_platform import company_links, marketing, motion_content
 from reckon_saas_platform.blog_html import is_html, plain_text, sanitize_html
 
 DOCTYPE = "SEO Article"
@@ -275,6 +275,7 @@ def blog_page(base: str, articles: list[dict]) -> dict:
         "distributors, accountants and sales teams in Bangladesh and worldwide.",
         h1="ReckonERP blog",
         trail=[("Home", marketing.HOME), ("Blog", BLOG)],
+        motion=motion_content.MOTIONS["aura"],
         articles=articles,
         categories=[c for c in CATEGORIES if any(a["category"] == c for a in articles)],
         extra_ld=[{"@context": "https://schema.org", "@type": "Blog", "name": "ReckonERP blog", "url": f"{base}{BLOG}", "blogPost": items}],
@@ -300,6 +301,7 @@ def article_page(base: str, article: dict, articles: list[dict]) -> dict:
         extra_ld=[article_ld(base, article)],
         og_image=f"{base}{article['image']}" if article.get("image") else None,
         article=article,
+        motion=motion_content.for_module(article["module"]),
         consultant_view=company_links.blog_view(article["title"]),
         article_html=article_html,
         minutes=read_minutes(article.get("body", "")),

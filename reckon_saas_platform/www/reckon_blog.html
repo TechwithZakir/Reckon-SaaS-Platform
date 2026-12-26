@@ -2,6 +2,7 @@
 
 {% block content %}
 {% import "reckon_saas_platform/templates/marketing/macros.html" as m with context %}
+{% import "reckon_saas_platform/templates/marketing/motion.html" as mo with context %}
 {{ m.crumbs(page.trail) }}
 {% if page.article %}
 <article class="page-hero">
@@ -25,6 +26,7 @@
     <div class="actions" style="margin:28px 0"><a class="btn solid lg" href="/reckonerp-signup">Sign up</a><a class="btn lg" href="/blog">More articles</a></div>
   </div>
 </article>
+{{ mo.band(page.motion) }}
 {% include "reckon_saas_platform/templates/marketing/company_close.html" %}
 {% if page.related %}
 <section class="alt" aria-labelledby="rel-h">
@@ -42,6 +44,7 @@
       <h1>{{ page.h1|e }}</h1>
       <p class="lead">Guides, tutorials, feature explainers and weekly updates. <a href="/blog/rss.xml">RSS feed</a></p>
     </div>
+    <div class="mo-wide" style="margin-bottom:32px">{{ mo.story(page.motion) }}</div>
     {% if page.articles %}
     {% for category in page.categories %}
     <h2 style="margin-top:28px;font-size:1.4rem">{{ category|e }}s</h2>

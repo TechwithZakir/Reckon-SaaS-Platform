@@ -48,13 +48,8 @@
     {{ m.agent_cards(page.module.agents, glyphs) }}
   </div>
 </section>
-{% elif page.motion %}
-<section class="alt" aria-labelledby="works-h">
-  <div class="wrap">
-    <div class="head"><h2 id="works-h">{{ tr("See how it works") }}</h2></div>
-    <div class="mo-wide">{{ mo.story(page.motion) }}</div>
-  </div>
-</section>
+{% else %}
+{{ mo.band(page.motion) }}
 {% endif %}
 <section aria-labelledby="ov-h">
   <div class="wrap prose">
@@ -134,6 +129,7 @@
       <h1>{{ page.h1|e }}</h1>
       <p class="lead">{{ tr("Every module has its own plans, roles and starting data. Subscribe to one or several.") }}</p>
     </div>
+    <div class="mo-wide" style="margin-bottom:32px">{{ mo.story(page.motion) }}</div>
     <ul class="grid">
       {% for mod in page.modules %}
       <li><article class="card"><img src="{{ mod.image.src|e }}" width="{{ mod.image.width }}" height="{{ mod.image.height }}" alt="{{ mod.image.alt|e }}" loading="lazy" decoding="async"><h2 style="font-size:1.1rem">{{ mod.name|e }}</h2><p>{{ mod.tagline|e }}</p><a class="more" href="{{ u(mod.url)|e }}">{{ tr("About {name}")|replace("{name}", mod.name|e) }}</a></article></li>

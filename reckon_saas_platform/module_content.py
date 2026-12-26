@@ -284,6 +284,11 @@ def service_faqs(name: str, plans: list[dict], inclusions: list[str], exclusions
 # Descriptions an app shipped earlier and the vendor never edited. They are stored on the SaaS Module record, so the
 # newer text above replaces them; a description the vendor wrote always wins.
 RETIRED_DESCRIPTIONS = {"sales_agent": "Find, research and qualify B2B customers"}
+# The same, for apps whose record still says "one Company per tenant", which means nothing to a customer.
+PLAIN_DESCRIPTIONS = {
+    "Leads, deals and organizations for sales teams, one Company per tenant.": "Keep every lead, deal, contact and follow-up in one place your whole team can use.",
+    "Compact HR and payroll for small businesses: employees, attendance and shifts, leave and payroll, one Company per tenant.": "Compact HR and payroll for small businesses: employees, attendance and shifts, leave and payroll, private to your company.",
+}
 
 
 def current_description(key: str, stored: str | None) -> str:
@@ -291,7 +296,7 @@ def current_description(key: str, stored: str | None) -> str:
     retired = RETIRED_DESCRIPTIONS.get(key)
     if retired and (not stored or stored.startswith(retired)):
         return MODULE_DETAILS[key]["description"]
-    return stored
+    return PLAIN_DESCRIPTIONS.get(stored.strip(), stored)
 
 
 def agent_names(key: str) -> list[str]:

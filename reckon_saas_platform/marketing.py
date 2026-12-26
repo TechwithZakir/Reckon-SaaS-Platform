@@ -1634,7 +1634,7 @@ def home_page(base: str, modules: list[dict], integrations=None, profiles=None, 
         software=(SITE_NAME, description, [offer for module in modules for offer in plan_offers(base, module)]),
         same_as=profiles,
         latest_articles=latest,
-        motions={key: motion_content.MOTIONS[key] for key in ("erp", "crm", "sales", "aura")},
+        motions={key: motion_content.MOTIONS[key] for key in motion_content.HOME},
         features=FEATURE_LIST,
         modules=modules,
         integrations=list(integrations or INTEGRATIONS_LIST),
@@ -1650,6 +1650,7 @@ def features_page(base: str) -> dict:
         "plans and billing, multi-language support, AI assistant, CRM and integrations.",
         h1="Everything the ReckonERP platform does",
         trail=[("Home", HOME), ("Features", FEATURES)],
+        motion=motion_content.MOTIONS["aura"],
         features=FEATURE_LIST,
     )
 
@@ -1681,6 +1682,7 @@ def industries_page(base: str) -> dict:
         "trading and FMCG distribution businesses in Bangladesh.",
         h1="ERP software for your industry",
         trail=[("Home", HOME), ("Industries", INDUSTRIES_PATH)],
+        motion=motion_content.MOTIONS["erp"],
         industries=INDUSTRIES,
     )
 
@@ -1699,6 +1701,7 @@ def industry_page(base: str, industry: dict, modules: list[dict]) -> dict:
         trail=[("Home", HOME), ("Industries", INDUSTRIES_PATH), (industry["name"], industry_url(industry["slug"]))],
         faqs=industry["faqs"],
         industry=industry,
+        motion=motion_content.for_industry(industry["slug"]),
         standard_note=STANDARD,
         fit_modules=fits,
         industries=[i for i in INDUSTRIES if i["slug"] != industry["slug"]],
@@ -1714,6 +1717,7 @@ def modules_page(base: str, modules: list[dict]) -> dict:
         "and payroll and a sales AI agent, each with its own plans and private workspace.",
         h1="Choose the modules your business needs",
         trail=[("Home", HOME), ("Modules", MODULES)],
+        motion=motion_content.MOTIONS["modules"],
         modules=modules,
         family=FAMILY_APPS,
         family_note=FAMILY_NOTE,
@@ -1757,6 +1761,7 @@ def pricing_page(base: str, modules: list[dict]) -> dict:
         "or INR, with trial days and what each includes. Sign up online in minutes.",
         h1="ReckonERP plans and pricing",
         trail=[("Home", HOME), ("Pricing", PRICING)],
+        motion=motion_content.MOTIONS["suite"],
         faqs=[row for row in HOME_FAQS if any(w in row[0].lower() for w in ("pricing", "implementation", "ai and integration", "licences", "aura ai assistance", "my language"))],
         modules=modules,
         priced=pricing_order([m for m in modules if m["plans"]]),
@@ -1860,6 +1865,7 @@ def faq_page(base: str, modules: list[dict]) -> dict:
         "on-premises deployment, licences, AI and integration charges, and support.",
         h1="Frequently asked questions about ReckonERP",
         trail=[("Home", HOME), ("FAQ", FAQ)],
+        motion=motion_content.MOTIONS["setup"],
         faqs=everything,
         groups=groups,
     )
@@ -1901,6 +1907,7 @@ def integrations_page(base: str, integrations=None) -> dict:
         "services, Google and AI providers to your ERP and CRM for business automation.",
         h1="Channels and services you can connect",
         trail=[("Home", HOME), ("Integrations", INTEGRATIONS)],
+        motion=motion_content.MOTIONS["channels"],
         integrations=integrations,
         groups=[
             {"key": key, "label": label, "items": [i for i in integrations if i["group"] == key]}

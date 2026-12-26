@@ -2,6 +2,7 @@
 
 {% block content %}
 {% import "reckon_saas_platform/templates/marketing/macros.html" as m with context %}
+{% import "reckon_saas_platform/templates/marketing/motion.html" as mo with context %}
 {{ m.crumbs(page.trail) }}
 <section class="page-hero">
   <div class="wrap">
@@ -47,6 +48,7 @@
     <section class="ai-band aura-plans" aria-labelledby="aura-h">
       <h2 id="aura-h">{{ tr("Aura AI is included in every plan") }}</h2>
       <p>{{ tr("There is no extra module to buy. It opens beside your work in every module, and it follows your own login's permissions.") }}</p>
+      {{ mo.story(page.motion) }}
       {{ m.aura_cards(aura_cards, glyphs) }}
       <p class="note">{{ ai_note|e }}</p>
       <div class="actions"><a class="btn solid" href="{{ u("/features/aura-ai-assistant") }}">{{ tr("Meet Aura AI") }}</a></div>
