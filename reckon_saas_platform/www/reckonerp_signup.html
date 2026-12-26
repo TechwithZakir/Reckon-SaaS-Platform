@@ -91,6 +91,8 @@
   .rk-hero h1 { font-size: clamp(28px, 3.2vw, 42px); line-height: 1.18; margin: 18px 0 14px; letter-spacing: -0.01em; }
   .rk-hero h1 span { color: var(--rk-green-dark); }
   .rk-lead { font-size: 17px; line-height: 1.65; color: var(--rk-muted); max-width: 520px; margin: 0 0 26px; }
+  /* In one column the description sits under the form, so the form comes sooner; only one of the two is ever shown. */
+  .rk-lead-below { display: none; }
   .rk-features { list-style: none; padding: 0; margin: 0 0 28px; display: grid; gap: 12px; }
   .rk-features li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.5; }
   .rk-features li::before {
@@ -271,6 +273,8 @@
   @media (max-width: 960px) {
     .rk-grid { grid-template-columns: 1fr; gap: 26px; }
     .rk-hero { padding-top: 0; }
+    .rk-hero .rk-lead { display: none; }
+    .rk-lead-below { display: block; max-width: none; margin: 0; }
     .rk-footer-grid { grid-template-columns: 1fr 1fr; }
   }
   @media (max-width: 600px) {
@@ -305,14 +309,14 @@
   <main class="rk-main">
     <div class="rk-shell rk-grid">
       <section class="rk-hero">
+        {% set lead = (module.description if module.description and lang == "en" else t.hero_module_lead) if module else t.hero_lead %}
         <span class="rk-eyebrow">{{ t.product }} · {% if module %}{{ module.name|e }}{% else %}{{ t.eyebrow }}{% endif %}</span>
         {% if module %}
         <h1>{{ t.hero_module_title.format(module='<span>' ~ (module.name|e) ~ '</span>') }}</h1>
-        <p class="rk-lead">{{ (module.description if module.description and lang == "en" else t.hero_module_lead)|e }}</p>
         {% else %}
         <h1>{{ t.hero_title.replace("ReckonERP SaaS", "<span>ReckonERP SaaS</span>") }}</h1>
-        <p class="rk-lead">{{ t.hero_lead }}</p>
         {% endif %}
+        <p class="rk-lead">{{ lead|e }}</p>
 
         {% if tour %}{% import "reckon_saas_platform/templates/marketing/tour.html" as ft with context %}{{ ft.tour(tour) }}{% endif %}
 
@@ -593,10 +597,11 @@
           </div>
         </div>
       </section>
+      <p class="rk-lead rk-lead-below">{{ lead|e }}</p>
     </div>
   </main>
 
-  <div class="rk-wrap"><details class="rk-howpay"><summary>{{ t.how_pay }}</summary>{% set pay_show = "both" %}{% include "reckon_saas_platform/templates/marketing/pay_footer.html" %}</details></div>
+  <div class="rk-shell"><details class="rk-howpay"><summary>{{ t.how_pay }}</summary>{% set pay_show = "both" %}{% include "reckon_saas_platform/templates/marketing/pay_footer.html" %}</details></div>
   {% include "reckon_saas_platform/templates/marketing/footer.html" %}
 
   {% include "reckon_saas_platform/templates/marketing/chat.html" %}

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import unittest
 from datetime import datetime, timedelta
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 from urllib.parse import parse_qs, unquote, urlparse
@@ -34,6 +35,16 @@ def _page_context(page, frappe, form_dict, modules=(DISTRIBUTION, CRM), plans=()
     ):
         page.get_context(context)
     return context
+
+
+class SignupPageLayoutTests(unittest.TestCase):
+    def test_on_phones_the_description_is_under_the_form_and_shown_once(self):
+        html = (Path(__file__).resolve().parents[1] / "reckon_saas_platform" / "www" / "reckonerp_signup.html").read_text(encoding="utf-8")
+        self.assertLess(html.index('id="rk-signup-form"'), html.index('<p class="rk-lead rk-lead-below">'))
+        narrow = html[html.index("@media (max-width: 960px)"):html.index("@media (max-width: 600px)")]
+        self.assertIn(".rk-hero .rk-lead { display: none; }", narrow)
+        self.assertIn(".rk-lead-below { display: block;", narrow)
+        self.assertIn(".rk-lead-below { display: none; }", html[:html.index("@media (max-width: 960px)")])
 
 
 class SignupPageModuleParamTests(unittest.TestCase):
