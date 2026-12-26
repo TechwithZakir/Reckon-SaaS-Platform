@@ -51,6 +51,7 @@ class SignupPageModuleParamTests(unittest.TestCase):
         self.assertEqual([p.name for p in context.plans], ["Dist Basic"])
         self.assertFalse(context.show_module_picker)
         self.assertFalse(context.module_unavailable)
+        self.assertGreater(len(context.tour["steps"]), 3)  # signing up, then the module
 
     def test_without_param_several_modules_show_the_picker(self):
         with platform_modules("www.reckonerp_signup") as (frappe, (page,)):

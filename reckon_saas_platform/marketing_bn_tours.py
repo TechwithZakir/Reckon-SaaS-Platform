@@ -4,6 +4,10 @@ from __future__ import annotations
 
 TOURS = {
     "What {name} does": "{name} যা যা করে",
+    "Sign up and see what {name} does": "সাইন আপের ধাপ ও {name} যা যা করে",
+    "How to sign up": "যেভাবে সাইন আপ করবেন",
+    "Choose a plan, enter your company details, and your workspace is created.": "প্ল্যান বাছুন, কোম্পানির তথ্য দিন, আর আপনার Workspace তৈরি হয়ে যাবে।",
+    "Your details": "আপনার তথ্য", "Verify": "যাচাই", "Trial or payment": "ট্রায়াল বা পেমেন্ট",
     "See it step by step": "ধাপে ধাপে দেখুন",
     # --- people, shops and goods in the examples ---
     "City Mart": "সিটি মার্ট", "Rahim Store": "রহিম স্টোর", "Rahim": "রহিম", "Salma": "সালমা",

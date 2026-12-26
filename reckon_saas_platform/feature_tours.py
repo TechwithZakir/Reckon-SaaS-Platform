@@ -182,9 +182,9 @@ _COLOURS = {
 _DEFAULT = ("#0b1f3a", "#1e40af")
 
 
-def _tour(name: str, key: str, steps: list[dict]) -> dict:
+def _tour(name: str, key: str, steps: list[dict], heading: str = "What {name} does") -> dict:
     dark, light = _COLOURS.get(key, _DEFAULT)
-    return {"name": name, "dark": dark, "light": light, "steps": steps}
+    return {"name": name, "heading": heading, "dark": dark, "light": light, "steps": steps}
 
 
 def for_module(module: dict) -> dict | None:
@@ -196,6 +196,22 @@ def for_module(module: dict) -> dict | None:
     texts.update(enumerate(module.get("benefits") or []))
     steps = [{"title": title, "text": texts[source], "scene": scene} for source, title, scene in _MODULES.get(key, []) if source in texts]
     return _tour(module["name"], key, steps) if len(steps) > 1 else None
+
+
+def for_signup(module: dict | None, modules: list[dict], verify: bool) -> dict:
+    """The signup page: how signing up works, then what the chosen module does, or one picture per module on sale."""
+    stages = ["Your details", *(["Verify"] if verify else []), "Trial or payment", "Ready"]
+    steps = [{
+        "title": "How to sign up", "text": "Choose a plan, enter your company details, and your workspace is created.", "scene": _flow("Sign up", *stages),
+    }]
+    if module:
+        tour = for_module(module)
+        return _tour(module["name"], module["key"], steps + (tour["steps"] if tour else []), "Sign up and see what {name} does")
+    for item in modules:
+        mini = module_mini(item)
+        if mini and item.get("tagline"):
+            steps.append({"title": item["name"], "text": item["tagline"], "scene": mini["scene"]})
+    return _tour("ReckonERP", "", steps, "Sign up and see what {name} does")
 
 
 def _mini(tour: dict, step: int = 0) -> dict:

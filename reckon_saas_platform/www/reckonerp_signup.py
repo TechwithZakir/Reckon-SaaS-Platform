@@ -66,7 +66,24 @@ def get_context(context):
     context.alternate_urls = {code: f"{context.canonical_url}{'&' if '?' in context.canonical_url else '?'}lang={code}" for code in LANGUAGES}
     context.meta_description = context.t["hero_lead"]
     _add_site_chrome(context)
+    context.tour = None if context.registration or context.verified else _tour(context)
     return context
+
+
+def _tour(context) -> dict:
+    """The animated panel under the heading: how signing up works and what the module does."""
+    from reckon_saas_platform import feature_tours, marketing, marketing_bn
+
+    def described(module: dict) -> dict:
+        copy = marketing.MODULE_COPY.get(module["key"]) or {}
+        return {**module, "benefits": copy.get("benefits"), "tagline": copy.get("tagline") or module["description"]}
+
+    tour = feature_tours.for_signup(
+        described(context.module) if context.module else None,
+        [described(m) for m in context.modules],
+        bool(context.email_required or context.phone_required),
+    )
+    return marketing_bn.deep(tour) if context.lang == "bn" else tour
 
 
 def _add_site_chrome(context) -> None:

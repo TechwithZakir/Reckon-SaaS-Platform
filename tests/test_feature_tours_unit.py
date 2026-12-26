@@ -55,6 +55,20 @@ class TourContentTests(unittest.TestCase):
             missing |= {t for t in _texts([x["scene"] for x in tours.SHOWCASE.values()]) if not SAME.fullmatch(t) and t not in marketing.marketing_bn.BN}
             self.assertEqual(missing, set())
 
+    def test_signup_explains_signing_up_first_and_then_the_module(self):
+        with platform_modules("marketing", "feature_tours") as (_f, (marketing, tours)):
+            hrms = {"key": "hrms", "name": "Reckon HRMS", "tagline": "HR"}
+            unknown = {"key": "payroll_plus", "name": "Payroll Plus", "tagline": "Pay"}
+            one = tours.for_signup(hrms, [hrms], True)
+            self.assertEqual([s["title"] for s in one["steps"]], ["How to sign up", *(s["title"] for s in tours.for_module(hrms)["steps"])])
+            self.assertIn("Verify", one["steps"][0]["scene"]["stages"])
+            self.assertNotIn("Verify", tours.for_signup(hrms, [], False)["steps"][0]["scene"]["stages"])
+            every = tours.for_signup(None, [hrms, unknown], True)
+            self.assertEqual([s["title"] for s in every["steps"]], ["How to sign up", "Reckon HRMS"])
+            self.assertEqual(len(tours.for_signup(unknown, [], True)["steps"]), 1)
+            for text in filter(None, [one["heading"], *_texts(one["steps"][0])]):
+                self.assertIn(text, marketing.marketing_bn.BN)
+
     def test_every_feature_has_a_tour_and_an_unknown_module_keeps_its_banner(self):
         with platform_modules("marketing", "feature_tours") as (_f, (marketing, tours)):
             self.assertEqual(set(tours._FEATURES), {f["slug"] for f in marketing.FEATURE_LIST})

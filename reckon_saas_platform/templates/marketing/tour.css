@@ -1,5 +1,6 @@
 /* The animated feature explainer (tour.html). Every base style is the finished picture. Only .ft.play, which the script adds,
    animates, and it starts from a faint picture, never an empty box, so pausing, no JavaScript and reduced motion all show complete pictures. */
+.ft-wrap{container-type:inline-size}
 .ft{--w:rgba(255,255,255,.16);position:relative;display:grid;grid-template-columns:minmax(200px,.8fr) 1.6fr;gap:14px 32px;margin:0 0 28px;padding:24px 28px 18px;border-radius:20px;color:#fff;background:linear-gradient(120deg,var(--dark),var(--light));text-align:left;overflow:hidden}
 .ft p,.ft ul,.ft ol{margin:0;padding:0;list-style:none;max-width:none}.ft i,.ft em{font-style:normal}
 .ft button{font:inherit;color:inherit;cursor:pointer}
@@ -54,6 +55,6 @@
 /* One picture on its own, in a card of a list. */
 .card .ft-mini,.tile .ft-mini{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;margin:0 0 6px;padding:10px;border-radius:12px;font-size:.92rem;box-shadow:none}
 .ft-mini .ft-card{box-shadow:0 8px 20px rgba(0,0,0,.22);font-size:.84rem;padding:11px 12px}.ft-mini .ft-card li>span,.ft-mini .ft-cols span{overflow-wrap:break-word}.ft-mini .ft-flow li{font-size:.68rem}.ft-mini .ft-flow li i{width:34px;height:34px}.ft-mini .ft-flow li+li::before{top:15px}.ft-mini .ft-cols{gap:6px}.ft-mini .ft-cols>div{padding:7px 5px;gap:6px}.ft-mini .ft-cols span{padding:5px 6px;font-size:.74rem;line-height:1.35}.ft-mini .ft-figs{gap:5px}.ft-mini .ft-figs li{padding:4px 6px;font-size:.78rem}.ft-mini .ft-figs span{font-size:.68rem}.ft-mini .ft-days i{min-height:24px}
-@media(max-width:820px){.ft{grid-template-columns:minmax(0,1fr);gap:12px;padding:16px 16px 12px}.ft-side{display:contents}.ft-top{margin:0!important}.ft-stage{order:1}.ft-list{order:2;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:3px}.ft-list button{flex:none;border:1px solid rgba(255,255,255,.4);border-radius:999px;font-size:.88rem}.ft-note{order:3;text-align:left}.ft-card{padding:12px 14px 14px}.ft-flow li{font-size:.76rem}}
+@container(max-width:760px){.ft{grid-template-columns:minmax(0,1fr);gap:12px;padding:16px 16px 12px}.ft-side{display:contents}.ft-top{margin:0!important}.ft-stage{order:1}.ft-list{order:2;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:3px}.ft-list button{flex:none;border:1px solid rgba(255,255,255,.4);border-radius:999px;font-size:.88rem}.ft-note{order:3;text-align:left}.ft-card{padding:12px 14px 14px}.ft-flow li{font-size:.76rem}}
 @media(prefers-reduced-motion:reduce){.ft *,.ft *::before,.ft *::after{animation:none!important}}
 @media print{.ft *{animation:none!important}}

@@ -285,6 +285,7 @@
     .rk-whatsapp-fab { height: 52px; width: 52px; padding: 0; justify-content: center; }
     .rk-whatsapp-fab span { display: none; }
   }
+  {% if tour %}{% include "reckon_saas_platform/templates/marketing/tour.css" %} .rk-hero .ft-wrap { margin: 18px 0 24px; }{% endif %}
   .rk-howpay { margin: 18px 0 0; } .rk-howpay > summary { cursor: pointer; font-weight: 700; font-size: 14px; opacity: .85; list-style: none; padding: 8px 0; } .rk-howpay > summary::-webkit-details-marker { display: none; } .rk-howpay > summary::after { content: " ▾"; }
 </style>
 {% endblock %}
@@ -312,6 +313,8 @@
         <h1>{{ t.hero_title.replace("ReckonERP SaaS", "<span>ReckonERP SaaS</span>") }}</h1>
         <p class="rk-lead">{{ t.hero_lead }}</p>
         {% endif %}
+
+        {% if tour %}{% import "reckon_saas_platform/templates/marketing/tour.html" as ft with context %}{{ ft.tour(tour) }}{% endif %}
 
         <ul class="rk-features">
           {% if module and module.features %}
@@ -598,6 +601,7 @@
 
   {% include "reckon_saas_platform/templates/marketing/chat.html" %}
   {% include "reckon_saas_platform/templates/marketing/chrome_js.html" %}
+  {% if tour %}{% include "reckon_saas_platform/templates/marketing/tour_js.html" %}{% endif %}
 </div>
 
 {% if recaptcha_site_key and recaptcha_v3 %}

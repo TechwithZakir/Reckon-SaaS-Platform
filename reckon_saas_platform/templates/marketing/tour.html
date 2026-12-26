@@ -30,14 +30,15 @@
 {% macro mini(t) %}<div class="ft ft-mini" data-ft-mini style="--dark:{{ t.dark }};--light:{{ t.light }}"><div class="on">{{ scene(t.scene) }}</div></div>{% endmacro %}
 
 {% macro tour(t) %}
-<figure class="ft" data-tour aria-label="{{ tr("What {name} does")|replace("{name}", tr(t.name)|e) }}" style="--dark:{{ t.dark }};--light:{{ t.light }}">
+{% set title = tr(t.heading)|replace("{name}", tr(t.name)|e) %}
+<div class="ft-wrap"><figure class="ft" data-tour aria-label="{{ title }}" style="--dark:{{ t.dark }};--light:{{ t.light }}">
   <figcaption class="ft-side">
-    <p class="ft-top"><strong>{{ tr("What {name} does")|replace("{name}", tr(t.name)|e) }}</strong><button type="button" class="ft-pause" data-ft-pause data-pause="{{ tr("Pause") }}" data-play="{{ tr("Play") }}" hidden>{{ tr("Pause") }}</button></p>
+    <p class="ft-top"><strong>{{ title }}</strong><button type="button" class="ft-pause" data-ft-pause data-pause="{{ tr("Pause") }}" data-play="{{ tr("Play") }}" hidden>{{ tr("Pause") }}</button></p>
     <div class="ft-list">{% for s in t.steps %}<button type="button" data-ft-step{% if loop.first %} aria-current="step"{% endif %}>{{ s.title|e }}</button>{% endfor %}</div>
   </figcaption>
   <div class="ft-stage">{% for s in t.steps %}
     <div class="ft-f{% if loop.first %} on{% endif %}" data-ft-frame>{{ scene(s.scene) }}<p class="ft-say">{{ s.text|e }}</p></div>{% endfor %}
   </div>
   <small class="ft-note">{{ tr("Short demo with example data") }}</small>
-</figure>
+</figure></div>
 {% endmacro %}
