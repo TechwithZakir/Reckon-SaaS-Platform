@@ -3,6 +3,7 @@
 {% block content %}
 {% import "reckon_saas_platform/templates/marketing/macros.html" as m with context %}
 {% import "reckon_saas_platform/templates/marketing/motion.html" as mo with context %}
+{% import "reckon_saas_platform/templates/marketing/tour.html" as ft with context %}
 <section class="hero">
   <div class="wrap">
     <div>
@@ -66,7 +67,7 @@
     <div class="head"><h2 id="show-h">{{ tr("ERP, CRM, automation and AI working together") }}</h2><p>{{ tr("One platform instead of four tools that never quite talk to each other.") }}</p></div>
     <ul class="bento">
       {% for s in showcase %}
-      <li class="tile"><img src="{{ s.image.src|e }}" width="{{ s.image.width }}" height="{{ s.image.height }}" alt="{{ s.image.alt|e }}" loading="lazy" decoding="async"><h3>{{ s.title|e }}</h3><p>{{ s.text|e }}</p></li>
+      <li class="tile">{{ ft.mini(s.mini) }}<h3>{{ s.title|e }}</h3><p>{{ s.text|e }}</p></li>
       {% endfor %}
     </ul>
   </div>
@@ -90,7 +91,7 @@
     <div class="head"><h2 id="mod-h">{{ tr("ERP modules") }}</h2><p>{{ tr("Subscribe to one module or several. Each runs in your own company workspace.") }}</p></div>
     <ul class="grid">
       {% for mod in page.modules %}
-      <li><article class="card"><img src="{{ mod.image.src|e }}" width="{{ mod.image.width }}" height="{{ mod.image.height }}" alt="{{ mod.image.alt|e }}" loading="lazy" decoding="async"><h3>{{ mod.name|e }}</h3><p>{{ mod.tagline|e }}</p><a class="more" href="{{ u(mod.url)|e }}">{{ tr("About {name}")|replace("{name}", mod.name|e) }}</a></article></li>
+      <li><article class="card">{% if mod.mini %}{{ ft.mini(mod.mini) }}{% else %}<img src="{{ mod.image.src|e }}" width="{{ mod.image.width }}" height="{{ mod.image.height }}" alt="{{ mod.image.alt|e }}" loading="lazy" decoding="async">{% endif %}<h3>{{ mod.name|e }}</h3><p>{{ mod.tagline|e }}</p><a class="more" href="{{ u(mod.url)|e }}">{{ tr("About {name}")|replace("{name}", mod.name|e) }}</a></article></li>
       {% endfor %}
     </ul>
   </div>

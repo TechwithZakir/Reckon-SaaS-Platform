@@ -1,0 +1,72 @@
+"""Bangla text for the animated feature explainers (feature_tours.py). Product names and plain figures stay as they are."""
+
+from __future__ import annotations
+
+TOURS = {
+    "What {name} does": "{name} যা যা করে",
+    "See it step by step": "ধাপে ধাপে দেখুন",
+    # --- people, shops and goods in the examples ---
+    "City Mart": "সিটি মার্ট", "Rahim Store": "রহিম স্টোর", "Rahim": "রহিম", "Salma": "সালমা",
+    "Salma Akter": "সালমা আক্তার", "Rahim Uddin": "রহিম উদ্দিন", "Karim Hossain": "করিম হোসেন",
+    "Rice 25 kg": "চাল 25 কেজি", "Oil 5 L": "তেল 5 লিটার", "Sugar 50 kg": "চিনি 50 কেজি",
+    "Rice 25 kg × 4": "চাল 25 কেজি × 4", "Oil 5 L × 4": "তেল 5 লিটার × 4",
+    "৳1.8 lakh": "৳1.8 লাখ", "৳18 lakh": "৳18 লাখ", "৳13 lakh": "৳13 লাখ", "৳5 lakh": "৳5 লাখ",
+    # --- selling and messages ---
+    "New leads": "নতুন লিড", "Scored": "স্কোর করা", "Shared inbox": "সবার ইনবক্স",
+    "Do you have this in blue?": "এটা কি নীল রঙে আছে?",
+    "Yes, blue is in stock. Shall I keep one for you?": "হ্যাঁ, নীল রঙ স্টকে আছে। আপনার জন্য একটি রেখে দেব?",
+    "Yes please": "জি, রাখুন", "Picture post": "ছবি পোস্ট", "Video": "ভিডিও", "Store and courier": "স্টোর ও কুরিয়ার",
+    "Order question": "অর্ডারের প্রশ্ন", "Where is my order 1042?": "আমার 1042 নম্বর অর্ডার কোথায়?",
+    "It is with the courier and arrives tomorrow.": "কুরিয়ারের কাছে আছে, আগামীকাল পৌঁছাবে।",
+    "Campaign results": "ক্যাম্পেইনের ফলাফল", "Opened": "খোলা হয়েছে", "Replies": "উত্তর",
+    "Respect opt-outs": "না চাইলে মেসেজ নয়", "Sending hours": "পাঠানোর সময়", "Daily limits": "দৈনিক সীমা",
+    "New lead": "নতুন লিড", "Arrives": "আসে", "Draft": "খসড়া",
+    "Website": "ওয়েবসাইট", "Phone": "ফোন", "Quotation": "কোটেশন", "Won": "জেতা",
+    "City Mart ৳80,000": "সিটি মার্ট ৳80,000", "Star Shop ৳45,000": "স্টার শপ ৳45,000", "Rahim Traders ৳1.2 lakh": "রহিম ট্রেডার্স ৳1.2 লাখ",
+    "Contacts": "কন্ট্যাক্ট", "Last call": "শেষ কল", "Sales AI Agent": "Sales AI Agent",
+    "From lead to deal": "লিড থেকে ডিল", "Found": "পাওয়া গেছে", "In your CRM": "আপনার CRM-এ",
+    "Answers customers": "কাস্টমারকে উত্তর দেয়",
+    "Customers write on WhatsApp or Messenger and get an answer.": "কাস্টমার WhatsApp বা Messenger-এ লিখলে উত্তর পান।",
+    "Order questions": "অর্ডারের প্রশ্ন",
+    "Answers questions about orders and tracks the parcel.": "অর্ডারের প্রশ্নের উত্তর দেয় ও পার্সেল কোথায় তা জানায়।",
+    "You stay in control": "নিয়ন্ত্রণ আপনার হাতে", "The owner decides what the agent may do.": "এজেন্ট কী করতে পারবে তা মালিক ঠিক করেন।",
+    "Owner's choice": "মালিকের পছন্দ", "Answer messages": "মেসেজের উত্তর দাও", "Answer order questions": "অর্ডারের প্রশ্নের উত্তর দাও", "Ask me first": "আগে আমাকে জিজ্ঞাসা করো",
+    "Find customers": "কাস্টমার খুঁজুন", "Answer every channel": "সব চ্যানেলে উত্তর", "Create posts": "পোস্ট তৈরি", "Run campaigns": "ক্যাম্পেইন চালান",
+    "Messages": "মেসেজ", "Social channels": "সোশ্যাল চ্যানেল", "Email delivery": "ইমেইল পৌঁছানো", "Delivered": "পৌঁছেছে",
+    # --- books and stock ---
+    "Sales invoices": "বিক্রির ইনভয়েস", "Paid": "পরিশোধিত", "Total": "মোট", "Purchase bills": "ক্রয়ের বিল", "Purchase": "ক্রয়",
+    "Goods received": "পণ্য গ্রহণ", "Payment": "পেমেন্ট", "Stock balance": "স্টকের হিসাব", "Cash and bank": "ক্যাশ ও ব্যাংক", "Today": "আজ",
+    "Received from City Mart": "সিটি মার্ট থেকে পাওয়া", "Paid to Karim Paper": "করিম পেপারকে দেওয়া", "Bank balance": "ব্যাংক ব্যালেন্স",
+    "Books and reports": "বই ও রিপোর্ট", "Profit this year": "এ বছরের লাভ", "Income": "আয়", "Expense": "খরচ", "Profit": "লাভ", "Accounting": "হিসাবরক্ষণ",
+    # --- distribution and visits ---
+    "SR and DSR routes": "SR ও DSR রুট", "Today's visits": "আজকের ভিজিট", "Visited": "সম্পন্ন", "Next": "এরপর", "Dues to collect": "আদায় করার বাকি",
+    "DSR cash": "DSR ক্যাশ", "Cash of the day": "দিনের ক্যাশ", "Collected": "আদায়", "Counted": "গণনা", "Handed in": "জমা", "Posted": "হিসাবে তোলা",
+    "Supplier goods": "সাপ্লায়ারের পণ্য", "Goods in the store": "গুদামের পণ্য", "Your own stock": "নিজের স্টক", "Goods from suppliers": "সাপ্লায়ারের দেওয়া পণ্য", "Low stock": "স্টক কম",
+    "Plan visits": "ভিজিটের পরিকল্পনা", "Visit plan": "ভিজিট পরিকল্পনা", "GPS check-in": "GPS চেক-ইন", "Visit history": "ভিজিটের ইতিহাস", "Visit to City Mart": "সিটি মার্টে ভিজিট",
+    "Outcome": "ফলাফল", "Wants a quotation": "কোটেশন চান", "Duration": "সময়", "25 min": "25 মিনিট", "Follow up": "ফলোআপ", "Sunday": "রবিবার",
+    # --- people ---
+    "This month": "এই মাস", "Late": "দেরি", "Leave requests": "ছুটির আবেদন", "Requested": "আবেদন করা",
+    "Salma: 1 day": "সালমা: 1 দিন", "Karim: 2 days": "করিম: 2 দিন", "Rahim: 3 days": "রহিম: 3 দিন", "Monthly payroll": "মাসিক বেতন", "Payslip": "পেস্লিপ", "Delivery": "ডেলিভারি",
+    "Roles": "রোল", "Who can open what": "কে কী খুলতে পারবে", "HR manager": "HR ম্যানেজার", "Payroll manager": "পেরোল ম্যানেজার",
+    "Books and people together": "হিসাব ও কর্মী একসঙ্গে", "One subscription": "এক সাবস্ক্রিপশন", "Geo check-in": "লোকেশনসহ চেক-ইন",
+    "Field staff today": "আজকের মাঠকর্মী", "Head office": "প্রধান অফিস", "CRM included": "সঙ্গে CRM", "HR": "HR",
+    # --- signup, plans and access ---
+    "Pick a plan": "প্ল্যান বাছুন", "Choose a module": "মডিউল বাছুন", "Chosen": "বাছাই করা", "Confirm it is you": "পরিচয় নিশ্চিত করুন", "Verification": "যাচাই",
+    "Email link": "ইমেইল লিংক", "SMS code": "SMS কোড", "Confirmed": "নিশ্চিত", "Workspace ready": "Workspace প্রস্তুত", "Your workspace": "আপনার Workspace",
+    "Details": "তথ্য", "Verified": "যাচাই হয়েছে", "Building": "তৈরি হচ্ছে", "Ready": "প্রস্তুত", "One company each": "প্রত্যেকের আলাদা কোম্পানি", "Workspaces": "Workspace",
+    "Your company": "আপনার কোম্পানি", "Other company": "অন্য কোম্পানি", "Open": "খোলা", "Closed to you": "আপনার জন্য বন্ধ", "Your records only": "শুধু আপনার রেকর্ড", "Your invoices": "আপনার ইনভয়েস",
+    "Your team": "আপনার টিম", "Team access": "টিমের অ্যাক্সেস", "Salma: Accounts": "সালমা: হিসাব", "Rahim: Sales": "রহিম: বিক্রি", "Karim: Stock": "করিম: স্টক",
+    "Clear plans": "স্পষ্ট প্ল্যান", "Your plan": "আপনার প্ল্যান", "Billing": "বিলিং", "Trial": "ট্রায়াল", "Verified payment": "যাচাই করা পেমেন্ট", "Subscription invoice": "সাবস্ক্রিপশনের ইনভয়েস",
+    "ReckonBooks, 1 month": "ReckonBooks, 1 মাস", "Time to renew": "নবায়নের সময়", "Subscription": "সাবস্ক্রিপশন", "Active": "সক্রিয়", "Grace period": "বাড়তি সময়", "Renewed": "নবায়ন হয়েছে",
+    "Pick your modules": "মডিউল বেছে নিন", "Your modules": "আপনার মডিউল", "Only what you use": "যা ব্যবহার করেন শুধু তা", "Your desk": "আপনার ডেস্ক", "Not in your plan": "প্ল্যানে নেই",
+    "Add more later": "পরে আরও যোগ করুন", "Growing with you": "আপনার সঙ্গে বাড়ে", "Switch language": "ভাষা বদলান", "Screens for the field": "মাঠের জন্য স্ক্রিন", "Prices in Taka": "টাকায় দাম",
+    "Module roles": "মডিউলের রোল", "Admin": "অ্যাডমিন", "Manager": "ম্যানেজার", "User": "ব্যবহারকারী", "Strong passwords": "শক্তিশালী পাসওয়ার্ড", "Password check": "পাসওয়ার্ড যাচাই",
+    "Long enough": "যথেষ্ট লম্বা", "Hard to guess": "অনুমান করা কঠিন", "Accepted": "গ্রহণ করা হয়েছে", "Attempts limited": "সীমিত চেষ্টা", "Sign-in attempts": "সাইন-ইনের চেষ্টা",
+    "Attempt 1": "চেষ্টা 1", "Attempt 2": "চেষ্টা 2", "Wrong code": "ভুল কোড", "More attempts": "আরও চেষ্টা", "Blocked for now": "আপাতত বন্ধ",
+    # --- Aura AI and custom agents ---
+    "Figures on request": "চাইলেই হিসাব", "You approve": "অনুমোদন আপনার", "Fill with AI": "AI দিয়ে পূরণ", "From paper to form": "কাগজ থেকে ফর্ম", "Photo": "ছবি", "Matched": "মিলেছে", "Form filled": "ফর্ম পূরণ",
+    "Every Sunday": "প্রতি রবিবার", "Sales report": "বিক্রির রিপোর্ট", "Dues report": "বাকির রিপোর্ট", "Stock report": "স্টক রিপোর্ট", "Your language": "আপনার ভাষা",
+    "Plans and works": "পরিকল্পনা করে কাজ করে", "One task": "একটি কাজ", "Check your ERP": "ERP দেখা", "Do the work": "কাজ করা", "Report back": "জানানো",
+    "Answers with sources": "উৎসসহ উত্তর", "Your documents": "আপনার ডকুমেন্ট", "How many days for a return?": "ফেরতের জন্য কত দিন?",
+    "Seven days. Source: return policy, page 2.": "সাত দিন। উৎস: ফেরত নীতিমালা, পৃষ্ঠা 2।", "Changes": "পরিবর্তন", "New price list": "নতুন মূল্যতালিকা", "City Mart order": "সিটি মার্টের অর্ডার", "Rahim Traders order": "রহিম ট্রেডার্সের অর্ডার",
+}

@@ -1,0 +1,43 @@
+{# The animated feature explainer (feature_tours.py): a list of features beside one moving picture each. The pictures are
+   decoration for the words, so screen readers skip them. Without JavaScript the first step shows complete. #}
+{% macro scene(s) %}
+<div class="ft-card ft-{{ s.kind }}" aria-hidden="true">
+  <p class="ft-h"><b>{{ s.head|e }}</b>{% if s.chip %}<em>{{ s.chip|e }}</em>{% elif s.stamp %}<em class="ft-stamp">{{ s.stamp|e }}</em>{% endif %}</p>
+  {% if s.kind == "rows" %}
+  <ul>{% for r in s.rows %}<li class="ft-in {{ r.tone }}" style="--n:{{ loop.index }}"><i></i><span>{{ r.a|e }}</span>{% if r.b %}<b>{{ r.b|e }}</b>{% endif %}</li>{% endfor %}</ul>
+  {% elif s.kind == "flow" %}
+  <ol>{% for x in s.stages %}<li style="--n:{{ loop.index }}"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>{{ x|e }}</span></li>{% endfor %}</ol>
+  {% elif s.kind == "bars" %}
+  <ul class="ft-figs">{% for f in s.figures %}<li class="ft-in" style="--n:{{ loop.index }}"><span>{{ f.a|e }}</span><b>{{ f.b|e }}</b></li>{% endfor %}</ul>
+  <div class="ft-chart">{% for b in s.bars %}<i style="--n:{{ loop.index }};height:{{ b }}%"></i>{% endfor %}</div>
+  {% elif s.kind == "board" %}
+  <div class="ft-cols">{% for c in s.columns %}<div><small>{{ c|e }}</small><span>{{ s.cards[loop.index0]|e }}</span>{% if loop.last %}<span class="ft-move">{{ s.move|e }}</span>{% endif %}</div>{% endfor %}</div>
+  {% elif s.kind == "cal" %}
+  <div class="ft-days">{% for d in s.days %}<i{% if d != "." %} class="ft-in {{ d }}"{% endif %} style="--n:{{ loop.index / 5 }}"></i>{% endfor %}</div>
+  <p class="ft-key">{% for l in s.legend %}<span><i class="{{ "abc"[loop.index0] }}"></i>{{ l|e }}</span>{% endfor %}</p>
+  {% elif s.kind == "route" %}
+  <ol>{% for r in s.rows %}<li class="ft-in" style="--n:{{ loop.index * 1.6 }}"><i><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11zM12 12.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z"/></svg></i><span>{{ r.a|e }}</span><b>{{ r.b|e }}</b></li>{% endfor %}</ol>
+  {% elif s.kind == "chat" %}
+  <ul>{% for l in s.lines %}<li class="ft-in{% if l.out %} out{% endif %}" style="--n:{{ loop.index * 2 }}">{{ l.text|e }}</li>{% endfor %}</ul>
+  {% elif s.kind == "doc" %}
+  <ul>{% for r in s.rows %}<li class="ft-in" style="--n:{{ loop.index }}"><span>{{ r.a|e }}</span><b>{{ r.b|e }}</b></li>{% endfor %}<li class="ft-in ft-total" style="--n:3"><span>{{ s.total.a|e }}</span><b>{{ s.total.b|e }}</b></li></ul>
+  {% elif s.kind == "switch" %}
+  <ul>{% for x in s.names %}<li style="--n:{{ loop.index }}"><span>{{ x|e }}</span><i></i></li>{% endfor %}</ul>
+  {% endif %}
+</div>
+{% endmacro %}
+
+{% macro mini(t) %}<div class="ft ft-mini" data-ft-mini style="--dark:{{ t.dark }};--light:{{ t.light }}"><div class="on">{{ scene(t.scene) }}</div></div>{% endmacro %}
+
+{% macro tour(t) %}
+<figure class="ft" data-tour aria-label="{{ tr("What {name} does")|replace("{name}", tr(t.name)|e) }}" style="--dark:{{ t.dark }};--light:{{ t.light }}">
+  <figcaption class="ft-side">
+    <p class="ft-top"><strong>{{ tr("What {name} does")|replace("{name}", tr(t.name)|e) }}</strong><button type="button" class="ft-pause" data-ft-pause data-pause="{{ tr("Pause") }}" data-play="{{ tr("Play") }}" hidden>{{ tr("Pause") }}</button></p>
+    <div class="ft-list">{% for s in t.steps %}<button type="button" data-ft-step{% if loop.first %} aria-current="step"{% endif %}>{{ s.title|e }}</button>{% endfor %}</div>
+  </figcaption>
+  <div class="ft-stage">{% for s in t.steps %}
+    <div class="ft-f{% if loop.first %} on{% endif %}" data-ft-frame>{{ scene(s.scene) }}<p class="ft-say">{{ s.text|e }}</p></div>{% endfor %}
+  </div>
+  <small class="ft-note">{{ tr("Short demo with example data") }}</small>
+</figure>
+{% endmacro %}

@@ -23,6 +23,7 @@ from reckon_saas_platform import (
     aura_content,
     card_sales,
     company_links,
+    feature_tours,
     marketing_bn,
     module_assets,
     module_content,
@@ -1344,6 +1345,7 @@ def get_modules() -> list[dict]:
                 "image": illustration(MODULE_ILLUSTRATION.get(key, "erp")),
             }
         )
+        modules[-1]["mini"] = feature_tours.module_mini(modules[-1])
     return in_module_order(modules)
 
 
@@ -1643,6 +1645,7 @@ def home_page(base: str, modules: list[dict], integrations=None, profiles=None, 
         same_as=profiles,
         latest_articles=latest,
         motions={key: motion_content.MOTIONS[key] for key in motion_content.HOME},
+        minis=True,
         features=FEATURE_LIST,
         modules=modules,
         integrations=list(integrations or INTEGRATIONS_LIST),
@@ -1659,7 +1662,8 @@ def features_page(base: str) -> dict:
         h1="Everything the ReckonERP platform does",
         trail=[("Home", HOME), ("Features", FEATURES)],
         motion=motion_content.MOTIONS["aura"],
-        features=FEATURE_LIST,
+        features=[{**f, "mini": feature_tours.feature_mini(f)} for f in FEATURE_LIST],
+        minis=True,
     )
 
 
@@ -1674,6 +1678,7 @@ def feature_page(base: str, feature: dict) -> dict:
         faqs=feature["faqs"],
         feature=feature,
         motion=motion_content.for_feature(feature["slug"]),
+        tour=feature_tours.for_feature(feature),
         image=illustration(FEATURE_ILLUSTRATION.get(feature["slug"])),
         features=[f for f in FEATURE_LIST if f["slug"] != feature["slug"]],
     )
@@ -1726,6 +1731,7 @@ def modules_page(base: str, modules: list[dict]) -> dict:
         h1="Choose the modules your business needs",
         trail=[("Home", HOME), ("Modules", MODULES)],
         motion=motion_content.MOTIONS["modules"],
+        minis=True,
         modules=modules,
         family=FAMILY_APPS,
         family_note=FAMILY_NOTE,
@@ -1825,6 +1831,7 @@ def module_page(base: str, module: dict, modules: list[dict]) -> dict:
         og_image=f"{base}{module['banner']['og']}" if module["banner"]["og"] else None,
         module=module,
         motion=motion_content.for_module(module["key"]),
+        tour=feature_tours.for_module(module),
         module_articles=[a for a in _articles_for(module["key"])][:3],
         modules=[m for m in modules if m["key"] != module["key"]],
         signup_url=signup_url(module["key"]),
@@ -2242,7 +2249,7 @@ def apply_context(context, page: dict, modules: list[dict]) -> None:
     context.glyphs = GLYPHS
     context.icon = ICON
     context.showcase = [
-        {"title": title, "text": text, "image": illustration(name)} for name, title, text in SHOWCASE
+        {"title": title, "text": text, "mini": feature_tours.SHOWCASE[name]} for name, title, text in SHOWCASE
     ]
     context.trademark_note = TRADEMARK_NOTE
     context.aura_cards = aura_content.AURA_CARDS

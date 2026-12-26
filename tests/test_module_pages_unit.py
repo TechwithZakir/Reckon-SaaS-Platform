@@ -173,7 +173,7 @@ class RenderTests(unittest.TestCase):
             html = self.render("reckon_modules", marketing.module_page(BASE, module, modules), modules, marketing)
             pricing = self.render("reckon_pricing", marketing.pricing_page(BASE, modules), modules, marketing)
         for needle in (
-            'class="banner"', "About Distribution SaaS", "What is inside Distribution SaaS", "Who uses Distribution SaaS",
+            "data-tour", "About Distribution SaaS", "What is inside Distribution SaaS", "Who uses Distribution SaaS",
             "plans and pricing", "৳1,500 per month", "14-day free trial", "Included", "Not included",
             "Do you provide training for Distribution SaaS?", "Can you support us on-site?", "requirement analysis",
             "application/ld+json",

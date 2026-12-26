@@ -1,0 +1,24 @@
+<script>
+/* Plays the feature explainers one step after another, only while on screen. A chosen step plays once and stays; with reduced
+   motion nothing moves until Play is pressed, and then only the steps change. */
+(function(){
+  var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(window.IntersectionObserver){var o=new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){x.target.classList.add('play');o.unobserve(x.target)}})},{threshold:.4});
+    document.querySelectorAll('[data-ft-mini]').forEach(function(x){o.observe(x)})}
+  document.querySelectorAll('[data-tour]').forEach(function(m){
+    var f=m.querySelectorAll('[data-ft-frame]'),b=m.querySelectorAll('[data-ft-step]'),p=m.querySelector('[data-ft-pause]'),list=b[0].parentNode,i=0,timer=0,seen=false,stop=calm;
+    function show(n){i=n;f.forEach(function(x,k){x.classList.toggle('on',k===n)});
+      b.forEach(function(x,k){k===n?x.setAttribute('aria-current','step'):x.removeAttribute('aria-current')});
+      if(list.scrollWidth>list.clientWidth)list.scrollTo({left:b[n].offsetLeft-list.offsetLeft-16,behavior:calm?'auto':'smooth'})}
+    function next(){show((i+1)%f.length);timer=setTimeout(next,5500)}
+    function go(){clearTimeout(timer);timer=0;var run=seen&&!stop&&!document.hidden;m.classList.toggle('play',run);if(run)timer=setTimeout(next,5500)}
+    function label(){p.textContent=p.getAttribute(stop?'data-play':'data-pause')}
+    p.hidden=false;label();
+    p.addEventListener('click',function(){stop=!stop;label();go()});
+    b.forEach(function(x,k){x.addEventListener('click',function(){stop=true;label();go();show(k);void m.offsetWidth;m.classList.add('play')})});
+    document.addEventListener('visibilitychange',go);
+    if(!window.IntersectionObserver){seen=true;go();return}
+    new IntersectionObserver(function(e){var now=e[e.length-1].isIntersecting;if(now!==seen){seen=now;go()}},{threshold:.3}).observe(m);
+  });
+})();
+</script>

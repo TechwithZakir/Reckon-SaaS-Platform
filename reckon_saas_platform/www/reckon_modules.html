@@ -3,11 +3,12 @@
 {% block content %}
 {% import "reckon_saas_platform/templates/marketing/macros.html" as m with context %}
 {% import "reckon_saas_platform/templates/marketing/motion.html" as mo with context %}
+{% import "reckon_saas_platform/templates/marketing/tour.html" as ft with context %}
 {{ m.crumbs(page.trail) }}
 {% if page.module %}
 <section class="page-hero">
   <div class="wrap">
-    <img class="banner" src="{{ page.module.banner.src|e }}" width="{{ page.module.banner.width }}" height="{{ page.module.banner.height }}" alt="{{ page.module.banner.alt|e }}" fetchpriority="high" decoding="async">
+    {% if page.tour %}{{ ft.tour(page.tour) }}{% else %}<img class="banner" src="{{ page.module.banner.src|e }}" width="{{ page.module.banner.width }}" height="{{ page.module.banner.height }}" alt="{{ page.module.banner.alt|e }}" fetchpriority="high" decoding="async">{% endif %}
   </div>
   <div class="wrap cols">
     <div>
@@ -22,7 +23,6 @@
       <div class="actions"><a class="btn solid lg" href="{{ u(page.signup_url)|e }}">{{ tr("Sign up for {name}")|replace("{name}", page.module.name|e) }}</a><a class="btn lg" href="{{ u("/login") }}">{{ tr("Log in") }}</a></div>
     </div>
     <aside class="card" aria-label="{{ tr("Module details") }}">
-      {% if page.module.image %}<img src="{{ page.module.image.src|e }}" width="{{ page.module.image.width }}" height="{{ page.module.image.height }}" alt="{{ page.module.image.alt|e }}" decoding="async">{% endif %}
       {% if page.module.audience %}<h2 style="font-size:1.1rem">{{ tr("Built for") }}</h2><p>{{ page.module.audience|e }}</p>{% endif %}
       {% if page.module.features %}
       <h2 style="font-size:1.1rem">{{ tr("Included") }}</h2>
@@ -95,7 +95,7 @@
     <div class="head"><h2 id="other-h">{{ tr("Other modules") }}</h2></div>
     <ul class="grid">
       {% for mod in page.modules %}
-      <li><article class="card"><img src="{{ mod.image.src|e }}" width="{{ mod.image.width }}" height="{{ mod.image.height }}" alt="{{ mod.image.alt|e }}" loading="lazy" decoding="async"><h3>{{ mod.name|e }}</h3><p>{{ mod.tagline|e }}</p><a class="more" href="{{ u(mod.url)|e }}">{{ tr("About {name}")|replace("{name}", mod.name|e) }}</a></article></li>
+      <li><article class="card">{% if mod.mini %}{{ ft.mini(mod.mini) }}{% else %}<img src="{{ mod.image.src|e }}" width="{{ mod.image.width }}" height="{{ mod.image.height }}" alt="{{ mod.image.alt|e }}" loading="lazy" decoding="async">{% endif %}<h3>{{ mod.name|e }}</h3><p>{{ mod.tagline|e }}</p><a class="more" href="{{ u(mod.url)|e }}">{{ tr("About {name}")|replace("{name}", mod.name|e) }}</a></article></li>
       {% endfor %}
     </ul>
   </div>
@@ -123,7 +123,7 @@
     <div class="mo-wide" style="margin-bottom:32px">{{ mo.story(page.motion) }}</div>
     <ul class="grid">
       {% for mod in page.modules %}
-      <li><article class="card"><img src="{{ mod.image.src|e }}" width="{{ mod.image.width }}" height="{{ mod.image.height }}" alt="{{ mod.image.alt|e }}" loading="lazy" decoding="async"><h2 style="font-size:1.1rem">{{ mod.name|e }}</h2><p>{{ mod.tagline|e }}</p><a class="more" href="{{ u(mod.url)|e }}">{{ tr("About {name}")|replace("{name}", mod.name|e) }}</a></article></li>
+      <li><article class="card">{% if mod.mini %}{{ ft.mini(mod.mini) }}{% else %}<img src="{{ mod.image.src|e }}" width="{{ mod.image.width }}" height="{{ mod.image.height }}" alt="{{ mod.image.alt|e }}" loading="lazy" decoding="async">{% endif %}<h2 style="font-size:1.1rem">{{ mod.name|e }}</h2><p>{{ mod.tagline|e }}</p><a class="more" href="{{ u(mod.url)|e }}">{{ tr("About {name}")|replace("{name}", mod.name|e) }}</a></article></li>
       {% endfor %}
     </ul>
   </div>
