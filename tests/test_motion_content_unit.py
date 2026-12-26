@@ -91,6 +91,9 @@ class MotionPageTests(unittest.TestCase):
                 self.assertIn("prefers-reduced-motion: reduce", html)
                 self.assertEqual(html.count('class="mo-f on"'), 4 if path == "/" else 1)
                 self.assertNotIn("{agent}", html)
+                self.assertIn("aura-ai-mark.webp", html)
+                self.assertIn("Message Aura AI…" if not lang else "Aura AI-কে লিখুন…", html)  # drawn as the product's own window
+                self.assertEqual("How can I help with ReckonERP?" in html, not lang)
 
     def test_every_module_and_industry_page_has_a_demo(self):
         with platform_modules("marketing", "industries") as (frappe, (marketing, industries)):

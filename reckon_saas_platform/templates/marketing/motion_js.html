@@ -17,10 +17,10 @@
       mouse.style.transition='opacity .3s'+(ms?',transform '+ms+'ms cubic-bezier(.45,.05,.2,1)':'');
       mouse.style.transform='translate('+Math.round(r.left-a.left+r.width*x)+'px,'+Math.round(r.top-a.top+r.height*y)+'px)'}
     function idle(){box.classList.remove('typing','short');line.textContent=line.getAttribute('data-empty')}
-    function whole(){run++;on=false;m.classList.remove('fresh');send.classList.remove('sent');mouse.classList.remove('on','tap');show(i);f[i].classList.remove('hide');f[i].querySelectorAll('.busy,.press').forEach(function(x){x.classList.remove('busy','press')});idle()}
+    function whole(){run++;on=false;m.classList.remove('fresh');send.classList.remove('sent');mouse.classList.remove('on','tap');show(i);f[i].classList.remove('hide');f[i].querySelectorAll('.busy,.press,.saved').forEach(function(x){x.classList.remove('busy','press','saved')});idle()}
     function show(n){f.forEach(function(x,k){x.classList.toggle('on',k===n)});mark(n)}
     function mark(n){i=n;b.forEach(function(x,k){k===n?x.setAttribute('aria-current','step'):x.removeAttribute('aria-current')})}
-    function clear(x){x.querySelectorAll('.in,.busy,.press').forEach(function(e){e.classList.remove('in','busy','press')});x.classList.add('hide')}
+    function clear(x){x.querySelectorAll('.in,.busy,.press,.saved').forEach(function(e){e.classList.remove('in','busy','press','saved')});x.classList.add('hide')}
     async function play(){
       var me=++run,x=f[i],q=function(s){return x.querySelector(s)},ask=letters(q('[data-ask]').textContent),k,t='';
       function wait(ms){return new Promise(function(ok,no){setTimeout(function(){me===run?ok():no(0)},ms)})}
@@ -40,7 +40,7 @@
         for(var w of x.querySelectorAll('[data-p=work]')){w.classList.add('busy');put(w);await wait(850);w.classList.remove('busy')}
         put(q('[data-p=say]'));for(var s of x.querySelectorAll('.mo-say span')){put(s);await wait(55)}
         if(q('[data-p=card]')){await wait(250);put(q('[data-p=card]'))}
-        if(q('[data-yes]')){await wait(900);await tap(q('[data-yes]'),.6,.6,900);q('[data-yes]').classList.add('press');await wait(350);lift();put(q('[data-p=done]'))}
+        if(q('[data-yes]')){await wait(900);await tap(q('[data-yes]'),.6,.6,900);q('[data-yes]').classList.add('press');await wait(350);lift();q('[data-p=card]').classList.add('saved');put(q('[data-p=done]'))}
         await wait(3600);
         if(once||stop){whole();return}
         mark((i+1)%f.length);play();
@@ -49,7 +49,7 @@
     function go(){var may=seen&&!document.hidden&&(!stop||once);if(may&&!on)play();else if(!may&&on)whole()}
     function label(){p.textContent=p.getAttribute(stop?'data-play':'data-pause')}
     p.hidden=false;label();if(!calm&&window.IntersectionObserver){f[0].classList.add('hide');m.classList.add('fresh')}
-    p.addEventListener('click',function(){stop=!stop;once=false;label();if(on)whole();go()});
+    p.addEventListener('click',function(){stop=!stop;once=false;label();if(on||stop)whole();go()});
     b.forEach(function(x,k){x.addEventListener('click',function(){stop=true;label();whole();once=!calm;if(once){mark(k);go()}else show(k);})});
     document.addEventListener('visibilitychange',go);
     if(!window.IntersectionObserver){seen=true;go();return}
