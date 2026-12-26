@@ -232,6 +232,9 @@ website_route_rules = [
     {"from_route": "/security", "to_route": "reckon_security"},
 ]
 
+# Public pages are served from a ready-made copy, including /features/<slug> and links with ad parameters.
+page_renderer = ["reckon_saas_platform.page_cache.PublicPage"]
+
 permission_query_conditions = {
     "SaaS Payment": "reckon_saas_platform.saas_security.get_vendor_only_query",
     "SaaS Invoice": "reckon_saas_platform.saas_security.get_vendor_only_query",

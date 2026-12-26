@@ -8,6 +8,8 @@ h3{font-size:1.1rem;margin:0 0 6px}
 .lead{font-size:1.15rem;color:var(--mut);margin:0 0 24px;max-width:60ch}
 .note{font-size:.85rem;color:var(--mut)}
 section{padding:48px 0}
+/* Sections further down are laid out only when they come near the screen: far less work for a phone on first load. */
+main>section:nth-of-type(n+3){content-visibility:auto;contain-intrinsic-size:auto 800px}
 section.alt{background:var(--bg2)}
 .head{max-width:720px;margin-bottom:28px}
 .head p{color:var(--mut);margin:0}
