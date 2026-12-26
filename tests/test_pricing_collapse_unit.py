@@ -43,6 +43,11 @@ class PricingOrderTests(unittest.TestCase):
         self.assertEqual(slugs, wanted_slugs)  # every feature has a place in the order
         self.assertEqual([f["slug"] for f in home["features"]], wanted_slugs)
 
+    def test_the_signup_picker_uses_the_same_order(self):
+        with platform_modules("www.reckonerp_signup", "marketing") as (frappe, (signup, _marketing)):
+            frappe.get_all = Mock(return_value=[_Dict(name=k, module_name=k, description="", features="") for k in sorted(KEYS)])
+            self.assertEqual([m["key"] for m in signup.get_signup_modules()], WANTED)
+
 
 @unittest.skipUnless(jinja2, "jinja2 is not installed")
 class PricingSectionTests(unittest.TestCase):

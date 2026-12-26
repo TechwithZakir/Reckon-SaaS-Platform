@@ -222,7 +222,9 @@ def _comparison_rows(plan_names: list[str]) -> dict[str, list[dict]]:
 
 
 def get_signup_modules() -> list[dict]:
-    """Modules on sale, for the picker and the module-specific heading."""
+    """Modules on sale, for the picker and the module-specific heading, in the website's module order."""
+    from reckon_saas_platform.marketing import in_module_order
+
     modules = []
     for row in frappe.get_all(
         "SaaS Module",
@@ -243,7 +245,7 @@ def get_signup_modules() -> list[dict]:
                 ],
             }
         )
-    return modules
+    return in_module_order(modules)
 
 
 ACRONYMS = frozenset({"sr", "dsr", "pwa", "erp", "crm", "hr", "pos", "sms", "vat", "gl"})
