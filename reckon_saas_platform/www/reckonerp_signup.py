@@ -9,6 +9,7 @@ from frappe.utils import cint, flt, nowdate
 from reckon_saas_platform.constants import VENDOR_COMPANY
 from reckon_saas_platform.module_content import agent_names, current_description
 from reckon_saas_platform.recaptcha import (
+    RECAPTCHA_V2_INVISIBLE,
     RECAPTCHA_V3,
     get_recaptcha_site_key,
     get_recaptcha_type,
@@ -41,6 +42,7 @@ def get_context(context):
     context.simple_sum = is_simple_sum()
     context.recaptcha_site_key = None if context.simple_sum else get_recaptcha_site_key()
     context.recaptcha_v3 = bool(context.recaptcha_site_key) and get_recaptcha_type() == RECAPTCHA_V3
+    context.recaptcha_v2_invisible = bool(context.recaptcha_site_key) and get_recaptcha_type() == RECAPTCHA_V2_INVISIBLE
 
     context.modules = get_signup_modules()
     requested = frappe.form_dict.get("module") or ""

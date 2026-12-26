@@ -161,6 +161,19 @@ class SimpleSumTests(unittest.TestCase):
                 saas.verify_signup_captcha(f"{one['id']}:{one['a'] + one['b']}")
 
 
+class RecaptchaV2InvisibleTests(unittest.TestCase):
+    def test_it_is_verified_like_the_checkbox_without_a_score(self):
+        with platform_modules("recaptcha") as (frappe, (recaptcha,)):
+            frappe.settings = FakeSettings(
+                recaptcha_site_key="site-key", recaptcha_type="v2 Invisible", passwords={"recaptcha_secret_key": "captcha-secret"}
+            )
+            self.assertEqual(recaptcha.get_recaptcha_type(), "v2 Invisible")
+            frappe.requests.post.return_value = _response({"success": True})
+            self.assertTrue(recaptcha.verify_recaptcha("tok"))
+            frappe.requests.post.return_value = _response({"success": False})
+            self.assertFalse(recaptcha.verify_recaptcha("tok"))
+
+
 class RecaptchaV3Tests(unittest.TestCase):
     def _settings(self, **values):
         return FakeSettings(

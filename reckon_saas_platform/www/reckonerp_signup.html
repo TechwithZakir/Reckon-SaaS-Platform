@@ -401,7 +401,7 @@
               </div>
               <div class="rk-field">
                 <label for="owner_phone">{{ t.mobile }}</label>
-                <input id="owner_phone" name="owner_phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="22" placeholder="+8801XXXXXXXXX" pattern="(\+|00)[0-9 ()\-]{8,22}" title="{{ t.mobile_hint|e }}" required>
+                <input id="owner_phone" name="owner_phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="22" placeholder="+8801XXXXXXXXX" pattern="(\+|00)[0-9 \(\)\-]{8,22}" title="{{ t.mobile_hint|e }}" required>
                 <small class="rk-hint">{{ t.mobile_hint }}</small>
               </div>
             </div>
@@ -541,7 +541,9 @@
             <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
             <input type="hidden" name="billing_cycle" value="Monthly">
             <input type="hidden" id="captcha_token" name="captcha_token" value="">
-            {% if recaptcha_site_key and not recaptcha_v3 %}
+            {% if recaptcha_v2_invisible %}
+            <div class="g-recaptcha" data-sitekey="{{ recaptcha_site_key|e }}" data-size="invisible" data-callback="rkCaptchaDone" data-error-callback="rkCaptchaFailed"></div>
+            {% elif recaptcha_site_key and not recaptcha_v3 %}
             <div class="rk-field"><div class="g-recaptcha" data-sitekey="{{ recaptcha_site_key|e }}" data-hl="{{ lang }}"></div></div>
             {% endif %}
             {% if simple_sum %}
@@ -556,7 +558,7 @@
 
             <button class="rk-btn is-block" type="submit" id="rk-submit" data-label-trial="{{ t.submit|e }}" data-label-pay="{{ t.submit_pay|e }}">{{ t.submit }} →</button>
             <p class="rk-terms">{{ t.terms.format(company=(company.name|e)) }} {{ t.terms_agree }} <a href="/terms-and-conditions" target="_blank" rel="noopener">{{ t.terms_link }}</a></p>
-            {% if recaptcha_site_key and recaptcha_v3 %}
+            {% if recaptcha_site_key and (recaptcha_v3 or recaptcha_v2_invisible) %}
             {# Google lets the floating badge be hidden only while this notice is shown. #}
             <p class="rk-terms">{{ t.google_notice.format(privacy='<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">' ~ t.google_privacy ~ '</a>', terms='<a href="https://policies.google.com/terms" target="_blank" rel="noopener">' ~ t.google_terms ~ '</a>') }}</p>
             {% endif %}
@@ -645,11 +647,18 @@
 {% if recaptcha_site_key and recaptcha_v3 %}
 <script src="https://www.google.com/recaptcha/api.js?render={{ recaptcha_site_key|urlencode }}&hl={{ lang }}" async defer></script>
 {% elif recaptcha_site_key %}
+{% if recaptcha_v2_invisible %}<script>
+  // Google calls these by name; each submit waits on the newest pair.
+  window.rkCaptcha = {};
+  function rkCaptchaDone(token) { if (window.rkCaptcha.resolve) window.rkCaptcha.resolve(token); }
+  function rkCaptchaFailed() { if (window.rkCaptcha.reject) window.rkCaptcha.reject(new Error("captcha")); }
+</script>{% endif %}
 <script src="https://www.google.com/recaptcha/api.js?hl={{ lang }}" async defer></script>
 {% endif %}
 <script>
   (function () {
     const T = {{ js_strings|tojson }};
+    const RECAPTCHA_V2_INVISIBLE = {{ (recaptcha_v2_invisible or false)|tojson }};
     const RECAPTCHA_V3_KEY = {{ (recaptcha_site_key if recaptcha_v3 else "")|tojson }};
     const state = {
       registration: "{{ registration }}",
@@ -1340,6 +1349,19 @@
               window.grecaptcha.ready(function () {
                 window.grecaptcha.execute(RECAPTCHA_V3_KEY, { action: "signup" }).then(resolve, reject);
               });
+            });
+          } catch (error) {
+            showAlert(T.robot, "error");
+            return;
+          }
+        } else if (RECAPTCHA_V2_INVISIBLE) {
+          // No box: Google answers at once, or opens its puzzle first. A closed puzzle just leaves the form ready to send again.
+          try {
+            captcha.value = await new Promise(function (resolve, reject) {
+              if (!window.grecaptcha || !window.grecaptcha.execute) return reject(new Error(T.robot));
+              window.rkCaptcha = { resolve: resolve, reject: reject };
+              window.grecaptcha.reset();
+              window.grecaptcha.execute();
             });
           } catch (error) {
             showAlert(T.robot, "error");

@@ -1,8 +1,9 @@
 """The "are you human" check on public signup.
 
-Three types are supported, chosen in SaaS Platform Settings:
+Four types are supported, chosen in SaaS Platform Settings:
 
 - ``v2 Checkbox``: the "I'm not a robot" widget.
+- ``v2 Invisible``: no box; Google shows a picture puzzle only when a visitor looks suspicious.
 - ``v3 Invisible``: no widget; Google scores the request and signups below the
   configured minimum score are refused.
 - ``Simple Sum``: a small sum ("7 + 4") checked here, with no keys and nothing loaded from
@@ -25,6 +26,7 @@ from frappe.utils import flt
 RECAPTCHA_VERIFY_URL = "https://www.google.com/recaptcha/api/siteverify"
 RECAPTCHA_TIMEOUT_SECONDS = 10
 RECAPTCHA_V2 = "v2 Checkbox"
+RECAPTCHA_V2_INVISIBLE = "v2 Invisible"
 RECAPTCHA_V3 = "v3 Invisible"
 SIMPLE_SUM = "Simple Sum"
 SIMPLE_SUM_SECONDS = 2 * 60 * 60
@@ -42,7 +44,7 @@ def get_recaptcha_site_key() -> str | None:
 
 def get_recaptcha_type() -> str:
     value = frappe.get_cached_doc("SaaS Platform Settings").get("recaptcha_type")
-    return value if value in (RECAPTCHA_V3, SIMPLE_SUM) else RECAPTCHA_V2
+    return value if value in (RECAPTCHA_V2_INVISIBLE, RECAPTCHA_V3, SIMPLE_SUM) else RECAPTCHA_V2
 
 
 def is_simple_sum() -> bool:

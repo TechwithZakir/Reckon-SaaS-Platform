@@ -175,9 +175,9 @@
    "fieldname": "recaptcha_type",
    "fieldtype": "Select",
    "label": "Captcha Type",
-   "options": "v2 Checkbox\nv3 Invisible\nSimple Sum",
+   "options": "v2 Checkbox\nv2 Invisible\nv3 Invisible\nSimple Sum",
    "default": "v2 Checkbox",
-   "description": "v2 Checkbox shows \"I'm not a robot\". v3 Invisible needs no click and scores each signup. Each of these needs its own key pair from the reCAPTCHA admin console. Simple Sum asks a small sum such as 7 + 4: no keys and no Google box, but it only stops basic bots."
+   "description": "v2 Checkbox shows \"I'm not a robot\". v2 Invisible needs no click and shows a puzzle only when a visitor looks suspicious. v3 Invisible never shows a puzzle: it scores each signup and refuses low scores. Each of these needs its own key pair from the reCAPTCHA admin console. Simple Sum asks a small sum such as 7 + 4: no keys and no Google box, but it only stops basic bots."
   },
   {
    "fieldname": "recaptcha_min_score",
@@ -734,7 +734,7 @@
   }
  ],
  "issingle": 1,
- "modified": "2026-12-26 12:00:00.000000",
+ "modified": "2026-12-26 18:00:00.000000",
  "module": "SaaS Platform",
  "name": "SaaS Platform Settings",
  "permissions": [
