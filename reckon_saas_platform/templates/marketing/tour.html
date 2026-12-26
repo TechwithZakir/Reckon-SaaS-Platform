@@ -2,7 +2,7 @@
    decoration for the words, so screen readers skip them. Without JavaScript the first step shows complete. #}
 {% macro scene(s) %}
 <div class="ft-card ft-{{ s.kind }}" aria-hidden="true">
-  <p class="ft-h"><b>{{ s.head|e }}</b>{% if s.chip %}<em>{{ s.chip|e }}</em>{% elif s.stamp %}<em class="ft-stamp">{{ s.stamp|e }}</em>{% endif %}</p>
+  <p class="ft-h">{% if s.kind == "ask" %}<i class="ft-mark"></i>{% endif %}<b>{{ s.head|e }}</b>{% if s.chip %}<em>{{ s.chip|e }}</em>{% elif s.stamp %}<em class="ft-stamp">{{ s.stamp|e }}</em>{% endif %}</p>
   {% if s.kind == "rows" %}
   <ul>{% for r in s.rows %}<li class="ft-in {{ r.tone }}" style="--n:{{ loop.index }}"><i></i><span>{{ r.a|e }}</span>{% if r.b %}<b>{{ r.b|e }}</b>{% endif %}</li>{% endfor %}</ul>
   {% elif s.kind == "flow" %}
@@ -23,11 +23,17 @@
   <ul>{% for r in s.rows %}<li class="ft-in" style="--n:{{ loop.index }}"><span>{{ r.a|e }}</span><b>{{ r.b|e }}</b></li>{% endfor %}<li class="ft-in ft-total" style="--n:3"><span>{{ s.total.a|e }}</span><b>{{ s.total.b|e }}</b></li></ul>
   {% elif s.kind == "switch" %}
   <ul>{% for x in s.names %}<li style="--n:{{ loop.index }}"><span>{{ x|e }}</span><i></i></li>{% endfor %}</ul>
+  {% elif s.kind == "ask" %}
+  <ul><li class="ft-in out" style="--n:2">{{ s.question|e }}</li><li class="ft-in" style="--n:5"><i class="ft-mark"></i><span>{{ s.answer|e }}</span></li></ul>
+  <p class="ft-type"><span>{{ tr("Message Aura AI…") }}</span><i><svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2 15 22 11 13 2 9 22 2"/></svg></i></p>
   {% endif %}
 </div>
 {% endmacro %}
 
 {% macro mini(t) %}<div class="ft ft-mini" data-ft-mini style="--dark:{{ t.dark }};--light:{{ t.light }}"><div class="on">{{ scene(t.scene) }}</div></div>{% endmacro %}
+
+{# The assistant's card at the end of a list of modules. #}
+{% macro aura_card(c, tag="h3") %}<li><article class="card">{{ mini(c.mini) }}<{{ tag }}{% if tag == "h2" %} style="font-size:1.1rem"{% endif %}>{{ c.name|e }}</{{ tag }}><p>{{ c.tagline|e }}</p><a class="more" href="{{ u(c.url)|e }}">{{ tr("About {name}")|replace("{name}", c.name|e) }}</a></article></li>{% endmacro %}
 
 {% macro tour(t) %}
 {% set title = tr(t.heading)|replace("{name}", tr(t.name)|e) %}

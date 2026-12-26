@@ -37,6 +37,10 @@ TOURS = {
     "Owner's choice": "মালিকের পছন্দ", "Answer messages": "মেসেজের উত্তর দাও", "Answer order questions": "অর্ডারের প্রশ্নের উত্তর দাও", "Ask me first": "আগে আমাকে জিজ্ঞাসা করো",
     "Find customers": "কাস্টমার খুঁজুন", "Answer every channel": "সব চ্যানেলে উত্তর", "Create posts": "পোস্ট তৈরি", "Run campaigns": "ক্যাম্পেইন চালান",
     "Messages": "মেসেজ", "Social channels": "সোশ্যাল চ্যানেল", "Email delivery": "ইমেইল পৌঁছানো", "Delivered": "পৌঁছেছে",
+    # --- the Ask Aura AI card ---
+    "Ask about sales, dues, stock or staff in your own words. The answer comes from your own records. Included with every module.":
+        "বিক্রি, বাকি, স্টক বা কর্মী নিয়ে নিজের ভাষায় জিজ্ঞাসা করুন। উত্তর আসে আপনার নিজের রেকর্ড থেকে। প্রতিটি মডিউলের সঙ্গেই আছে।",
+    "You sold ৳4.2 lakh from 38 invoices.": "38টি ইনভয়েসে ৳4.2 লাখ বিক্রি হয়েছে।",
     # --- books and stock ---
     "Sales invoices": "বিক্রির ইনভয়েস", "Paid": "পরিশোধিত", "Total": "মোট", "Purchase bills": "ক্রয়ের বিল", "Purchase": "ক্রয়",
     "Goods received": "পণ্য গ্রহণ", "Payment": "পেমেন্ট", "Stock balance": "স্টকের হিসাব", "Cash and bank": "ক্যাশ ও ব্যাংক", "Today": "আজ",

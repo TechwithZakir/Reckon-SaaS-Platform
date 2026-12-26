@@ -4,7 +4,7 @@ A tour is a list of steps drawn by templates/marketing/tour.html. The words of a
 module's highlights or benefits, a feature's points), so the picture never promises more than the page does. ``kind`` picks
 the picture: ``rows`` a list that fills in, ``flow`` stages passed one after another, ``bars`` a chart, ``board`` a card that
 moves to the next column, ``cal`` a calendar, ``route`` stops on a road, ``chat`` messages, ``doc`` a document with a stamp,
-``switch`` settings that turn on. Names and figures are examples, and the page says so.
+``switch`` settings that turn on, ``ask`` the Ask Aura AI window. Names and figures are examples, and the page says so.
 """
 
 from __future__ import annotations
@@ -50,6 +50,11 @@ def _doc(head: str, stamp: str, total: tuple[str, str], *rows) -> dict:
 
 def _switch(head: str, *names: str) -> dict:
     return {"kind": "switch", "head": head, "chip": "", "names": list(names)}
+
+
+def _ask(question: str, answer: str) -> dict:
+    """The product's own Ask Aura AI window, small (motion.html draws the full one)."""
+    return {"kind": "ask", "head": "Ask Aura AI", "chip": "", "question": question, "answer": answer}
 
 
 _INVOICE = _doc("Sales Invoice", "Paid", ("Total", "৳12,400"), ("Rice 25 kg × 4", "৳9,600"), ("Oil 5 L × 4", "৳2,800"))
@@ -234,6 +239,14 @@ SHOWCASE = {
     "crm": {"dark": _COLOURS["crm"][0], "light": _COLOURS["crm"][1], "scene": _MODULES["crm"][1][2]},
     "automation": {"dark": _COLOURS["hrms"][0], "light": _COLOURS["hrms"][1], "scene": _flow("New lead", "Arrives", "Draft", "Approve", "Sent")},
     "ai": {"dark": _DEFAULT[0], "light": _DEFAULT[1], "scene": _FEATURES["aura-ai-assistant"][0][2]},
+}
+
+# The assistant's own card after the modules on the home page and the modules page: it is part of every module, not one to buy.
+AURA_CARD = {
+    "name": "Reckon Ask Aura AI",
+    "tagline": "Ask about sales, dues, stock or staff in your own words. The answer comes from your own records. Included with every module.",
+    "url": "/features/aura-ai-assistant",
+    "mini": {"dark": "#3a2690", "light": "#6d4cff", "scene": _ask("How much have we sold this month?", "You sold ৳4.2 lakh from 38 invoices.")},
 }
 
 

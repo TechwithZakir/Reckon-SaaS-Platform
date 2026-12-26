@@ -14,7 +14,7 @@ try:
 except ModuleNotFoundError:
     jinja2 = None
 
-KINDS = {"rows", "flow", "bars", "board", "cal", "route", "chat", "doc", "switch"}
+KINDS = {"rows", "flow", "bars", "board", "cal", "route", "chat", "doc", "switch", "ask"}
 CODES = {"kind", "tone", "days"}  # not shown as text
 # Product names, plain figures and text that is already Bangla read the same in both languages.
 SAME = re.compile(r"Reckon(Books| HRMS| CRM)|Messenger|Facebook( Messenger)?|Instagram|LinkedIn|WhatsApp|English|INV-\d+|[\d৳,.:%/ ]*|.*[\u0980-\u09e5].*")
@@ -53,6 +53,7 @@ class TourContentTests(unittest.TestCase):
                     self.assertIn(step["scene"]["kind"], KINDS)
                 missing |= {t for t in _texts(tour["steps"]) if not SAME.fullmatch(t) and t not in marketing.marketing_bn.BN}
             missing |= {t for t in _texts([x["scene"] for x in tours.SHOWCASE.values()]) if not SAME.fullmatch(t) and t not in marketing.marketing_bn.BN}
+            missing |= {t for t in _texts([tours.AURA_CARD["tagline"], tours.AURA_CARD["mini"]["scene"]]) if t and t not in marketing.marketing_bn.BN}
             self.assertEqual(missing, set())
 
     def test_signup_explains_signing_up_first_and_then_the_module(self):
@@ -95,8 +96,8 @@ class TourPageTests(unittest.TestCase):
 
     def test_lists_and_home_use_small_pictures_instead_of_the_old_drawings(self):
         pages = {
-            "/": (lambda m, mods: m.home_page(BASE, mods), lambda m, mods: len(mods) + 4),
-            "/modules": (lambda m, mods: m.modules_page(BASE, mods), lambda m, mods: len(mods)),
+            "/": (lambda m, mods: m.home_page(BASE, mods), lambda m, mods: len(mods) + 5),
+            "/modules": (lambda m, mods: m.modules_page(BASE, mods), lambda m, mods: len(mods) + 1),
             "/features": (lambda m, _mods: m.features_page(BASE), lambda m, _mods: len(m.FEATURE_LIST)),
         }
         for path, (build, count) in pages.items():
@@ -104,6 +105,7 @@ class TourPageTests(unittest.TestCase):
             _page, html, _m = self.render(path, lambda m, mods, build=build, count=count, expected=expected: (expected.append(count(m, mods)), build(m, mods))[1])
             self.assertEqual(html.count('class="ft ft-mini"'), expected[0], path)
             self.assertNotIn("illus-", html, path)
+            self.assertEqual(html.count("ft-card ft-ask"), 0 if path == "/features" else 1, path)
 
 
 if __name__ == "__main__":

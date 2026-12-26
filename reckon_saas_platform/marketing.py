@@ -2254,6 +2254,7 @@ def apply_context(context, page: dict, modules: list[dict]) -> None:
     context.trademark_note = TRADEMARK_NOTE
     context.aura_cards = aura_content.AURA_CARDS
     context.aura_points = aura_content.AURA_POINTS
+    context.aura_card = feature_tours.AURA_CARD
     context.ai_note = AI_NOTE
     context.deployments = DEPLOYMENTS
     context.services = SERVICES
@@ -2262,7 +2263,7 @@ def apply_context(context, page: dict, modules: list[dict]) -> None:
     if lang == "bn":
         for name in ("address_text", "open_hours"):
             setattr(context, name, marketing_bn.translate(getattr(context, name)))
-        for name in ("services", "aura_cards", "aura_points", "ai_note", "showcase", "deployments", "company_summary", "expertise",
+        for name in ("services", "aura_cards", "aura_points", "aura_card", "ai_note", "showcase", "deployments", "company_summary", "expertise",
                      "trademark_note", "nav_features", "nav_modules"):
             setattr(context, name, marketing_bn.deep(getattr(context, name)))
     context.title = page["title"]

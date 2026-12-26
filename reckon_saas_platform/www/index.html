@@ -93,6 +93,7 @@
       {% for mod in page.modules %}
       <li><article class="card">{% if mod.mini %}{{ ft.mini(mod.mini) }}{% else %}<img src="{{ mod.image.src|e }}" width="{{ mod.image.width }}" height="{{ mod.image.height }}" alt="{{ mod.image.alt|e }}" loading="lazy" decoding="async">{% endif %}<h3>{{ mod.name|e }}</h3><p>{{ mod.tagline|e }}</p><a class="more" href="{{ u(mod.url)|e }}">{{ tr("About {name}")|replace("{name}", mod.name|e) }}</a></article></li>
       {% endfor %}
+      {{ ft.aura_card(aura_card) }}
     </ul>
   </div>
 </section>
