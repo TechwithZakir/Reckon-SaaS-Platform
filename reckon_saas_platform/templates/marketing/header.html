@@ -17,7 +17,7 @@
       </details>
       <details class="dd"><summary>{{ tr("Modules") }}</summary>
         <div class="panel">
-          {% for m in nav_modules %}<a href="{{ u(m.url)|e }}">{{ m.name|e }}</a>{% endfor %}
+          {% for m in nav_modules %}<a href="{{ u(m.url)|e }}">{{ m.name|e }}</a>{% if loop.index == 2 or (loop.first and loop.last) %}<a href="{{ u("/features/aura-ai-assistant") }}">Ask Aura AI</a>{% endif %}{% endfor %}
           <a href="{{ u("/modules") }}"><strong>{{ tr("All modules") }}</strong></a>
         </div>
       </details>
