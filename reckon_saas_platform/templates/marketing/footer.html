@@ -3,7 +3,7 @@
     <div class="cols4">
       <div><h2>{{ tr("ReckonERP") }}</h2><p>{{ tr("Cloud ERP with built-in AI for growing businesses, built on ERPNext.") }}</p></div>
       <div><h2>{{ tr("Features") }}</h2><ul>{% for f in nav_features %}<li><a href="{{ u("/features/" ~ f.slug)|e }}">{{ f.title|e }}</a></li>{% endfor %}</ul></div>
-      <div><h2>{{ tr("Modules") }}</h2><ul>{% for m in nav_modules %}<li><a href="{{ u(m.url)|e }}">{{ m.name|e }}</a></li>{% endfor %}</ul></div>
+      <div><h2>{{ tr("Modules") }}</h2><ul>{% for m in nav_modules %}<li><a href="{{ u(m.url)|e }}">{{ m.name|e }}</a></li>{% if loop.index == 2 or (loop.first and loop.last) %}<li><a href="{{ u("/features/aura-ai-assistant") }}">Ask Aura AI</a></li>{% endif %}{% endfor %}</ul></div>
       <div><h2>{{ tr("Company") }}</h2><ul><li><a href="{{ u("/pricing") }}">{{ tr("Pricing") }}</a></li><li><a href="{{ u("/integrations") }}">{{ tr("Integrations") }}</a></li><li><a href="{{ u("/blog") }}">{{ tr("Blog") }}</a></li><li><a href="{{ u("/faq") }}">{{ tr("FAQ") }}</a></li><li><a href="{{ u("/reckonerp-signup") }}">{{ tr("Sign up") }}</a></li><li><a href="{{ u("/login") }}">{{ tr("Log in") }}</a></li></ul></div>
     </div>
     <nav class="foot-seo" aria-label="{{ tr("Popular solutions") }}">

@@ -110,12 +110,15 @@ class TourPageTests(unittest.TestCase):
                 cards = html[: html.index("ft-card ft-ask")].rsplit('<ul class="grid">', 1)[1]
                 self.assertEqual(cards.count('class="card"'), 3, path)  # third in the list
 
-    def test_the_modules_menu_has_the_assistant_third(self):
+    def test_the_modules_menu_and_footer_list_have_the_assistant_third(self):
         for prefix in ("", "/bn"):
             _page, html, _m = self.render(prefix or "/", lambda m, mods: m.home_page(BASE, mods))
-            menu = html[: html.index(">Ask Aura AI</a>")].rsplit("<div", 1)[1]
-            self.assertEqual(menu.count(f'<a href="{prefix}/modules/'), 2, prefix)
-            self.assertTrue(menu.endswith(f'href="{prefix}/features/aura-ai-assistant"'), prefix)
+            before = html.split(">Ask Aura AI</a>")
+            self.assertEqual(len(before), 3, prefix)  # the menu and the footer
+            for part in before[:2]:
+                items = part.rsplit("<div", 1)[1]
+                self.assertEqual(items.count(f'<a href="{prefix}/modules/'), 2, prefix)
+                self.assertTrue(items.endswith(f'href="{prefix}/features/aura-ai-assistant"'), prefix)
 
 
 if __name__ == "__main__":
