@@ -51,7 +51,6 @@ HOME_FAQS = {
 # Shared labels: product list, integration groups and a few module feature labels.
 SITE = {
     "These products are offered on request, on a dedicated cloud or on-premises, and are not on self-serve signup yet. Customisation and implementation are quoted separately.": "এই প্রোডাক্টগুলো অনুরোধে পাওয়া যায়—Dedicated Cloud বা On-premises-এ—এবং এখনো নিজে নিজে সাইন আপের জন্য খোলা নয়। Customization ও Implementation আলাদা কোটেশনে।",
-    "Ask questions about your own records, get insights and alerts, and approve suggested actions.": "নিজের রেকর্ড নিয়ে প্রশ্ন করুন, ইনসাইট ও সতর্কবার্তা পান, আর প্রস্তাবিত কাজ অনুমোদন করুন।",
     "Field sales on your CRM: visit scheduling, GPS check-in and check-out, customer maps and visit history.": "আপনার CRM-এ মাঠ পর্যায়ের বিক্রয়: ভিজিটের সময়সূচি, GPS চেক-ইন ও চেক-আউট, গ্রাহকের ম্যাপ ও ভিজিটের ইতিহাস।",
     "Construction projects from estimate to bill: BOQ revisions, measurements, rate analysis, procurement, site execution, variations and progress certificates.": "এস্টিমেট থেকে বিল পর্যন্ত নির্মাণ প্রকল্প: BOQ সংশোধন, পরিমাপ, রেট অ্যানালাইসিস, ক্রয়, সাইটের কাজ, ভেরিয়েশন ও অগ্রগতির সনদ।",
     "Property development and sales: projects, buildings and units, bookings, installment plans, land and joint-venture agreements, handovers, collections, contractor bills and budgets.": "প্রপার্টি ডেভেলপমেন্ট ও বিক্রয়: প্রকল্প, ভবন ও ইউনিট, বুকিং, কিস্তির পরিকল্পনা, জমি ও যৌথ-উদ্যোগ চুক্তি, হস্তান্তর, আদায়, ঠিকাদারের বিল ও বাজেট।",

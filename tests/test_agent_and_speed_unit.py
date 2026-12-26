@@ -100,7 +100,9 @@ class PageTests(unittest.TestCase):
         bdt = sets[0]
         self.assertEqual(re.findall(r'<span class="cmp-plan">(.*?)</span>', bdt), ["Basic", "Pro"])
         rows = {r[0]: r[1] for r in re.findall(r'<tr><th scope="row">(.*?)</th>(.*?)</tr>', bdt, re.S)}
-        self.assertEqual(list(rows), ["Users", "File storage", "Reports", "API access", "Aura AI Assistance: agentic support", "Multi currency", "Multi language", "Multi branch", "Multi warehouse", "Audit log"])  # features line up by wording, once each
+        aura = [name for name in rows if name.startswith("Aura AI: ")]
+        self.assertGreaterEqual(len(aura), 4)
+        self.assertEqual([name for name in rows if name not in aura], ["Users", "File storage", "Reports", "API access", "Aura AI Assistance: agentic support", "Multi currency", "Multi language", "Multi branch", "Multi warehouse", "Audit log"])  # features line up by wording, once each
         self.assertIn("Up to 5", rows["Users"])
         self.assertIn("Unlimited", rows["Users"])
         self.assertEqual(rows["API access"].count("cmp-no"), 1)  # Basic: not included, Pro: included

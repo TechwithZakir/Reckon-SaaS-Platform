@@ -198,3 +198,15 @@ footer.foot{padding-bottom:84px}
 @media(max-width:640px){.agents{grid-template-columns:minmax(0,1fr);gap:12px}.agent{padding:16px}}
 /* Home page on a phone: swipe through the agents. position:relative for the same reason as the blog row. */
 @media(max-width:640px){.home-agents .agents{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:86%;overflow-x:auto;scroll-snap-type:x mandatory;position:relative;padding-bottom:8px;-webkit-overflow-scrolling:touch}.home-agents .agents>li,.home-agents .agents>li:nth-child(n){grid-column:auto;scroll-snap-align:start}}
+/* Aura AI: what it does, on the home page and the pricing page. */
+.aura-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;list-style:none;padding:0;margin:0}
+.aura-card{height:100%;padding:20px;border-radius:20px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2)}
+.aura-card .ico{background:rgba(107,220,58,.18);color:#8df060}
+.aura-card h3,.aura-card h4{margin:12px 0 4px;font-size:1.1rem;line-height:1.3;color:#fff}
+.aura-card p{margin:0;font-size:.95rem;color:#d3def3}
+.aura-h{margin:32px 0 16px;font-size:1.3rem}
+.aura-plans{margin-top:44px;padding:28px;border-radius:24px}
+.aura-plans h2{margin:0 0 8px;font-size:1.5rem}.aura-plans>p{margin:0 0 20px;max-width:720px}.aura-plans>.note{margin:16px 0}
+.aura-plans .actions{margin:0}
+@media(max-width:900px){.aura-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.aura-grid{grid-template-columns:minmax(0,1fr);gap:12px}.aura-card{display:grid;grid-template-columns:44px 1fr;column-gap:12px;padding:16px}.aura-card>:not(.ico){grid-column:2}.aura-card h3,.aura-card h4{margin:0 0 4px}.aura-card .ico{grid-row:1/3}.aura-plans{padding:20px 16px}}

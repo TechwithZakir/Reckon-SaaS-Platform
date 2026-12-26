@@ -20,6 +20,7 @@ from xml.sax.saxutils import escape as xml_escape
 import frappe
 
 from reckon_saas_platform import (
+    aura_content,
     card_sales,
     company_links,
     marketing_bn,
@@ -416,25 +417,43 @@ FEATURE_LIST = (
         "slug": "aura-ai-assistant",
         "title": "Aura AI Assistance",
         "icon": "spark",
-        "summary": "Self-service help in every plan: setup, how-to answers, your language, even by voice.",
-        "description": "Aura AI Assistance is the agentic support, included in every plan: self-service setup and "
-        "usage help, answers in your language, and voice questions.",
-        "intro": "Aura AI Assistance is the help desk built into ReckonERP. Instead of waiting for support, you ask a "
-        "question in your own words and get the steps, from first setup to everyday use.",
+        "summary": "Ask for figures, approve changes, read files, see forecasts and get reports by email. In every plan.",
+        "description": "Aura AI answers from your own ERP records, prepares work for your approval, reads bills and "
+        "files, forecasts sales and emails reports. In every plan.",
+        "intro": "Aura AI is the assistant built into every ReckonERP module. Ask a question in your own words and "
+        "get figures from your records, a document ready to approve, or the steps to do it yourself.",
         "points": [
+            "Figures on request: sales, purchases, profit and loss, dues, cash flow, stock, attendance, leave, leads and more",
+            "Answers as cards, charts and tables, written while you watch, with Stop, Listen and PDF",
+            "Approval cards: it prepares invoices, orders, quotations, customers, items or leads, and saves only when you approve",
+            "Files in the chat: ask about a photo, PDF, Excel, Word or CSV file, check its totals and compare it with a record",
+            "Fill with AI: paste a purchase order or email, speak it, or upload a photo or PDF, and it fills the sales or purchase form for you to review",
+            "Forecasts of sales and cash, unusual entries, reorder and supplier advice, each with its method and past error",
+            "Reports by email every day, week or month, to you and colleagues in your company",
+            "\"What can I ask?\" lists ready questions by module, and shows only the ones your login can use",
+            "Your saved chats, with search, so you can carry on where you stopped",
             "Self-service implementation: it walks you through setting up your company, users, items and opening data",
-            "Self-service usability: ask how to create, find or report on anything and get the steps for the screen you are on",
             "Multi-language answers: ask in your language and it replies in the language you used",
             "Voice support: speak your question, which suits mobile and staff in the field",
-            "Fill with AI: paste a purchase order or email, speak it, or upload a photo or PDF, and it fills the sales or purchase form for you to review",
-            "It can offer to create the customer, supplier or items it does not find, only after you confirm",
-            "Answers questions from your own records, limited to what you may open",
-            "Insights, alerts, forecasting and anomaly detection for the numbers you track",
-            "A catalogue of suggested actions that learns from your feedback",
-            "Preview first: you review the values and approve, permissions are checked again "
-            "and every confirmed action is logged",
         ],
         "faqs": [
+            (
+                "What can I ask Aura AI?",
+                "Ask about sales, purchases, accounts, stock, HR, CRM and how to do a task. For example: \"What did we sell "
+                "this month, by customer?\", \"Who owes us money for more than 60 days?\" or \"Which items should I reorder?\". "
+                "The question mark in the panel lists ready questions for the modules and permissions you have.",
+            ),
+            (
+                "What can Aura AI not do?",
+                "It cannot delete records, make payments, post journal entries, run payroll, or change users, roles and "
+                "settings. Forecasts are estimates and need at least six full months of invoices. It gives advice on what "
+                "to buy, but it never places an order.",
+            ),
+            (
+                "Where does my data go when I ask a question?",
+                "Your question, the figures needed to answer it and any file you attach are sent to the AI provider set up "
+                "for the service. It reads only what your login may open, and one company never sees another company's records.",
+            ),
             (
                 "What is Aura AI Assistance and how does it help me set up and use ReckonERP myself?",
                 "Aura AI Assistance is the agentic support, included in every plan of every module. Ask it how to set up your company, import your data, create an invoice or run a report, and it answers from the product's own guides and shows the steps, so you can get live and keep going without waiting for a person. It works inside your own permissions, and nothing changes in your records until you review and approve it.",
@@ -748,17 +767,11 @@ SHOWCASE = (
     ("ai", "AI assistance", "AI drafts, researches and answers; you choose what needs your approval."),
 )
 
-AI_POINTS = (
-    "Aura AI reads and summarises invoices, orders, stock and customer records so people find answers faster",
-    "Researches leads from their own websites and keeps the evidence next to every claim",
-    "Drafts replies and follow-ups, and you choose what needs your approval",
-    "Scores leads with fixed rules you can read, then syncs them to your CRM",
-)
 FAMILY_APPS = (
     {
         "name": "Aura AI Assistance",
-        "text": "Ask questions about your own records, get insights and alerts, and approve "
-        "suggested actions.",
+        "text": "Ask for figures, charts and forecasts from your own records, approve prepared documents "
+        "and get reports by email.",
         "url": "/features/aura-ai-assistant",
     },
     {
@@ -799,7 +812,7 @@ FAMILY_NOTE = (
     "self-serve signup yet. Customisation and implementation are quoted separately."
 )
 
-AI_NOTE = "AI and integration tools are billed separately from the module subscription."
+AI_NOTE = "Aura AI comes with every plan. AI usage and integration tools are billed separately."
 
 DEPLOYMENTS = (
     {
@@ -1081,12 +1094,19 @@ def _storage_text(mb) -> str:
     return f"{mb / 1024:g} GB" if mb >= 1024 else (f"{mb} MB" if mb else "")
 
 
-def comparison_matrix(plans: list[dict]) -> dict:
+def _with_aura_rows(lines: list[dict], rows: list[dict]) -> list[dict]:
+    """``rows`` placed right after the Aura AI line, leaving out any the vendor already entered on the plan."""
+    listed = {line["feature"].casefold() for line in lines}
+    at = next((i for i, line in enumerate(lines, 1) if line["feature"] == ASK_AI_LABEL), len(lines))
+    return [*lines[:at], *(row for row in rows if row["feature"].casefold() not in listed), *lines[at:]]
+
+
+def comparison_matrix(plans: list[dict], module_key: str = "") -> dict:
     """Plans side by side: one row per feature, one cell per plan.
 
     Features line up by wording (ignoring case). A plan that does not list a feature shows it as not included.
     Plans with no comparison lines of their own fall back to their feature list, so the table is never empty
-    while the plans have features.
+    while the plans have features. With ``module_key``, what Aura AI does in that module follows its own line.
     """
     lines = [p.get("comparison") or [{"feature": f, "included": True, "value": ""} for f in p.get("features") or []] for p in plans]
     lines = lines if not any(lines) else [
@@ -1100,6 +1120,8 @@ def comparison_matrix(plans: list[dict]) -> dict:
         ]
         for plan_lines in lines
     ]
+    if module_key and any(lines):
+        lines = [_with_aura_rows(plan_lines, aura_content.plan_rows(module_key, plan)) for plan_lines, plan in zip(lines, plans, strict=True)]
     order: list[str] = []
     labels: dict[str, str] = {}
     for plan_lines in lines:
@@ -1168,7 +1190,7 @@ def get_plans() -> dict[str, list[dict]]:
         fields = ["name", "plan_name", "saas_module", "currency", "price", "billing_cycle", "trial_days", "max_users", "max_storage_mb", "features", "modified", "covered_modules"]
         try:
             rows = frappe.get_all(
-                "SaaS Plan", filters={"enabled": 1}, fields=[*fields, "paddle_price_id", "paddle_environment", "allow_yearly_payment", "yearly_months_charged", "yearly_price", "paddle_yearly_price_id"], order_by="price asc", ignore_permissions=True
+                "SaaS Plan", filters={"enabled": 1}, fields=[*fields, "paddle_price_id", "paddle_environment", "allow_yearly_payment", "yearly_months_charged", "yearly_price", "paddle_yearly_price_id", "ai_fill_enabled", "ai_fill_daily_limit"], order_by="price asc", ignore_permissions=True
             )
         except Exception:  # a site not yet migrated to the Paddle fields
             rows = frappe.get_all("SaaS Plan", filters={"enabled": 1}, fields=fields, order_by="price asc", ignore_permissions=True)
@@ -1213,6 +1235,8 @@ def get_plans() -> dict[str, list[dict]]:
                 "max_storage_mb": int(row.get("max_storage_mb") or 0),
                 "modified": str(row.get("modified") or "")[:10],
                 "comparison": comparison.get(row.get("name"), []),
+                "ai_fill": row.get("ai_fill_enabled"),  # None on a site whose plans have no such switch yet
+                "ai_fill_limit": row.get("ai_fill_daily_limit"),
                 "features": with_ask_ai([feature_label(line.strip()) for line in str(row.get("features") or "").splitlines() if line.strip()]),
             }
         )
@@ -1289,11 +1313,11 @@ def get_modules() -> list[dict]:
                 "comparison_sets": [
                     {"cur": s["cur"], "cycle": s["cycle"], "matrix": matrix}
                     for s in sets
-                    if compare and (matrix := comparison_matrix(s["plans"]))["rows"]
+                    if compare and (matrix := comparison_matrix(s["plans"], key))["rows"]
                 ],
                 # the side-by-side table is used once the vendor has entered comparison lines for any plan of the module
                 "comparison_by_currency": {
-                    c: matrix for c in currencies if (matrix := comparison_matrix(by_currency[c]))["rows"]
+                    c: matrix for c in currencies if (matrix := comparison_matrix(by_currency[c], key))["rows"]
                 }
                 if any(p.get("comparison") for group in by_currency.values() for p in group)
                 else {},
@@ -1730,7 +1754,7 @@ def pricing_page(base: str, modules: list[dict]) -> dict:
         "or INR, with trial days and what each includes. Sign up online in minutes.",
         h1="ReckonERP plans and pricing",
         trail=[("Home", HOME), ("Pricing", PRICING)],
-        faqs=[row for row in HOME_FAQS if any(w in row[0].lower() for w in ("pricing", "implementation", "ai and integration", "licences", "ask ai", "my language"))],
+        faqs=[row for row in HOME_FAQS if any(w in row[0].lower() for w in ("pricing", "implementation", "ai and integration", "licences", "aura ai assistance", "my language"))],
         modules=modules,
         priced=pricing_order([m for m in modules if m["plans"]]),
         currencies=sorted({c for m in modules for c in m.get("currencies", [])}, key=lambda c: (c != "BDT", c)),
@@ -2213,7 +2237,8 @@ def apply_context(context, page: dict, modules: list[dict]) -> None:
         {"title": title, "text": text, "image": illustration(name)} for name, title, text in SHOWCASE
     ]
     context.trademark_note = TRADEMARK_NOTE
-    context.ai_points = AI_POINTS
+    context.aura_cards = aura_content.AURA_CARDS
+    context.aura_points = aura_content.AURA_POINTS
     context.ai_note = AI_NOTE
     context.deployments = DEPLOYMENTS
     context.services = SERVICES
@@ -2222,7 +2247,7 @@ def apply_context(context, page: dict, modules: list[dict]) -> None:
     if lang == "bn":
         for name in ("address_text", "open_hours"):
             setattr(context, name, marketing_bn.translate(getattr(context, name)))
-        for name in ("services", "ai_points", "ai_note", "showcase", "deployments", "company_summary", "expertise",
+        for name in ("services", "aura_cards", "aura_points", "ai_note", "showcase", "deployments", "company_summary", "expertise",
                      "trademark_note", "nav_features", "nav_modules"):
             setattr(context, name, marketing_bn.deep(getattr(context, name)))
     context.title = page["title"]

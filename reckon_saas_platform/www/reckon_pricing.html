@@ -44,6 +44,13 @@
     {% else %}
     <p>{{ tr("Plans are shown when you sign up.") }} <a href="{{ u("/reckonerp-signup") }}">{{ tr("Start here") }}</a>.</p>
     {% endif %}
+    <section class="ai-band aura-plans" aria-labelledby="aura-h">
+      <h2 id="aura-h">{{ tr("Aura AI is included in every plan") }}</h2>
+      <p>{{ tr("There is no extra module to buy. It opens beside your work in every module, and it follows your own login's permissions.") }}</p>
+      {{ m.aura_cards(aura_cards, glyphs) }}
+      <p class="note">{{ ai_note|e }}</p>
+      <div class="actions"><a class="btn solid" href="{{ u("/features/aura-ai-assistant") }}">{{ tr("Meet Aura AI") }}</a></div>
+    </section>
     <h2 id="cover-h" style="margin-top:44px;font-size:1.5rem">{{ tr("What the plan price covers") }}</h2>
     <p class="note">{% if learning_ready %}{{ tr("The plan price is for the software only. You can start on your own with the manuals and videos, and ask us for help only where you want it.") }}{% else %}{{ tr("The plan price is for the software only. Multi-language user manuals and training videos are being prepared; until they are ready, ask us for help wherever you need it.") }}{% endif %}</p>
     <ul class="grid cover" aria-labelledby="cover-h">

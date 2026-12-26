@@ -123,8 +123,6 @@ BN = {
     "Start online, or deploy on a dedicated cloud or on-premises": "অনলাইনে শুরু করুন, কিংবা নিজস্ব Dedicated Cloud বা On-premises সার্ভারে চালান",
     "Explore modules": "মডিউল দেখুন",
     "ReckonERP accounts dashboard, campaign studio, integrations and AI assistant screens": "ReckonERP-এর Accounts ড্যাশবোর্ড, ক্যাম্পেইন স্টুডিও, Integration ও AI অ্যাসিস্ট্যান্টের স্ক্রিন",
-    "Aura AI inside every module": "প্রতিটি মডিউলে Aura AI",
-    "AI that works on your own records, with a person in charge": "আপনার নিজের রেকর্ড নিয়ে কাজ করে AI, তবে নিয়ন্ত্রণ থাকে মানুষের হাতে",
     "Meet Aura AI": "Aura AI-কে জানুন",
     "AI assistant drafting a reply that waits for a person to approve": "AI অ্যাসিস্ট্যান্ট একটি উত্তরের খসড়া করছে, যা মানুষের অনুমোদনের অপেক্ষায় আছে",
     "ERP, CRM, automation and AI working together": "ERP, CRM, Automation আর AI—সব একসাথে",
@@ -219,10 +217,7 @@ BN = {
     "Requirement analysis, data migration, setup and team training, quoted for your business.": "প্রয়োজন বিশ্লেষণ, Data migration, সেটআপ ও দলের প্রশিক্ষণ—আপনার ব্যবসা অনুযায়ী কোটেশন।",
     "Support": "সাপোর্ট",
     "Help by email and WhatsApp, with faster or dedicated support available on request.": "ইমেইল ও WhatsApp-এ সহায়তা পাবেন; অনুরোধে আরও দ্রুত বা ডেডিকেটেড সাপোর্টও পাওয়া যায়।",
-    "Aura AI reads and summarises invoices, orders, stock and customer records so people find answers faster": "Aura AI ইনভয়েস, অর্ডার, স্টক ও গ্রাহকের রেকর্ড পড়ে সারসংক্ষেপ দেয়, ফলে দরকারি উত্তর দ্রুত পাওয়া যায়",
-    "Researches leads from their own websites and keeps the evidence next to every claim": "লিডের নিজস্ব ওয়েবসাইট ঘেঁটে তথ্য সংগ্রহ করে এবং প্রতিটি দাবির পাশে প্রমাণ রাখে",
-    "Scores leads with fixed rules you can read, then syncs them to your CRM": "আপনি পড়ে বুঝতে পারেন এমন নির্দিষ্ট নিয়মে লিড স্কোর করে, তারপর CRM-এ সিঙ্ক করে",
-    "AI and integration tools are billed separately from the module subscription.": "AI ও Integration টুলের চার্জ মডিউল সাবস্ক্রিপশন থেকে আলাদা।",
+    "Aura AI comes with every plan. AI usage and integration tools are billed separately.": "প্রতিটি প্ল্যানের সাথে Aura AI থাকে। AI ব্যবহার ও Integration টুলের চার্জ আলাদা।",
     "Shared cloud": "Shared Cloud",
     "Sign up online from anywhere and start in your own private company workspace. Fastest way to begin.": "যেকোনো জায়গা থেকে অনলাইনে সাইন আপ করে নিজের আলাদা কোম্পানি Workspace-এ শুরু করুন। শুরু করার দ্রুততম উপায়।",
     "Dedicated cloud": "Dedicated Cloud",
@@ -353,6 +348,7 @@ BN.update(
     }
 )
 
+from reckon_saas_platform import marketing_bn_aura as _aura  # noqa: E402
 from reckon_saas_platform import marketing_bn_faq as _faq  # noqa: E402
 from reckon_saas_platform import marketing_bn_modules as _modules  # noqa: E402
 from reckon_saas_platform import marketing_bn_pages as _pages  # noqa: E402
@@ -364,6 +360,7 @@ BN.update(_pages.INDUSTRIES)
 BN.update(_faq.HOME_FAQS)
 BN.update(_faq.SITE)
 BN.update(_sales.SALES)
+BN.update(_aura.AURA)
 
 # "Prefix ... | suffix" titles and "Questions about X" headings, matched when there is no exact entry.
 SUFFIXES = {

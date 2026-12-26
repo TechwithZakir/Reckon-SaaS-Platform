@@ -118,6 +118,13 @@
 </aside>
 {% endmacro %}
 
+{# What Aura AI does: the home page and pricing. ``level`` is the heading level that fits the page. #}
+{% macro aura_cards(cards, glyphs, level=3) %}
+<ul class="aura-grid">
+  {% for c in cards %}<li><article class="aura-card"><span class="ico">{{ icon(glyphs[c.icon]) }}</span><h{{ level }}>{{ c.title|e }}</h{{ level }}><p>{{ c.text|e }}</p></article></li>{% endfor %}
+</ul>
+{% endmacro %}
+
 {% macro agent_cards(agents, glyphs) %}
 <ul class="agents">
   {% for a in agents %}
