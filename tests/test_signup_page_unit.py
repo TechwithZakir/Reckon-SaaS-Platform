@@ -38,6 +38,15 @@ def _page_context(page, frappe, form_dict, modules=(DISTRIBUTION, CRM), plans=()
 
 
 class SignupPageLayoutTests(unittest.TestCase):
+    def test_plan_details_have_their_own_tab_on_one_column_screens(self):
+        html = (Path(__file__).resolve().parents[1] / "reckon_saas_platform" / "www" / "reckonerp_signup.html").read_text(encoding="utf-8")
+        for panel in ("rk-panel-prices", "rk-panel-details"):
+            self.assertEqual(html.count(f'aria-controls="{panel}"'), 1)
+            self.assertEqual(html.count(f'id="{panel}"'), 1)
+        self.assertIn("data-plan-tabs hidden", html)  # stays hidden on desktop and without scripts
+        # display:none would make the plan scripts think no plan is on show
+        self.assertNotIn("display", html.split(".rk-tab-off {")[1].split("}")[0])
+
     def test_on_phones_the_description_is_under_the_form_and_shown_once(self):
         html = (Path(__file__).resolve().parents[1] / "reckon_saas_platform" / "www" / "reckonerp_signup.html").read_text(encoding="utf-8")
         self.assertLess(html.index('id="rk-signup-form"'), html.index('<p class="rk-lead rk-lead-below">'))
