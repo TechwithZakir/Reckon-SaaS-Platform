@@ -676,7 +676,7 @@ class MarketingRenderTests(unittest.TestCase):
                 if href.startswith(("#", "mailto:", "https://wa.me/", "https://www.reckon.tech/", "https://share.google/", "https://www.facebook.com/", "https://drive.google.com/file/d/")):
                     continue
                 if href.startswith("/assets/reckon_saas_platform/"):
-                    target = asset_root / href.removeprefix("/assets/reckon_saas_platform/")
+                    target = asset_root / href.split("?")[0].removeprefix("/assets/reckon_saas_platform/")
                     self.assertTrue(target.exists(), f"{page['path']}: {href}")
                     continue
                 if href.startswith(BASE):

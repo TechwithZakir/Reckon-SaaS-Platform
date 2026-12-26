@@ -65,10 +65,10 @@ LOGO_SMALL = "/assets/reckon_saas_platform/images/reckonerp-logo-192.webp"
 LOGO_SMALL_SIZE = (192, round(192 * 232 / 360))
 LOGO_SOCIAL = "/assets/reckon_saas_platform/images/reckonerp-logo-512.png"
 ICON = "/assets/reckon_saas_platform/images/reckonerp-icon-64.png"
-HERO_IMAGE = "/assets/reckon_saas_platform/images/marketing-hero.webp"
-HERO_IMAGE_DARK = "/assets/reckon_saas_platform/images/marketing-hero-dark.webp"
-HERO_IMAGE_640 = "/assets/reckon_saas_platform/images/marketing-hero-640.webp"
-HERO_IMAGE_DARK_640 = "/assets/reckon_saas_platform/images/marketing-hero-dark-640.webp"
+HERO_IMAGE = "/assets/reckon_saas_platform/images/marketing-hero.webp?v=2"
+HERO_IMAGE_DARK = "/assets/reckon_saas_platform/images/marketing-hero-dark.webp?v=2"
+HERO_IMAGE_640 = "/assets/reckon_saas_platform/images/marketing-hero-640.webp?v=2"
+HERO_IMAGE_DARK_640 = "/assets/reckon_saas_platform/images/marketing-hero-dark-640.webp?v=2"
 IMAGE_DIR = "/assets/reckon_saas_platform/images"
 
 # Illustrations drawn for this site: (file, alt text, width, height).
