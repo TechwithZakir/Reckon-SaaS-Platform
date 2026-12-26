@@ -709,8 +709,9 @@ class MarketingRenderTests(unittest.TestCase):
         self.assertIn("Understands, Decides &amp; Acts.", html)
         self.assertIn("Invoices, orders, stock and people", html)
         self.assertIn("prefers-color-scheme: dark", html)
-        self.assertIn("marketing-hero-dark.webp", html)
-        for name in ("marketing-hero.webp", "marketing-hero-dark.webp", "reckonerp-logo.webp", "reckonerp-logo-512.png", "reckonerp-icon-64.png"):
+        self.assertNotIn("marketing-hero", html)  # the live demo is the top picture now
+        self.assertIn("data-motion", html.split('<section class="hero">')[1].split("</section>")[0])
+        for name in ("reckonerp-logo.webp", "reckonerp-logo-512.png", "reckonerp-icon-64.png"):
             self.assertTrue((asset_root / name).exists(), name)
         self.assertIn("reckonerp-logo-192.webp", html)
         self.assertIn(f"{BASE}/assets/reckon_saas_platform/images/reckonerp-logo-512.png", html)
@@ -807,17 +808,9 @@ class TrackingLoaderTests(unittest.TestCase):
         self.assertIn("timeZone==='Asia/Dhaka'", source)  # Bangladesh visitors skip the banner, others are asked first  # the container owns the Pixel when Tag Manager is set
 
 class PerformanceAssetTests(unittest.TestCase):
-    def test_small_logo_and_hero_variants_exist_and_are_smaller(self):
+    def test_the_small_logo_exists_and_is_smaller(self):
         images = PKG / "public" / "images"
         self.assertLess((images / "reckonerp-logo-192.webp").stat().st_size, (images / "reckonerp-logo.webp").stat().st_size)
-        for name in ("marketing-hero-640.webp", "marketing-hero-dark-640.webp"):
-            self.assertLess((images / name).stat().st_size, (images / name.replace("-640", "")).stat().st_size, name)
-
-    def test_home_hero_offers_a_phone_sized_image_and_keeps_its_priority(self):
-        html = (PKG / "www" / "index.html").read_text(encoding="utf-8")
-        self.assertEqual(html.count("640w"), 2)  # light and dark sources
-        self.assertIn('fetchpriority="high"', html)
-        self.assertIn('width="1280" height="860"', html)  # reserved space, so no layout shift
 
 
 if __name__ == "__main__":

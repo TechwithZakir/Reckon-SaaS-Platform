@@ -17,7 +17,7 @@
       </div>
       <p class="note hero-def">{{ tr("ReckonERP is a cloud ERP with built-in AI for growing businesses in Bangladesh and worldwide, made by Reckon Technologies Ltd.") }}</p>
     </div>
-    <picture><source data-dark data-media="(prefers-color-scheme: dark)" media="(prefers-color-scheme: dark)" srcset="{{ hero_image_dark_640|e }} 640w, {{ hero_image_dark|e }} 1280w" sizes="(max-width: 900px) 92vw, 520px"><img src="{{ hero_image|e }}" srcset="{{ hero_image_640|e }} 640w, {{ hero_image|e }} 1280w" sizes="(max-width: 900px) 92vw, 520px" width="1280" height="860" alt="{{ tr("ReckonERP accounts dashboard, campaign studio, integrations and AI assistant screens") }}" fetchpriority="high" decoding="async"></picture>
+    {{ mo.story(page.motions.aura) }}
   </div>
 </section>
 
@@ -41,13 +41,12 @@
     <div>
       <p class="eyebrow">{{ tr("Reckon Aura AI: in every module") }}</p>
       <h2 id="ai-h">{{ tr("Ask your business anything, and approve what happens next") }}</h2>
-      <ul class="tick">
-        {% for point in aura_points %}<li>{{ point|e }}</li>{% endfor %}
-      </ul>
       <p class="note">{{ ai_note|e }}</p>
       <div class="actions"><a class="btn solid lg" href="{{ u("/features/aura-ai-assistant") }}">{{ tr("Meet Aura AI") }}</a><a class="btn lg" href="{{ u("/reckonerp-signup") }}">{{ tr("Sign up") }}</a></div>
     </div>
-    {{ mo.story(page.motions.aura) }}
+    <ul class="tick">
+      {% for point in aura_points %}<li>{{ point|e }}</li>{% endfor %}
+    </ul>
   </div>
   <div class="wrap">
     <h3 class="aura-h">{{ tr("What Aura AI does for you") }}</h3>

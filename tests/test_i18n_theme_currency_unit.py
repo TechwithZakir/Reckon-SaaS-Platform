@@ -369,10 +369,6 @@ class ThemeTests(unittest.TestCase):
         self.assertIn("data-theme-set", html)
         self.assertIn("reckon_theme", html[html.index("</head>"):])  # the buttons store the choice
 
-    def test_hero_picture_can_follow_the_chosen_theme(self):
-        html = self.render_home()
-        self.assertIn('<source data-dark data-media="(prefers-color-scheme: dark)"', html)
-
     def test_css_defines_both_themes_and_still_follows_the_system_by_default(self):
         css = (PKG / "templates" / "marketing" / "chrome.css").read_text(encoding="utf-8")
         self.assertIn(':root[data-theme="dark"]{', css)

@@ -122,7 +122,6 @@ BN = {
     "Private workspace for every company, with multi-language support": "প্রতিটি কোম্পানির জন্য আলাদা Workspace, নিজের ভাষায় ব্যবহার করুন",
     "Start online, or deploy on a dedicated cloud or on-premises": "অনলাইনে শুরু করুন, কিংবা নিজস্ব Dedicated Cloud বা On-premises সার্ভারে চালান",
     "Explore modules": "মডিউল দেখুন",
-    "ReckonERP accounts dashboard, campaign studio, integrations and AI assistant screens": "ReckonERP-এর Accounts ড্যাশবোর্ড, ক্যাম্পেইন স্টুডিও, Integration ও AI অ্যাসিস্ট্যান্টের স্ক্রিন",
     "Meet Aura AI": "Aura AI-কে জানুন",
     "AI assistant drafting a reply that waits for a person to approve": "AI অ্যাসিস্ট্যান্ট একটি উত্তরের খসড়া করছে, যা মানুষের অনুমোদনের অপেক্ষায় আছে",
     "ERP, CRM, automation and AI working together": "ERP, CRM, Automation আর AI—সব একসাথে",

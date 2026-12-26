@@ -55,7 +55,6 @@
   function paintTheme(){
     var isDark=dark(),a=root.getAttribute('data-theme');
     d.querySelectorAll('[data-theme-set]').forEach(function(b){b.setAttribute('aria-pressed',String((b.getAttribute('data-theme-set')==='dark')===isDark))});
-    d.querySelectorAll('picture source[data-dark]').forEach(function(s){s.media=a?(a==='dark'?'all':'not all'):s.getAttribute('data-media')});
     var m=d.querySelector('meta[name=theme-color]');if(m)m.content=isDark?'#0b1626':'#0b78ab';
   }
   d.querySelectorAll('[data-theme-set]').forEach(function(b){b.addEventListener('click',function(){
