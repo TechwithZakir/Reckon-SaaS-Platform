@@ -52,8 +52,22 @@ FEATURES = "/features"
 MODULES = "/modules"
 INTEGRATIONS = "/integrations"
 PRICING = "/pricing"
-# The order modules are shown in on the pricing page, by key; any other module on sale follows in its usual order.
-PRICING_ORDER = ("sales_agent", "reckonerp", "accounts", "crm", "hrms")
+# The one order modules are shown in everywhere (menu, footer, home, modules and pricing pages), by key; any other module follows in its usual order.
+MODULE_ORDER = ("sales_agent", "reckonerp", "accounts", "crm", "hrms", "distribution")
+# Features follow the modules they belong to (selling, ERP, field sales), then what every module shares.
+FEATURE_ORDER = (
+    "ai-assisted-selling",
+    "aura-ai-assistant",
+    "modular-erp",
+    "field-sales-and-visits",
+    "ai-agent-development",
+    "integrations-and-channels",
+    "roles-and-security",
+    "separate-company-workspaces",
+    "bangla-and-english",
+    "plans-and-billing",
+    "self-serve-signup",
+)
 CURRENCY_SYMBOLS = {"BDT": "\u09f3", "USD": "$", "EUR": "\u20ac", "INR": "\u20b9"}
 CYCLE_WORDS = {"Monthly": "month", "Quarterly": "quarter", "Half Yearly": "6 months", "Yearly": "year", "Annual": "year"}
 FAQ = "/faq"
@@ -591,6 +605,7 @@ FEATURE_LIST = (
         ],
     },
 )
+FEATURE_LIST = tuple(sorted(FEATURE_LIST, key=lambda f: FEATURE_ORDER.index(f["slug"]) if f["slug"] in FEATURE_ORDER else len(FEATURE_ORDER)))
 
 # --- Module copy: marketing text layered on the registry's own fields -----------
 MODULE_COPY = {
@@ -1235,6 +1250,12 @@ def get_plans() -> dict[str, list[dict]]:
     return plans
 
 
+def in_module_order(modules: list[dict]) -> list[dict]:
+    """``modules`` in ``MODULE_ORDER``, with the rest after them in the order they came."""
+    rank = {key: i for i, key in enumerate(MODULE_ORDER)}
+    return sorted(modules, key=lambda m: rank.get(m["key"], len(rank)))
+
+
 def get_modules() -> list[dict]:
     """Modules installed on this site and on sale.
 
@@ -1327,7 +1348,7 @@ def get_modules() -> list[dict]:
                 "image": illustration(MODULE_ILLUSTRATION.get(key, "erp")),
             }
         )
-    return modules
+    return in_module_order(modules)
 
 
 def get_integrations() -> list[dict]:
@@ -1737,12 +1758,6 @@ def plan_offers(base: str, module: dict) -> list[dict]:
     ]
 
 
-def pricing_order(modules: list[dict]) -> list[dict]:
-    """``modules`` in ``PRICING_ORDER``, with the rest after them in the order they came."""
-    rank = {key: i for i, key in enumerate(PRICING_ORDER)}
-    return sorted(modules, key=lambda m: rank.get(m["key"], len(rank)))
-
-
 def pricing_page(base: str, modules: list[dict]) -> dict:
     return make_page(
         base,
@@ -1755,7 +1770,7 @@ def pricing_page(base: str, modules: list[dict]) -> dict:
         motion=motion_content.MOTIONS["suite"],
         faqs=[row for row in HOME_FAQS if any(w in row[0].lower() for w in ("pricing", "implementation", "ai and integration", "licences", "aura ai assistance", "my language"))],
         modules=modules,
-        priced=pricing_order([m for m in modules if m["plans"]]),
+        priced=[m for m in modules if m["plans"]],
         currencies=sorted({c for m in modules for c in m.get("currencies", [])}, key=lambda c: (c != "BDT", c)),
         cycles=[c for c in CYCLE_ORDER if any(c in m.get("cycles", []) for m in modules)],
     )

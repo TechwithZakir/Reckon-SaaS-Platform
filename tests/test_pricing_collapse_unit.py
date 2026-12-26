@@ -1,4 +1,4 @@
-"""The pricing page: modules in the owner's order, each in a section that opens and closes."""
+"""Modules and features in the owner's order; on the pricing page each in a section that opens and closes."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from frappe_stub import REPO_ROOT, _Dict, platform_modules
 from test_i18n_theme_currency_unit import BASE, plan, request_path
 from test_marketing_site_unit import _modules, jinja2
 
-# The order the apps register their modules in on the live site, plus one the pricing order does not name.
+# The order the apps register their modules in on the live site, plus one the owner's order does not name.
 KEYS = ["distribution", "accounts", "sales_agent", "crm", "hrms", "reckonerp", "new_module"]
 WANTED = ["sales_agent", "reckonerp", "accounts", "crm", "hrms", "distribution", "new_module"]
 
@@ -27,13 +27,21 @@ def plans():
 
 
 class PricingOrderTests(unittest.TestCase):
-    def test_modules_follow_the_pricing_order_and_unlisted_ones_come_last(self):
+    def test_modules_follow_the_owners_order_everywhere_and_unlisted_ones_come_last(self):
         with platform_modules("marketing") as (frappe, (marketing,)):
             marketing.get_plans = Mock(return_value={k: plans() for k in KEYS})
             modules = _modules(marketing, frappe, definitions())
             page = marketing.pricing_page(BASE, modules)
-        self.assertEqual([m["key"] for m in page["priced"]], WANTED)
-        self.assertEqual([m["key"] for m in modules], KEYS)  # other pages keep the usual order
+            home, listing = marketing.home_page(BASE, modules), marketing.modules_page(BASE, modules)
+            context = _Dict()
+            request_path(frappe, "/")
+            marketing.shared_context(context, modules)
+            slugs = [f["slug"] for f in marketing.FEATURE_LIST]
+            wanted_slugs = list(marketing.FEATURE_ORDER)
+        for shown in (page["priced"], modules, home["modules"], listing["modules"], context.nav_modules):
+            self.assertEqual([m["key"] for m in shown], WANTED)
+        self.assertEqual(slugs, wanted_slugs)  # every feature has a place in the order
+        self.assertEqual([f["slug"] for f in home["features"]], wanted_slugs)
 
 
 @unittest.skipUnless(jinja2, "jinja2 is not installed")

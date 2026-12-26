@@ -433,8 +433,8 @@ class MarketingDataTests(unittest.TestCase):
     def test_modules_come_from_the_registry(self):
         with platform_modules("marketing") as (frappe, (marketing,)):
             modules = _modules(marketing, frappe)
-        self.assertEqual([m["key"] for m in modules], ["distribution", "accounts", "sales_agent"])
-        distribution = modules[0]
+        self.assertEqual([m["key"] for m in modules], ["sales_agent", "accounts", "distribution"])
+        distribution = modules[2]
         self.assertEqual(distribution["url"], "/modules/distribution")
         self.assertEqual(
             distribution["features"],
@@ -445,7 +445,7 @@ class MarketingDataTests(unittest.TestCase):
     def test_module_switched_off_for_sale_has_no_page(self):
         with platform_modules("marketing") as (frappe, (marketing,)):
             modules = _modules(marketing, frappe, disabled=["accounts"])
-        self.assertEqual([m["key"] for m in modules], ["distribution", "sales_agent"])
+        self.assertEqual([m["key"] for m in modules], ["sales_agent", "distribution"])
 
     def test_vendor_edited_module_record_wins_over_the_hook(self):
         record = {
@@ -511,7 +511,7 @@ class MarketingDataTests(unittest.TestCase):
         self.assertEqual(kinds(features), ["BreadcrumbList"])
         crumbs = json.loads(module["jsonld"][-1])["itemListElement"]
         self.assertEqual([c["position"] for c in crumbs], [1, 2, 3])
-        self.assertEqual(crumbs[-1]["item"], f"{BASE}/modules/distribution")
+        self.assertEqual(crumbs[-1]["item"], f"{BASE}/modules/sales_agent")
 
     def test_json_ld_cannot_close_the_script_tag(self):
         with platform_modules("marketing") as (_frappe, (marketing,)):

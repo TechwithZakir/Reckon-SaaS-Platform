@@ -18,7 +18,7 @@ except ModuleNotFoundError:
 
 PKG = Path(__file__).resolve().parents[1] / "reckon_saas_platform"
 BASE = "https://example.test"
-KEYS = ("distribution", "accounts", "sales_agent", "hrms", "crm")
+KEYS = ("sales_agent", "accounts", "crm", "hrms", "distribution")
 DEFINITIONS = [
     {"key": "distribution", "label": "Distribution SaaS", "description": "FMCG distribution.", "subscription_features": ["dsr_routes", "bangla_pwa"]},
     {"key": "accounts", "label": "Accounts", "description": "Accounting.", "subscription_features": ["stock_and_warehouses"]},
