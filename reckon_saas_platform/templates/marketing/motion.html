@@ -1,0 +1,32 @@
+{# An animated "how it works" story (motion_content.py). Without JavaScript the first step shows; with reduced motion nothing moves by itself. #}
+{% macro _rows(rows) %}<ul class="mo-rows">{% for r in rows %}<li style="--d:{{ loop.index0 }}"><span class="mo-r">{% if r.ok %}<i class="mo-ok"></i>{% endif %}<span>{{ r.a|e }}</span>{% if r.b %}<b>{{ r.b|e }}</b>{% endif %}</span>{% if r.bar %}<span class="mo-bar"><i style="--from:{{ r.bar[0] / 100 }};--to:{{ r.bar[1] / 100 }}"></i></span>{% endif %}</li>{% endfor %}</ul>{% endmacro %}
+
+{% macro story(s) %}
+<figure class="mo" data-motion aria-label="{{ s.title|e }}">
+  <figcaption class="mo-top"><strong>{{ s.title|e }}</strong><button type="button" class="mo-pause" data-mo-pause data-pause="{{ tr("Pause") }}" data-play="{{ tr("Play") }}" hidden>{{ tr("Pause") }}</button></figcaption>
+  <div class="mo-stage">
+    {% for f in s.steps %}
+    <div class="mo-f mo-{{ f.kind }}{% if loop.first %} on{% endif %}" data-frame>
+      <div class="mo-ui" aria-hidden="true">
+        {% if f.kind == "board" %}
+        <div class="mo-cols">{% for c in f.cols %}<span{% if loop.index0 == f.at %} class="hit"{% endif %}>{{ c|e }}</span>{% endfor %}</div>
+        <div class="mo-lane"><div class="mo-card" style="--from:{{ f.start }};--to:{{ f.at }}"><b>{{ f.card|e }}</b><span>{{ f.value|e }}</span></div></div>
+        <p class="mo-note">{{ f.note|e }}</p>
+        {% else %}
+        <p class="mo-h"><span>{{ f.title|e }}</span>{% if f.stamp %}<em class="mo-stamp">{{ f.stamp|e }}</em>{% endif %}</p>
+        {% if f.kind in ("rows", "doc") %}{{ _rows(f.rows) }}
+        {% elif f.kind == "chat" %}<p class="mo-me">{{ f.ask|e }}</p><div class="mo-ai"><span class="mo-dots"><i></i><i></i><i></i></span><span class="mo-say">{{ f.reply|e }}</span></div>
+        {% elif f.kind == "kpi" %}<ul class="mo-kpis">{% for k in f.kpis %}<li style="--d:{{ loop.index0 }}"><span>{{ k[0]|e }}</span><b>{{ k[1]|e }}</b></li>{% endfor %}</ul>
+        <div class="mo-bars">{% for b in f.bars %}<i{% if loop.revindex0 < f.ahead %} class="ahead"{% endif %} style="--d:{{ loop.index0 }};height:{{ b }}%"></i>{% endfor %}</div>
+        {% elif f.kind == "approve" %}{{ _rows(f.rows) }}<p class="mo-act"><span class="mo-yes">{{ tr("Approve") }}<svg class="mo-cur" viewBox="0 0 24 24"><path d="M5 2l14 11-6.5 1L9 21z"/></svg></span><span class="mo-done"><i class="mo-ok"></i>{{ f.done|e }}</span></p>
+        {% elif f.kind == "post" %}<div class="mo-pic"><i></i><i></i><b>{{ f.head|e }}</b><span class="mo-logo"></span></div>{% endif %}
+        {% endif %}
+      </div>
+      <p class="mo-text"><strong>{{ f.label|e }}.</strong> {{ f.text|e }}</p>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="mo-rail">{% for f in s.steps %}<button type="button" data-step{% if loop.first %} aria-current="step"{% endif %}><i></i><span>{{ f.label|e }}</span></button>{% endfor %}</div>
+  <p class="mo-eg">{{ tr("Example data") }}</p>
+</figure>
+{% endmacro %}

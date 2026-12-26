@@ -26,6 +26,7 @@ from reckon_saas_platform import (
     marketing_bn,
     module_assets,
     module_content,
+    motion_content,
 )
 
 SITE_NAME = "ReckonERP"
@@ -1633,6 +1634,7 @@ def home_page(base: str, modules: list[dict], integrations=None, profiles=None, 
         software=(SITE_NAME, description, [offer for module in modules for offer in plan_offers(base, module)]),
         same_as=profiles,
         latest_articles=latest,
+        motions={key: motion_content.MOTIONS[key] for key in ("erp", "crm", "sales", "aura")},
         features=FEATURE_LIST,
         modules=modules,
         integrations=list(integrations or INTEGRATIONS_LIST),
@@ -1662,6 +1664,7 @@ def feature_page(base: str, feature: dict) -> dict:
         trail=[("Home", HOME), ("Features", FEATURES), (feature["title"], feature_url(feature["slug"]))],
         faqs=feature["faqs"],
         feature=feature,
+        motion=motion_content.for_feature(feature["slug"]),
         image=illustration(FEATURE_ILLUSTRATION.get(feature["slug"])),
         features=[f for f in FEATURE_LIST if f["slug"] != feature["slug"]],
     )
@@ -1814,6 +1817,7 @@ def module_page(base: str, module: dict, modules: list[dict]) -> dict:
         ),
         og_image=f"{base}{module['banner']['og']}" if module["banner"]["og"] else None,
         module=module,
+        motion=motion_content.for_module(module["key"]),
         video_id=MODULE_VIDEOS.get(module["key"]),
         module_articles=[a for a in _articles_for(module["key"])][:3],
         modules=[m for m in modules if m["key"] != module["key"]],

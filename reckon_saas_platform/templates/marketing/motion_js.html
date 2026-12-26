@@ -1,0 +1,21 @@
+<script>
+/* Animated stories: a step every 4.8 s, only while on screen. Choosing a step or Pause stops it; reduced motion starts paused. */
+(function(){
+  var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('[data-motion]').forEach(function(m){
+    var f=m.querySelectorAll('[data-frame]'),b=m.querySelectorAll('[data-step]'),p=m.querySelector('[data-mo-pause]'),i=0,t=0,seen=false,stop=calm;
+    function show(n){i=n;
+      f.forEach(function(x,k){x.classList.toggle('on',k===n)});
+      b.forEach(function(x,k){k===n?x.setAttribute('aria-current','step'):x.removeAttribute('aria-current')});}
+    function go(){clearTimeout(t);var run=seen&&!stop&&!document.hidden;m.classList.toggle('run',run);
+      if(run)t=setTimeout(function(){show((i+1)%f.length);go()},4800);}
+    function label(){p.textContent=p.getAttribute(stop?'data-play':'data-pause')}
+    p.hidden=false;label();
+    p.addEventListener('click',function(){stop=!stop;label();go()});
+    b.forEach(function(x,k){x.addEventListener('click',function(){stop=true;m.classList.add('live');label();show(k);go()})});
+    document.addEventListener('visibilitychange',go);
+    if(!window.IntersectionObserver){seen=true;m.classList.add('live');go();return}
+    new IntersectionObserver(function(e){seen=e[e.length-1].isIntersecting;if(seen)m.classList.add('live');go()},{threshold:.35}).observe(m);
+  });
+})();
+</script>

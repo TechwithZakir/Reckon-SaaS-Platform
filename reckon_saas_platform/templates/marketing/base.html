@@ -37,7 +37,7 @@
 <meta name="twitter:image" content="{{ page.og_image|e }}">
 {% for block in page.jsonld %}<script type="application/ld+json">{{ block }}</script>
 {% endfor %}<script>(function(){try{var t=localStorage.getItem("reckon_theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
-<style>{% include "reckon_saas_platform/templates/marketing/style.css" %}</style>
+<style>{% include "reckon_saas_platform/templates/marketing/style.css" %}{% if page.motion or page.motions %}{% include "reckon_saas_platform/templates/marketing/motion.css" %}{% endif %}</style>
 </head>
 <body>
 {% include "reckon_saas_platform/templates/marketing/header.html" %}
@@ -60,5 +60,6 @@
   })}
 })();
 </script>
+{% if page.motion or page.motions %}{% include "reckon_saas_platform/templates/marketing/motion_js.html" %}{% endif %}
 </body>
 </html>

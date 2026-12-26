@@ -351,6 +351,7 @@ BN.update(
 from reckon_saas_platform import marketing_bn_aura as _aura  # noqa: E402
 from reckon_saas_platform import marketing_bn_faq as _faq  # noqa: E402
 from reckon_saas_platform import marketing_bn_modules as _modules  # noqa: E402
+from reckon_saas_platform import marketing_bn_motion as _motion  # noqa: E402
 from reckon_saas_platform import marketing_bn_pages as _pages  # noqa: E402
 from reckon_saas_platform import marketing_bn_sales as _sales  # noqa: E402
 
@@ -361,6 +362,8 @@ BN.update(_faq.HOME_FAQS)
 BN.update(_faq.SITE)
 BN.update(_sales.SALES)
 BN.update(_aura.AURA)
+for _text, _bangla in _motion.MOTION.items():  # short words such as "Sales": text the site already has wins
+    BN.setdefault(_text, _bangla)
 
 # "Prefix ... | suffix" titles and "Questions about X" headings, matched when there is no exact entry.
 SUFFIXES = {

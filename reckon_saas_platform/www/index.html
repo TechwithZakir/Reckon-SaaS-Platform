@@ -2,6 +2,7 @@
 
 {% block content %}
 {% import "reckon_saas_platform/templates/marketing/macros.html" as m with context %}
+{% import "reckon_saas_platform/templates/marketing/motion.html" as mo with context %}
 <section class="hero">
   <div class="wrap">
     <div>
@@ -28,6 +29,7 @@
       <h2 id="agents-h">{{ tr("One AI team for your sales, messages, content, shop and campaigns") }}</h2>
       <p>{{ tr("Five agents share one workspace. Use Copilot and approve each step, or switch on Autopilot and let them work inside the limits you set.") }}</p>
     </div>
+    {{ mo.story(page.motions.sales) }}
     {{ m.agent_cards(mod.agents, glyphs) }}
     <div class="actions"><a class="btn solid lg" href="{{ u(mod.url)|e }}">{{ tr("See what each agent does") }}</a><a class="btn lg" href="{{ u("/reckonerp-signup?module=" ~ mod.key)|e }}">{{ tr("Sign up") }}</a></div>
   </div>
@@ -45,11 +47,18 @@
       <p class="note">{{ ai_note|e }}</p>
       <div class="actions"><a class="btn solid lg" href="{{ u("/features/aura-ai-assistant") }}">{{ tr("Meet Aura AI") }}</a><a class="btn lg" href="{{ u("/reckonerp-signup") }}">{{ tr("Sign up") }}</a></div>
     </div>
-    <img src="/assets/reckon_saas_platform/images/illus-ai.svg" width="480" height="320" alt="{{ tr("AI assistant drafting a reply that waits for a person to approve") }}" loading="lazy" decoding="async">
+    {{ mo.story(page.motions.aura) }}
   </div>
   <div class="wrap">
     <h3 class="aura-h">{{ tr("What Aura AI does for you") }}</h3>
     {{ m.aura_cards(aura_cards, glyphs, 4) }}
+  </div>
+</section>
+
+<section aria-labelledby="works-h">
+  <div class="wrap">
+    <div class="head"><h2 id="works-h">{{ tr("See how the ERP and CRM work") }}</h2><p>{{ tr("Follow one sale and one lead, step by step. Choose a step to stop on it.") }}</p></div>
+    <div class="mo-pair">{{ mo.story(page.motions.erp) }}{{ mo.story(page.motions.crm) }}</div>
   </div>
 </section>
 

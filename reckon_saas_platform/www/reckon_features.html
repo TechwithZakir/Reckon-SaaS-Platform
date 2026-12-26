@@ -2,6 +2,7 @@
 
 {% block content %}
 {% import "reckon_saas_platform/templates/marketing/macros.html" as m with context %}
+{% import "reckon_saas_platform/templates/marketing/motion.html" as mo with context %}
 {{ m.crumbs(page.trail) }}
 {% if page.feature %}
 <section class="page-hero">
@@ -15,12 +16,13 @@
       </ul>
       <div class="actions"><a class="btn solid lg" href="{{ u("/reckonerp-signup") }}">{{ tr("Sign up") }}</a><a class="btn lg" href="{{ u("/login") }}">{{ tr("Log in") }}</a></div>
     </div>
+    {% if page.motion %}{{ mo.story(page.motion) }}{% else %}
     <aside class="card" aria-label="{{ tr("Summary") }}">
       {% if page.image %}<img src="{{ page.image.src|e }}" width="{{ page.image.width }}" height="{{ page.image.height }}" alt="{{ page.image.alt|e }}" decoding="async">{% endif %}
       <span class="ico">{{ m.icon(glyphs[page.feature.icon]) }}</span>
       <h2 style="font-size:1.2rem">{{ tr("In short") }}</h2>
       <p>{{ page.feature.summary|e }}</p>
-    </aside>
+    </aside>{% endif %}
   </div>
 </section>
 {{ m.faq(page.faqs, "Questions about " ~ page.feature.title) }}

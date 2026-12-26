@@ -2,6 +2,7 @@
 
 {% block content %}
 {% import "reckon_saas_platform/templates/marketing/macros.html" as m with context %}
+{% import "reckon_saas_platform/templates/marketing/motion.html" as mo with context %}
 {{ m.crumbs(page.trail) }}
 {% if page.module %}
 <section class="page-hero">
@@ -43,7 +44,15 @@
 <section class="agents-band" id="agents" aria-labelledby="agents-h">
   <div class="wrap">
     <div class="head"><h2 id="agents-h">{{ tr("Meet the five agents") }}</h2><p>{{ tr("Five agents share one workspace. Use Copilot and approve each step, or switch on Autopilot and let them work inside the limits you set.") }}</p></div>
+    {{ mo.story(page.motion) }}
     {{ m.agent_cards(page.module.agents, glyphs) }}
+  </div>
+</section>
+{% elif page.motion %}
+<section class="alt" aria-labelledby="works-h">
+  <div class="wrap">
+    <div class="head"><h2 id="works-h">{{ tr("See how it works") }}</h2></div>
+    <div class="mo-wide">{{ mo.story(page.motion) }}</div>
   </div>
 </section>
 {% endif %}
