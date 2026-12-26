@@ -220,6 +220,7 @@
   .rk-btn.is-block { width: 100%; }
   .rk-btn.is-blue { background: linear-gradient(135deg, var(--rk-blue) 0%, var(--rk-blue-dark) 100%); box-shadow: 0 10px 22px rgba(19, 155, 217, 0.22); }
   .rk-btn.is-whatsapp { background: var(--rk-whatsapp); box-shadow: none; height: 38px; padding: 0 14px; font-size: 13px; white-space: nowrap; }
+  .grecaptcha-badge { visibility: hidden; }  /* it would cover the Chat button; the notice under the form replaces it */
   .rk-terms { font-size: 12px; color: var(--rk-muted); text-align: center; margin: 14px 0 0; }
 
   .rk-alert { display: none; padding: 12px 14px; border-radius: 10px; font-size: 14px; line-height: 1.45; margin-bottom: 18px; }
@@ -555,6 +556,10 @@
 
             <button class="rk-btn is-block" type="submit" id="rk-submit" data-label-trial="{{ t.submit|e }}" data-label-pay="{{ t.submit_pay|e }}">{{ t.submit }} →</button>
             <p class="rk-terms">{{ t.terms.format(company=(company.name|e)) }} {{ t.terms_agree }} <a href="/terms-and-conditions" target="_blank" rel="noopener">{{ t.terms_link }}</a></p>
+            {% if recaptcha_site_key and recaptcha_v3 %}
+            {# Google lets the floating badge be hidden only while this notice is shown. #}
+            <p class="rk-terms">{{ t.google_notice.format(privacy='<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">' ~ t.google_privacy ~ '</a>', terms='<a href="https://policies.google.com/terms" target="_blank" rel="noopener">' ~ t.google_terms ~ '</a>') }}</p>
+            {% endif %}
           </form>
           {% else %}
           <div class="rk-alert is-visible is-info">{{ t.no_plans }} <a href="mailto:{{ company.email }}">{{ company.email }}</a></div>

@@ -38,6 +38,13 @@ def _page_context(page, frappe, form_dict, modules=(DISTRIBUTION, CRM), plans=()
 
 
 class SignupPageLayoutTests(unittest.TestCase):
+    def test_the_google_badge_is_hidden_only_with_googles_notice_on_the_page(self):
+        html = (Path(__file__).resolve().parents[1] / "reckon_saas_platform" / "www" / "reckonerp_signup.html").read_text(encoding="utf-8")
+        self.assertIn(".grecaptcha-badge { visibility: hidden; }", html)
+        notice = html[html.index("Google lets the floating badge"):]
+        self.assertIn("https://policies.google.com/privacy", notice)
+        self.assertIn("https://policies.google.com/terms", notice)
+
     def test_plan_details_have_their_own_tab_on_one_column_screens(self):
         html = (Path(__file__).resolve().parents[1] / "reckon_saas_platform" / "www" / "reckonerp_signup.html").read_text(encoding="utf-8")
         for panel in ("rk-panel-prices", "rk-panel-details"):
