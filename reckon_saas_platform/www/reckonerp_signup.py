@@ -8,7 +8,12 @@ from frappe.utils import cint, flt, nowdate
 
 from reckon_saas_platform.constants import VENDOR_COMPANY
 from reckon_saas_platform.module_content import agent_names, current_description
-from reckon_saas_platform.recaptcha import RECAPTCHA_V3, get_recaptcha_site_key, get_recaptcha_type
+from reckon_saas_platform.recaptcha import (
+    RECAPTCHA_V3,
+    get_recaptcha_site_key,
+    get_recaptcha_type,
+    is_simple_sum,
+)
 from reckon_saas_platform.saas import email_verification_required, get_signup_settings
 from reckon_saas_platform.signup_i18n import LANGUAGE_COOKIE, LANGUAGES, get_strings, pick_language
 
@@ -33,7 +38,8 @@ def get_context(context):
     context.registration = registration if REGISTRATION_NAME.fullmatch(registration) else ""
     context.phone_required = bool(cint(get_signup_settings().require_phone_verification))
     context.email_required = email_verification_required()
-    context.recaptcha_site_key = get_recaptcha_site_key()
+    context.simple_sum = is_simple_sum()
+    context.recaptcha_site_key = None if context.simple_sum else get_recaptcha_site_key()
     context.recaptcha_v3 = bool(context.recaptcha_site_key) and get_recaptcha_type() == RECAPTCHA_V3
 
     context.modules = get_signup_modules()

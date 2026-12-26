@@ -135,6 +135,9 @@
     font-size: 15px; color: var(--rk-ink); background: var(--rk-card); outline: none; transition: border-color .15s, box-shadow .15s;
   }
   .rk-field input:focus, .rk-field select:focus { border-color: var(--rk-blue); box-shadow: 0 0 0 3px rgba(19, 155, 217, 0.15); }
+  .rk-sum label { font-size: 17px; } .rk-sum input { max-width: 140px; font-size: 18px; }
+  .rk-sum-retry { display: block; margin-top: 8px; padding: 8px 0; border: 0; background: none; color: var(--rk-blue); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
+  .rk-sum-retry[hidden] { display: none; }
   .rk-hint { display: block; color: var(--rk-muted); font-size: 12px; margin-top: 6px; line-height: 1.45; }
   .rk-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .rk-muted-note { font-size: 13px; color: var(--rk-muted); padding: 14px; border: 1px dashed var(--rk-line); border-radius: 10px; margin: 0; }
@@ -521,6 +524,13 @@
             <input type="hidden" id="captcha_token" name="captcha_token" value="">
             {% if recaptcha_site_key and not recaptcha_v3 %}
             <div class="rk-field"><div class="g-recaptcha" data-sitekey="{{ recaptcha_site_key|e }}" data-hl="{{ lang }}"></div></div>
+            {% endif %}
+            {% if simple_sum %}
+            <div class="rk-field rk-sum">
+              <label for="rk-sum" data-sum-question>…</label>
+              <input id="rk-sum" type="text" inputmode="numeric" autocomplete="off" maxlength="3" required>
+              <button type="button" class="rk-sum-retry" data-sum-retry hidden>{{ t.js.sum_failed }}</button>
+            </div>
             {% endif %}
             {# Sites with another captcha verifier hook render their widget here and fill #captcha_token. #}
             {% block signup_captcha %}{% endblock %}
@@ -1225,6 +1235,30 @@
     }
 
     if (form) {
+      // The simple sum: asked by the server, answered once, and replaced after every attempt.
+      const sumInput = document.getElementById("rk-sum");
+      let sumId = "";
+      let sumTotal = 0;
+      async function loadSum() {
+        if (!sumInput) return;
+        const retry = document.querySelector("[data-sum-retry]");
+        sumId = "";
+        sumInput.value = "";
+        try {
+          const sum = await call("reckon_saas_platform.recaptcha.new_sum", {});
+          sumId = sum.id;
+          sumTotal = sum.a + sum.b;
+          document.querySelector("[data-sum-question]").textContent = fill(T.sum_question, sum);
+          retry.hidden = true;
+        } catch (error) {
+          retry.hidden = false;
+        }
+      }
+      if (sumInput) {
+        document.querySelector("[data-sum-retry]").addEventListener("click", loadSum);
+        loadSum();
+      }
+
       form.addEventListener("submit", async function (event) {
         event.preventDefault();
         checkPasswordsMatch();
@@ -1234,7 +1268,22 @@
         }
         if (!form.reportValidity()) return;
         const captcha = document.getElementById("captcha_token");
-        if (RECAPTCHA_V3_KEY) {
+        if (sumInput) {
+          if (!sumId) {
+            await loadSum();
+            showAlert(T.robot, "error");
+            return;
+          }
+          const answer = sumInput.value.trim().replace(/[০-৯]/g, (d) => "০১২৩৪৫৬৭৮৯".indexOf(d));
+          // The server decides; this only saves the visitor a round trip for a slip.
+          if (answer !== String(sumTotal)) {
+            showAlert(T.sum_wrong, "error");
+            await loadSum();
+            sumInput.focus();
+            return;
+          }
+          captcha.value = sumId + ":" + answer;
+        } else if (RECAPTCHA_V3_KEY) {
           // v3 is invisible: ask Google for a fresh score token on each submit.
           try {
             captcha.value = await new Promise(function (resolve, reject) {
@@ -1283,6 +1332,7 @@
           showAlert(error.message, "error");
         } finally {
           if (window.grecaptcha && document.querySelector(".g-recaptcha")) window.grecaptcha.reset();
+          loadSum();
           submit.disabled = false;
         }
       });

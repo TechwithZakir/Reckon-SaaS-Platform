@@ -41,7 +41,12 @@ from reckon_saas_platform.module_registry import (
     get_module_definition,
     get_seed_handlers,
 )
-from reckon_saas_platform.recaptcha import is_recaptcha_configured, verify_recaptcha
+from reckon_saas_platform.recaptcha import (
+    is_recaptcha_configured,
+    is_simple_sum,
+    verify_recaptcha,
+    verify_simple_sum,
+)
 from reckon_saas_platform.saas_security import is_vendor_user
 from reckon_saas_platform.sms import (
     is_sms_configured,
@@ -393,14 +398,17 @@ def resend_registration_verification_email(registration: str):
 def verify_signup_captcha(token: str | None) -> None:
     """Run the signup captcha verifiers.
 
-    Google reCAPTCHA runs when its keys are set in SaaS Platform Settings. Apps
+    The simple sum runs when it is the type chosen in SaaS Platform Settings;
+    otherwise Google reCAPTCHA runs when its keys are set there. Apps
     can add verifiers with the ``reckon_saas_signup_captcha_verifier`` hook; each
     is called as ``verifier(token=..., ip=...)`` and must return truthy. When
     captcha is required (settings or ``reckon_saas_require_captcha`` in site
     config) and no verifier is available, signups are refused.
     """
     verifiers = []
-    if is_recaptcha_configured():
+    if is_simple_sum():
+        verifiers.append(verify_simple_sum)
+    elif is_recaptcha_configured():
         verifiers.append(verify_recaptcha)
     verifiers.extend(frappe.get_attr(path) for path in frappe.get_hooks("reckon_saas_signup_captcha_verifier") or [])
     if not verifiers:

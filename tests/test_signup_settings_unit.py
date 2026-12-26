@@ -128,6 +128,39 @@ class OptionalEmailVerificationTests(unittest.TestCase):
             enqueue.assert_not_called()
 
 
+class SimpleSumTests(unittest.TestCase):
+    def test_right_answer_passes_once_and_wrong_answers_use_the_sum_up(self):
+        with platform_modules("recaptcha") as (_frappe, (recaptcha,)):
+            one = recaptcha.new_sum()
+            self.assertEqual(set(one), {"id", "a", "b"})
+            right = f"{one['id']}:{one['a'] + one['b']}"
+            self.assertTrue(recaptcha.verify_simple_sum(right))
+            self.assertFalse(recaptcha.verify_simple_sum(right))
+            two = recaptcha.new_sum()
+            self.assertFalse(recaptcha.verify_simple_sum(f"{two['id']}:{two['a'] + two['b'] + 1}"))
+            self.assertFalse(recaptcha.verify_simple_sum(f"{two['id']}:{two['a'] + two['b']}"))
+
+    def test_bangla_digits_are_accepted_and_junk_is_not(self):
+        with platform_modules("recaptcha") as (_frappe, (recaptcha,)):
+            one = recaptcha.new_sum()
+            bangla = str(one["a"] + one["b"]).translate(str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯"))
+            self.assertTrue(recaptcha.verify_simple_sum(f"{one['id']}: {bangla} "))
+            for junk in (None, "", "5", ":5", "x" * 24 + ":5", "a b:5", 5, ["x"]):
+                self.assertFalse(recaptcha.verify_simple_sum(junk))
+
+    def test_signup_uses_the_sum_only_when_it_is_chosen(self):
+        with platform_modules("saas", "recaptcha") as (frappe, (saas, recaptcha)):
+            frappe.settings = FakeSettings(recaptcha_type="Simple Sum", require_captcha=1)
+            with self.assertRaises(saas.SignupValidationError):
+                saas.verify_signup_captcha(None)
+            one = recaptcha.new_sum()
+            saas.verify_signup_captcha(f"{one['id']}:{one['a'] + one['b']}")
+            frappe.settings = FakeSettings(require_captcha=1)
+            one = recaptcha.new_sum()
+            with self.assertRaises(saas.SignupUnavailableError):
+                saas.verify_signup_captcha(f"{one['id']}:{one['a'] + one['b']}")
+
+
 class RecaptchaV3Tests(unittest.TestCase):
     def _settings(self, **values):
         return FakeSettings(
