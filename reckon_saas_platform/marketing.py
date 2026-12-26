@@ -86,7 +86,6 @@ ILLUSTRATIONS = {
 }
 # Product videos kept on Google Drive (shared "anyone with the link"); the module page embeds Drive's player.
 MODULE_VIDEOS = {
-    "distribution": "1xOYmfJ0r3OBb9Dx3nwvdNbeBGng4I19K",
     "accounts": "1nsikahuExyRWXHbxCPVwcWShTQR_lNA2",
     "sales_agent": "1CqrHqIzJlR5nAIXtJ-10Svgagii9vA-f",
     "crm": "1u0XKAARC3RoaCKumnwRXLXzUdPYFSrhc",
