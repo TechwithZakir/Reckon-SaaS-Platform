@@ -6,14 +6,18 @@
   function letters(t){return window.Intl&&Intl.Segmenter?Array.from(new Intl.Segmenter().segment(t),function(s){return s.segment}):Array.from(t)}
   document.querySelectorAll('[data-motion]').forEach(function(m){
     var f=m.querySelectorAll('[data-frame]'),b=m.querySelectorAll('[data-step]'),p=m.querySelector('[data-mo-pause]'),
-      box=m.querySelector('.mo-in'),line=box.querySelector('[data-type]'),send=box.querySelector('[data-send]'),
+      box=m.querySelector('.mo-in'),line=box.querySelector('[data-type]'),send=box.querySelector('[data-send]'),mouse=m.querySelector('[data-mouse]'),
       i=0,run=0,on=false,once=false,seen=false,stop=calm;
     m.querySelectorAll('.mo-say').forEach(function(s){
       var w=s.textContent.split(' ');s.textContent='';
       w.forEach(function(x,k){var e=document.createElement('span');e.textContent=x;if(k)s.append(' ');s.append(e)});
     });
+    /* Moves the pointer to a place inside e, given as shares of its width and height; ms 0 puts it there at once. */
+    function point(e,x,y,ms){var a=m.getBoundingClientRect(),r=e.getBoundingClientRect();
+      mouse.style.transition='opacity .3s'+(ms?',transform '+ms+'ms cubic-bezier(.45,.05,.2,1)':'');
+      mouse.style.transform='translate('+Math.round(r.left-a.left+r.width*x)+'px,'+Math.round(r.top-a.top+r.height*y)+'px)'}
     function idle(){box.classList.remove('typing','short');line.textContent=line.getAttribute('data-empty')}
-    function whole(){run++;on=false;m.classList.remove('fresh');send.classList.remove('sent');show(i);f[i].classList.remove('hide');f[i].querySelectorAll('.busy,.press').forEach(function(x){x.classList.remove('busy','press')});idle()}
+    function whole(){run++;on=false;m.classList.remove('fresh');send.classList.remove('sent');mouse.classList.remove('on','tap');show(i);f[i].classList.remove('hide');f[i].querySelectorAll('.busy,.press').forEach(function(x){x.classList.remove('busy','press')});idle()}
     function show(n){f.forEach(function(x,k){x.classList.toggle('on',k===n)});mark(n)}
     function mark(n){i=n;b.forEach(function(x,k){k===n?x.setAttribute('aria-current','step'):x.removeAttribute('aria-current')})}
     function clear(x){x.querySelectorAll('.in,.busy,.press').forEach(function(e){e.classList.remove('in','busy','press')});x.classList.add('hide')}
@@ -21,19 +25,22 @@
       var me=++run,x=f[i],q=function(s){return x.querySelector(s)},ask=letters(q('[data-ask]').textContent),k,t='';
       function wait(ms){return new Promise(function(ok,no){setTimeout(function(){me===run?ok():no(0)},ms)})}
       function put(e){e.classList.add('in')}
+      async function tap(e,x,y,ms){point(e,x,y,ms);await wait(ms+120);mouse.classList.add('tap');await wait(180)}
+      function lift(){mouse.classList.remove('tap')}
       on=true;if(x.classList.contains('on')){clear(x);m.classList.add('fresh')}
       mark(i);idle(); /* the last answer stays on screen while the next question is typed */
       try{
-        await wait(500);line.textContent='';box.classList.add('typing','short');
-        for(k=0;k<ask.length;k++){t+=ask[k];line.textContent=t;box.classList.toggle('short',line.scrollWidth<=line.clientWidth);await wait(ask[k]===' '?60:30)}
-        await wait(350);send.classList.add('sent');await wait(250);send.classList.remove('sent');idle();
+        if(!mouse.classList.contains('on')){point(m,.72,.42,0);mouse.classList.add('on')}
+        await wait(600);await tap(box,.3,.55,900);line.textContent='';box.classList.add('typing','short');
+        for(k=0;k<ask.length;k++){t+=ask[k];line.textContent=t;box.classList.toggle('short',line.scrollWidth<=line.clientWidth);await wait(ask[k]===' '?60:30);if(k===2)lift()}
+        await wait(250);await tap(send,.5,.5,650);send.classList.add('sent');await wait(250);send.classList.remove('sent');idle();lift();
         clear(x);m.classList.remove('fresh');show(i);
-        put(q('[data-p=me]'));await wait(650);put(q('[data-p=pass]'));await wait(800);
+        put(q('[data-p=me]'));await wait(350);point(box,.82,.6,900);await wait(300);put(q('[data-p=pass]'));await wait(800);
         put(q('[data-p=who]'));await wait(350);
         for(var w of x.querySelectorAll('[data-p=work]')){w.classList.add('busy');put(w);await wait(850);w.classList.remove('busy')}
         put(q('[data-p=say]'));for(var s of x.querySelectorAll('.mo-say span')){put(s);await wait(55)}
         if(q('[data-p=card]')){await wait(250);put(q('[data-p=card]'))}
-        if(q('[data-yes]')){await wait(1100);q('[data-yes]').classList.add('press');await wait(1400);put(q('[data-p=done]'))}
+        if(q('[data-yes]')){await wait(900);await tap(q('[data-yes]'),.6,.6,900);q('[data-yes]').classList.add('press');await wait(350);lift();put(q('[data-p=done]'))}
         await wait(3600);
         if(once||stop){whole();return}
         mark((i+1)%f.length);play();

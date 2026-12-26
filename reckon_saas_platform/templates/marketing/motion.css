@@ -1,6 +1,6 @@
 /* The "Ask AI" demo (motion.html). Every base style is the finished chat. Only .hide, which the script adds while it
    plays a turn, holds parts back, so pausing, printing, no JavaScript and reduced motion all show complete answers. */
-.mo{container-type:inline-size;margin:0;padding:18px;border-radius:24px;color:#eaf2ff;background:radial-gradient(420px 220px at 100% 0,rgba(124,92,240,.45),transparent 70%),linear-gradient(150deg,#0b1f3a,#14305f);border:1px solid rgba(255,255,255,.16);text-align:left;font-size:.95rem;line-height:1.45}
+.mo{position:relative;container-type:inline-size;margin:0;padding:18px;border-radius:24px;color:#eaf2ff;background:radial-gradient(420px 220px at 100% 0,rgba(124,92,240,.45),transparent 70%),linear-gradient(150deg,#0b1f3a,#14305f);border:1px solid rgba(255,255,255,.16);text-align:left;font-size:.95rem;line-height:1.45}
 .mo p,.mo ul{margin:0;padding:0;list-style:none;max-width:none}
 .mo button{font:inherit;color:inherit;background:none;cursor:pointer}
 .mo-top{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.14)}
@@ -39,7 +39,13 @@
 .mo-bars .ahead{background:none;border:2px dashed #6bdc3a;border-bottom:0}
 .mo .mo-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-bottom:4px}
 .mo-yes{position:relative;padding:6px 20px;border-radius:999px;background:#6bdc3a;color:#08210a;font-weight:800}
-.mo-cur{position:absolute;right:-6px;bottom:-12px;width:24px;height:24px;fill:#fff;stroke:#0b1f3a;stroke-width:1.5}
+/* The pointer: its tip is the element's top left corner. Shown only while a demo plays. */
+.mo-mouse{position:absolute;left:0;top:0;z-index:2;width:26px;height:26px;pointer-events:none;opacity:0}
+.mo-mouse.on{opacity:1}
+.mo-mouse svg{display:block;width:26px;height:26px;margin:-2px 0 0 -4px;fill:#fff;stroke:#0b1f3a;stroke-width:1.5;stroke-linejoin:round;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.mo-mouse::before{content:"";position:absolute;left:-17px;top:-17px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.55);opacity:0}
+.mo-mouse.tap::before{animation:mo-tap .45s}
+.mo-mouse.tap svg{animation:mo-press .3s}
 .mo-done{display:flex;align-items:center;gap:8px;font-weight:700}
 .mo-pic{height:132px;position:relative;border-radius:11px;overflow:hidden;background:linear-gradient(135deg,#7c5cf0,#ec6ead 60%,#ffb25e)}
 .mo-pic i{position:absolute;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.22);right:8%;top:12%}
@@ -73,20 +79,18 @@
 @media screen{
 .mo .hide [data-p]{opacity:0;transform:translateY(10px)}
 .mo .hide [data-p].in{opacity:1;transform:none;transition:opacity .35s,transform .35s}
-.mo .hide .mo-cur{opacity:0}
 .mo .hide .busy .mo-ok{background:none;border:2.5px solid rgba(255,255,255,.3);border-top-color:#6bdc3a;animation:mo-spin .7s linear infinite}.mo .hide .busy .mo-ok::after{content:none}
 .mo .hide .mo-say span{opacity:0}.mo .hide .mo-say .in{opacity:1;transition:opacity .2s}
 .mo .hide .in .mo-bar i{animation:mo-wide .9s calc(var(--d)*.2s + .2s) both cubic-bezier(.3,.8,.3,1)}
 .mo .hide .in .mo-bars i{animation:mo-grow .7s calc(var(--d)*.09s + .2s) both cubic-bezier(.3,.8,.3,1)}
 .mo .hide .in .mo-pic{animation:mo-pop .6s both}
 .mo .hide .mo-stamp{animation:mo-pop .5s 1.4s both}
-.mo .hide .press .mo-cur{opacity:1;animation:mo-cur 1s both cubic-bezier(.5,0,.2,1)}
-.mo .hide .press{animation:mo-press .35s 1s}
+.mo .hide .press{animation:mo-press .35s}
 .mo .sent{animation:mo-press .3s}
 }
 @keyframes mo-spin{to{transform:rotate(1turn)}}
 @keyframes mo-wide{from{transform:scaleX(0)}}
 @keyframes mo-grow{from{transform:scaleY(0)}}
 @keyframes mo-pop{from{opacity:0;transform:scale(.8)}}
-@keyframes mo-cur{from{opacity:0;transform:translate(120px,40px)}}
+@keyframes mo-tap{from{opacity:.9;transform:scale(.2)}to{opacity:0;transform:scale(1.2)}}
 @keyframes mo-press{50%{transform:scale(.9)}}
