@@ -106,6 +106,9 @@ class TourPageTests(unittest.TestCase):
             self.assertEqual(html.count('class="ft ft-mini"'), expected[0], path)
             self.assertNotIn("illus-", html, path)
             self.assertEqual(html.count("ft-card ft-ask"), 0 if path == "/features" else 1, path)
+            if path != "/features":
+                cards = html[: html.index("ft-card ft-ask")].rsplit('<ul class="grid">', 1)[1]
+                self.assertEqual(cards.count('class="card"'), 3, path)  # third in the list
 
 
 if __name__ == "__main__":

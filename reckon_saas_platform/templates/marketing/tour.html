@@ -32,7 +32,7 @@
 
 {% macro mini(t) %}<div class="ft ft-mini" data-ft-mini style="--dark:{{ t.dark }};--light:{{ t.light }}"><div class="on">{{ scene(t.scene) }}</div></div>{% endmacro %}
 
-{# The assistant's card at the end of a list of modules. #}
+{# The assistant's card in a list of modules. #}
 {% macro aura_card(c, tag="h3") %}<li><article class="card">{{ mini(c.mini) }}<{{ tag }}{% if tag == "h2" %} style="font-size:1.1rem"{% endif %}>{{ c.name|e }}</{{ tag }}><p>{{ c.tagline|e }}</p><a class="more" href="{{ u(c.url)|e }}">{{ tr("About {name}")|replace("{name}", c.name|e) }}</a></article></li>{% endmacro %}
 
 {% macro tour(t) %}

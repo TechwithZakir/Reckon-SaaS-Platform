@@ -241,7 +241,7 @@ SHOWCASE = {
     "ai": {"dark": _DEFAULT[0], "light": _DEFAULT[1], "scene": _FEATURES["aura-ai-assistant"][0][2]},
 }
 
-# The assistant's own card after the modules on the home page and the modules page: it is part of every module, not one to buy.
+# The assistant's own card, third among the modules on the home page and the modules page: it is part of every module, not one to buy.
 AURA_CARD = {
     "name": "Reckon Ask Aura AI",
     "tagline": "Ask about sales, dues, stock or staff in your own words. The answer comes from your own records. Included with every module.",
