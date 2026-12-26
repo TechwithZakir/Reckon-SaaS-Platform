@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from frappe_stub import REPO_ROOT, _Dict, platform_modules
 from test_i18n_theme_currency_unit import BASE, plan, request_path
@@ -45,8 +45,14 @@ class PricingOrderTests(unittest.TestCase):
 
     def test_the_signup_picker_uses_the_same_order(self):
         with platform_modules("www.reckonerp_signup", "marketing") as (frappe, (signup, _marketing)):
-            frappe.get_all = Mock(return_value=[_Dict(name=k, module_name=k, description="", features="") for k in sorted(KEYS)])
-            self.assertEqual([m["key"] for m in signup.get_signup_modules()], WANTED)
+            rows = {
+                "SaaS Module": [_Dict(name=k, module_name=k, description="", features="") for k in sorted([*KEYS, "pos", "no_plans"])],
+                "SaaS Plan": [_Dict(saas_module=k) for k in [*KEYS, "pos"]],
+            }
+            frappe.get_all = Mock(side_effect=lambda doctype, **_kw: rows[doctype])
+            with patch("reckon_saas_platform.module_registry.addon_keys", return_value={"pos"}):
+                shown = [m["key"] for m in signup.get_signup_modules()]
+            self.assertEqual(shown, WANTED)  # neither the add-on nor the module without a plan
 
 
 @unittest.skipUnless(jinja2, "jinja2 is not installed")

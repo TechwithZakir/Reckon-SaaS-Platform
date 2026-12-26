@@ -138,7 +138,7 @@ class SignupPageLanguageAndContactTests(unittest.TestCase):
 
     def test_whatsapp_link_names_the_module(self):
         with platform_modules("www.reckonerp_signup") as (frappe, (page,)):
-            context = _page_context(page, frappe, {"module": "distribution"})
+            context = _page_context(page, frappe, {"module": "distribution"}, plans=self.PLANS[:1])
         url = urlparse(context.whatsapp_url)
         self.assertEqual((url.netloc, url.path), ("wa.me", "/8801325009955"))
         self.assertIn("Distribution SaaS", unquote(parse_qs(url.query)["text"][0]))

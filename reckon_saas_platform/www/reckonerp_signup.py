@@ -222,9 +222,15 @@ def _comparison_rows(plan_names: list[str]) -> dict[str, list[dict]]:
 
 
 def get_signup_modules() -> list[dict]:
-    """Modules on sale, for the picker and the module-specific heading, in the website's module order."""
-    from reckon_saas_platform.marketing import in_module_order
+    """Modules on sale, for the picker and the module-specific heading, in the website's module order.
 
+    Add-ons (POS) and modules without an enabled plan are left out: there is nothing to choose for them.
+    """
+    from reckon_saas_platform.marketing import in_module_order
+    from reckon_saas_platform.module_registry import addon_keys
+
+    addons = addon_keys()
+    with_plans = {row.saas_module for row in frappe.get_all("SaaS Plan", filters={"enabled": 1}, fields=["saas_module"], ignore_permissions=True)}
     modules = []
     for row in frappe.get_all(
         "SaaS Module",
@@ -233,7 +239,7 @@ def get_signup_modules() -> list[dict]:
         order_by="module_name asc",
         ignore_permissions=True,
     ):
-        if not MODULE_KEY.fullmatch(row.name or ""):
+        if not MODULE_KEY.fullmatch(row.name or "") or row.name in addons or row.name not in with_plans:
             continue
         modules.append(
             {
