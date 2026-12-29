@@ -108,10 +108,14 @@ class ContentTests(unittest.TestCase):
         self.assertIn("cannot delete records, make payments, post journal entries", fits["ai-assistant-for-accounting-software"])
         self.assertIn("nothing changes in your records until you review and approve it", fits["self-service-erp-implementation-with-ai"])
 
-    def test_styles_are_real_cover_styles(self):
-        valid = {"cloud", "spreadsheet", "route", "servers", "people", "crm", "stack", "ai", "privacy", "globe"}
-        for post in self.posts:
-            self.assertIn(post["style"], valid, post["slug"])
+    def test_styles_are_options_of_the_cover_style_field(self):
+        import json
+
+        doctype = json.loads((PKG / "seo_agent_studio" / "doctype" / "seo_article" / "seo_article.json").read_text(encoding="utf-8"))
+        field = next(f for f in doctype["fields"] if f["fieldname"] == "cover_style")
+        valid = {option for option in field["options"].split("\n") if option}
+        for post in self.posts + self.by["blog_ai_guides"].AI_GUIDES:
+            self.assertIn(post["style"], valid, post["slug"])  # a style outside the Select options fails the insert
 
 
 class SeedTests(unittest.TestCase):

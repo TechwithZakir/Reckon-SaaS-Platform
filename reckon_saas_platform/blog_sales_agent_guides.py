@@ -174,7 +174,7 @@ SALES_AGENT_GUIDES = [
         "keywords": "AI content agent, AI social media marketing, AI post generator, social media automation, content calendar",
         "module": "sales_agent",
         "category": "Article",
-        "style": "globe",
+        "style": "ai",
         "short": "an AI content agent plans a week of posts, writes them and makes pictures, carousels and short videos with your logo. Approve the calendar yourself at first, and let Autopilot publish daily picture posts once the drafts match your brand.",
         "story_title": "The page that went quiet in March",
         "story": [
