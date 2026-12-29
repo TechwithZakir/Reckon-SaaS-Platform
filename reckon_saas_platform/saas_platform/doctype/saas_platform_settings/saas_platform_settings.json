@@ -540,7 +540,7 @@
    "fieldname": "crm_leads_enabled",
    "fieldtype": "Check",
    "label": "Save Signups as CRM Leads",
-   "description": "Unfinished signups, and every submitted one: New with the source Web Signup, tagged Trial subscription on a free trial. The first verified payment converts the lead into a won deal.",
+   "description": "Unfinished signups, and every submitted one: New with the source Web Signup, tagged Trial subscription on a free trial, else Pay Now subscription. The first verified payment converts the lead into a won deal.",
    "default": "0"
   },
   {

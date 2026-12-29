@@ -6,7 +6,7 @@ until then). The lead goes to the CRM of the seller company (SaaS Platform Setti
 same person comes back on a later day, the same lead gets a new entry in its visit log instead of a second lead.
 
 A visitor who submits the form becomes (or stays) a New lead with the source "Web Signup"; one who starts on a free
-trial is also tagged "Trial subscription". Their first verified payment converts the lead and makes a won deal of it.
+trial is also tagged "Trial subscription", any other "Pay Now subscription". Their first verified payment converts the lead and makes a won deal of it.
 """
 
 from __future__ import annotations
@@ -25,6 +25,7 @@ DEFAULT_SOURCE = "ReckonERP Signup (not completed)"
 MAX_EVENTS = 150
 SIGNUP_SOURCE = "Web Signup"
 TRIAL_TAG = "Trial subscription"
+PAY_NOW_TAG = "Pay Now subscription"
 DEAL = "CRM Deal"
 LOG_MARK = "Visit log"  # every visit entry on a lead starts with this, so the next visit can find today's
 
@@ -416,8 +417,7 @@ def _signup_lead(registration) -> str:
             }
         ).insert(ignore_permissions=True)
     trial = _is_trial(registration)
-    if trial:
-        lead.add_tag(TRIAL_TAG)
+    lead.add_tag(TRIAL_TAG if trial else PAY_NOW_TAG)
     lead.add_comment(
         "Comment",
         (_("Signed up on a free trial: {0}. Interested in: {1}.") if trial else _("Signed up: {0}. Interested in: {1}.")).format(

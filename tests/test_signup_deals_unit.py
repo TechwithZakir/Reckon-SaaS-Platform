@@ -136,12 +136,13 @@ class SignupLeadTests(unittest.TestCase):
             self.assertEqual(fake.rows[("SaaS Registration", "REG-1")]["crm_lead"], lead["name"])
             self.assertEqual(fake.all("CRM Deal"), [])
 
-    def test_a_signup_without_a_trial_is_a_new_lead_without_the_tag(self):
+    def test_a_signup_without_a_trial_is_a_new_lead_tagged_pay_now(self):
         for values in ({"start_mode": "Pay Now"}, {"plan": "No Trial Plan"}):
             with site() as (_f, leads, fake):
                 leads.record_signup(signup(fake, **values))
-                self.assertEqual([lead["status"] for lead in fake.all("CRM Lead")], ["New"])
-                self.assertEqual(fake.tags, [])
+                (lead,) = fake.all("CRM Lead")
+                self.assertEqual((lead["status"], lead["source"]), ("New", "Web Signup"))
+                self.assertEqual(fake.tags, [(lead["name"], "Pay Now subscription")])
 
     def test_the_lead_of_the_unfinished_signup_is_reused(self):
         cases = (("New", "ReckonERP Signup (not completed)", "New", "Web Signup"), ("Contacted", "Facebook", "Contacted", "Facebook"),
