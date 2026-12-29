@@ -248,6 +248,19 @@ covers. Every post page ends with the same closing section
 package, our expertise, contact), defined in `templates/marketing/company_close.html` and `SERVICES` in
 `marketing.py`; the home page shows the same services.
 
+Five AI copilot and automation posts (what an AI copilot in ERP is, AI agent permissions and approvals, copilot vs
+autopilot for AI sales agents, AI data entry for invoices and orders, AI sales forecasting and reorder planning) live
+in `blog_ai_guides.py` and are loaded **once, as drafts**, by the patch `seed_ai_guide_blog_drafts`. They follow the
+same structure and rules as the guides, and say nothing about Aura AI Assistance or the Sales AI Agent beyond what the
+product pages state. Review and publish them the same way.
+
+Ten more posts follow the same pattern and are loaded once, as drafts, by the patch
+`seed_agent_and_module_blog_drafts`: `blog_sales_agent_guides.py` has one post for each of the five Sales AI Agent
+agents (lead generation and scoring, omnichannel inbox, content and media, commerce, campaigns), and
+`blog_aura_module_guides.py` covers Aura AI Assistance in ReckonBooks, HRMS, Distribution and CRM plus self-service
+implementation. Their tests tie each claim to `module_content` and `aura_content`, so a change to what an agent does
+should be made in both places.
+
 ### Languages, currencies and theme on the public site
 
 - **Bangla** pages live under `/bn` (`/bn`, `/bn/pricing`, `/bn/modules/<key>` and so on) with their own canonical
