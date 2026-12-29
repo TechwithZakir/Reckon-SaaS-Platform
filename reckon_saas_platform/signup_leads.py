@@ -3,8 +3,10 @@
 The signup page sends what a visitor has typed once it holds a usable email address or mobile number, together with the
 pages they looked at, the currency and language they chose and the modules they went through (kept in their own browser
 until then). The lead goes to the CRM of the seller company (SaaS Platform Settings, CRM Leads from Signup). When the
-same person comes back on a later day, the same lead gets a new entry in its visit log instead of a second lead. A
-visitor who submits the form is marked as having completed signup.
+same person comes back on a later day, the same lead gets a new entry in its visit log instead of a second lead.
+
+A visitor who submits the form becomes (or stays) a New lead with the source "Web Signup"; one who starts on a free
+trial is also tagged "Trial subscription". Their first verified payment converts the lead and makes a won deal of it.
 """
 
 from __future__ import annotations
@@ -21,6 +23,9 @@ from frappe.utils import cint, validate_email_address
 LEAD = "CRM Lead"
 DEFAULT_SOURCE = "ReckonERP Signup (not completed)"
 MAX_EVENTS = 150
+SIGNUP_SOURCE = "Web Signup"
+TRIAL_TAG = "Trial subscription"
+DEAL = "CRM Deal"
 LOG_MARK = "Visit log"  # every visit entry on a lead starts with this, so the next visit can find today's
 
 
@@ -354,21 +359,226 @@ def capture(business_name=None, owner_name=None, owner_email=None, owner_phone=N
         return {"saved": False}
 
 
-def mark_signup_submitted(registration, method=None) -> None:
-    """``SaaS Registration.after_insert``: the visitor submitted the form, so their lead is no longer an abandoned one."""
+# ---- a submitted signup: New lead, then a won deal once it is paid ----------------------------------------------
+def _signup_source(company: str) -> str:
+    """"Web Signup", owned by the seller company. Source names are unique on the site, so a tenant may already use it."""
+    doctype = "CRM Lead Source"
+    owned = frappe.get_meta(doctype).has_field("rsa_company")
+    for name in (SIGNUP_SOURCE, f"{SIGNUP_SOURCE} - {frappe.db.get_value('Company', company, 'abbr') or company}"):
+        if not frappe.db.exists(doctype, name):
+            values = {"doctype": doctype, "source_name": name, **({"rsa_company": company} if owned else {})}
+            return frappe.get_doc(values).insert(ignore_permissions=True).name
+        if not owned or (frappe.db.get_value(doctype, name, "rsa_company") or company) == company:
+            return name
+    return ""
+
+
+def _is_trial(registration) -> bool:
+    if registration.get("start_mode") == "Pay Now" or not registration.get("plan"):
+        return False
+    return cint(frappe.db.get_value("SaaS Plan", registration.get("plan"), "trial_days")) > 0
+
+
+def _signup_lead(registration) -> str:
+    """The lead of a submitted signup: the unfinished one the visitor already had, else a new one."""
+    company = seller_company()
+    email = _email(registration.get("owner_email"))
+    phone = _phone("+" + str(registration.get("owner_phone")).lstrip("+")) if registration.get("owner_phone") else ""
+    business, person = _clean(registration.get("business_name")), _clean(registration.get("owner_name"))
+    source = _signup_source(company)
+    name = _find_lead(company, email, phone)
+    if name and cint(frappe.db.get_value(LEAD, name, "converted")):
+        name = None  # already a deal: this is another business of the same person
+    if name:
+        lead = frappe.get_doc(LEAD, name)
+        unfinished = _clean(_settings().get("crm_lead_source"), 140) or DEFAULT_SOURCE
+        if lead.get("source") in (None, "", unfinished):
+            lead.source = source  # a lead that came from elsewhere (an advert, the Sales Agent) keeps its source
+        # What was typed into the submitted form is the final version of these.
+        for field, value in (("organization", business), ("first_name", person), ("email", email), ("mobile_no", phone)):
+            if value and (not lead.get(field) or field == "organization"):
+                lead.set(field, value)
+        # A closed lead is open again; one the sales team is working on keeps its stage.
+        if lead.status == "Converted" or frappe.db.get_value("CRM Lead Status", lead.status, "type") == "Lost":
+            lead.status = "New"
+        lead.save(ignore_permissions=True)
+    else:
+        lead = frappe.get_doc(
+            {
+                "doctype": LEAD,
+                "company": company,
+                "first_name": person or business or email.split("@")[0] or phone,
+                "organization": business,
+                "email": email or None,
+                "mobile_no": phone or None,
+                "source": source,
+                "status": "New",
+            }
+        ).insert(ignore_permissions=True)
+    trial = _is_trial(registration)
+    if trial:
+        lead.add_tag(TRIAL_TAG)
+    lead.add_comment(
+        "Comment",
+        (_("Signed up on a free trial: {0}. Interested in: {1}.") if trial else _("Signed up: {0}. Interested in: {1}.")).format(
+            registration.name, _interest(registration.get("saas_module"), registration.get("plan"))
+        ),
+    )
+    registration.db_set("crm_lead", lead.name, update_modified=False)
+    return lead.name
+
+
+def record_signup(registration, method=None) -> None:
+    """``SaaS Registration.after_insert``: the lead of this signup. A CRM problem never stops a signup."""
+    savepoint = "signup_lead"
+    started = False
     try:
         if not enabled():
             return
-        email = _email(registration.get("owner_email"))
-        phone = _phone("+" + str(registration.get("owner_phone") or "").lstrip("+")) if registration.get("owner_phone") else ""
-
-        def mark():
-            lead = _find_lead(seller_company(), email, phone)
-            if not lead:
-                return
-            frappe.db.set_value(LEAD, lead, "status", "Converted", update_modified=True)
-            frappe.get_doc(LEAD, lead).add_comment("Comment", _("Completed signup: {0}.").format(registration.name))
-
-        _as_admin(mark)
+        frappe.db.savepoint(savepoint)
+        started = True
+        _as_admin(lambda: _signup_lead(registration))
     except Exception:
-        frappe.log_error(frappe.get_traceback(), "Mark signup lead converted")
+        trace = frappe.get_traceback()
+        if started:
+            try:
+                frappe.db.rollback(save_point=savepoint)
+            except Exception:
+                pass
+        frappe.log_error(trace, "Create lead for signup")
+
+
+def payment_saved(payment, method=None) -> None:
+    """``SaaS Payment.on_update``: a payment that has just been verified converts the lead, in the background."""
+    try:
+        if payment.get("status") != "Verified" or float(payment.get("amount") or 0) <= 0:
+            return
+        if not payment.has_value_changed("status") or not enabled():
+            return
+        frappe.enqueue(
+            "reckon_saas_platform.signup_leads.convert_paid_signup",
+            payment=payment.name,
+            queue="short",
+            enqueue_after_commit=True,
+        )
+    except Exception:
+        frappe.log_error(frappe.get_traceback(), "Convert lead of paid signup")
+
+
+def _registration_of(payment) -> str | None:
+    """The signup behind a payment. A module added later has no signup of its own: its company's signup counts."""
+    name = frappe.db.get_value("SaaS Subscription", payment.subscription, "registration")
+    return name or (frappe.db.get_value("SaaS Registration", {"company": payment.company}, "name") if payment.company else None)
+
+
+def convert_paid_signup(payment: str) -> str | None:
+    """Background job: the first paid signup payment converts the lead and makes its deal. Safe to run again."""
+    row = frappe.db.get_value("SaaS Payment", payment, ["name", "status", "amount", "currency", "subscription", "company"], as_dict=True)
+    if not row or row.status != "Verified" or not enabled():
+        return None
+    registration = _registration_of(row)
+    return _as_admin(lambda: _convert(registration, row)) if registration else None
+
+
+def _convert(registration_name: str, payment) -> str | None:
+    # The lock keeps two payments (or one event delivered twice) from each making a deal.
+    registration = frappe.get_doc("SaaS Registration", registration_name, for_update=True)
+    if registration.get("crm_deal"):
+        return registration.crm_deal
+    lead_name = registration.get("crm_lead")
+    if not lead_name or not frappe.db.exists(LEAD, lead_name):
+        lead_name = _signup_lead(registration)
+    company = frappe.db.get_value(LEAD, lead_name, "company") or seller_company()
+    won = "Won" if frappe.db.exists("CRM Deal Status", "Won") else frappe.db.get_value("CRM Deal Status", {"type": "Won"}, "name")
+    values = {
+        "status": won,
+        "deal_value": payment.amount,
+        "expected_deal_value": payment.amount,
+        "currency": payment.currency,
+        "expected_closure_date": frappe.utils.nowdate(),
+    }
+    deal_name = frappe.db.get_value(DEAL, {"lead": lead_name}, "name")
+    if deal_name:  # the sales team already made a deal of this lead: it is the one that was won
+        deal = frappe.get_doc(DEAL, deal_name)
+        deal.update({**values, "lost_reason": None})
+        deal.save(ignore_permissions=True)
+    else:
+        lead = frappe.get_doc(LEAD, lead_name)
+        if frappe.db.get_value("CRM Lead Status", lead.status, "type") == "Lost":
+            lead.status = "New"  # the CRM refuses to convert a lost lead, and this one has just paid
+            lead.save(ignore_permissions=True)
+        deal_name = frappe.get_attr("crm.fcrm.doctype.crm_lead.crm_lead.convert_to_deal")(
+            lead=lead.name,
+            deal={**values, "company": company},
+            existing_contact=_seller_contact(lead, company),
+            existing_organization=_seller_organization(lead, company),
+        )
+    frappe.clear_document_cache(LEAD, lead_name)
+    lead = frappe.get_doc(LEAD, lead_name)
+    lead.status, lead.converted = "Converted", 1
+    lead.save(ignore_permissions=True)
+    note = _("Paid {0} {1} ({2}, signup {3}).").format(payment.currency or "", f"{float(payment.amount):,.2f}", payment.name, registration.name)
+    lead.add_comment("Comment", note)
+    frappe.get_doc(DEAL, deal_name).add_comment("Comment", note)
+    registration.db_set("crm_deal", deal_name, update_modified=False)
+    return deal_name
+
+
+def _seller_organization(lead, company: str) -> str | None:
+    """The seller's own CRM organization for this business. The CRM would take any company's with the same name."""
+    doctype, name = "CRM Organization", _clean(lead.get("organization"))
+    if not name:
+        return None
+    for title in (name, f"{name} - {frappe.db.get_value('Company', company, 'abbr') or company}"):
+        own = frappe.db.get_value(doctype, {"organization_name": title, "company": company}, "name")
+        if own:
+            return own
+        if not frappe.db.exists(doctype, {"organization_name": title}):
+            return frappe.get_doc({"doctype": doctype, "organization_name": title, "company": company}).insert(ignore_permissions=True).name
+    return frappe.throw(_("No free organization name for {0}.").format(name))
+
+
+def _seller_contact(lead, company: str) -> str | None:
+    """The seller's own contact for this person. Their login already has a contact, which belongs to their company."""
+    owned = frappe.get_meta("Contact").has_field("rsa_company")
+    if lead.get("email"):
+        for name in frappe.get_all("Contact Email", filters={"email_id": lead.email, "parenttype": "Contact"}, pluck="parent"):
+            if not owned or frappe.db.get_value("Contact", name, "rsa_company") == company:
+                return name
+    contact = frappe.get_doc(
+        {
+            "doctype": "Contact",
+            "first_name": lead.first_name or lead.lead_name,
+            "last_name": lead.get("last_name"),
+            "company_name": lead.get("organization"),
+            "email_ids": [{"email_id": lead.email, "is_primary": 1}] if lead.get("email") else [],
+            "phone_nos": [{"phone": lead.mobile_no, "is_primary_mobile_no": 1}] if lead.get("mobile_no") else [],
+            **({"rsa_company": company} if owned else {}),
+        }
+    )
+    return contact.insert(ignore_permissions=True).name
+
+
+def convert_missed_signups() -> None:
+    """Daily: a paid signup whose lead could not be converted at the time (for example no exchange rate) is tried again."""
+    if not enabled():
+        return
+    for row in frappe.get_all(
+        "SaaS Registration",
+        filters={"crm_lead": ["is", "set"], "crm_deal": ["is", "not set"], "company": ["is", "set"]},
+        fields=["name", "company"],
+        ignore_permissions=True,
+    ):
+        payment = frappe.db.get_value(
+            "SaaS Payment", {"company": row.company, "status": "Verified", "amount": [">", 0]}, "name", order_by="creation asc"
+        )
+        if not payment:
+            continue
+        try:
+            convert_paid_signup(payment)
+            frappe.db.commit()
+        except Exception:
+            trace = frappe.get_traceback()
+            frappe.db.rollback()
+            frappe.log_error(trace, f"Convert lead of paid signup {row.name}")
+            frappe.db.commit()

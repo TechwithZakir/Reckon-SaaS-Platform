@@ -539,7 +539,8 @@
   {
    "fieldname": "crm_leads_enabled",
    "fieldtype": "Check",
-   "label": "Save Unfinished Signups as CRM Leads",
+   "label": "Save Signups as CRM Leads",
+   "description": "Unfinished signups, and every submitted one: New with the source Web Signup, tagged Trial subscription on a free trial. The first verified payment converts the lead into a won deal.",
    "default": "0"
   },
   {
@@ -554,7 +555,7 @@
   {
    "fieldname": "crm_lead_source",
    "fieldtype": "Data",
-   "label": "Lead Source",
+   "label": "Lead Source for Unfinished Signups",
    "default": "ReckonERP Signup (not completed)",
    "depends_on": "crm_leads_enabled",
    "description": "Created in the CRM if it does not exist."
@@ -734,7 +735,7 @@
   }
  ],
  "issingle": 1,
- "modified": "2026-12-26 18:00:00.000000",
+ "modified": "2026-12-29 12:00:00.000000",
  "module": "SaaS Platform",
  "name": "SaaS Platform Settings",
  "permissions": [

@@ -131,7 +131,7 @@ class WiringTests(unittest.TestCase):
         self.assertTrue({"crm_leads_enabled", "crm_leads_company"} <= set(meta["field_order"]))
         enabled = next(f for f in meta["fields"] if f["fieldname"] == "crm_leads_enabled")
         self.assertEqual(enabled["default"], "0")  # off until the owner turns it on
-        self.assertIn("signup_leads.mark_signup_submitted", (PKG / "hooks.py").read_text(encoding="utf-8"))
+        self.assertIn("signup_leads.record_signup", (PKG / "hooks.py").read_text(encoding="utf-8"))
         page = (PKG / "www" / "reckonerp_signup.html").read_text(encoding="utf-8")
         for marker in ("signup_leads.capture", "data-lead-note", "reckonTrail", "doNotTrack", 'name="website"', 'append("csrf_token", csrfToken())', "X-Frappe-CSRF-Token"):
             self.assertIn(marker, page, marker)

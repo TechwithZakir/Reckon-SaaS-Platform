@@ -37,7 +37,10 @@
   "phone_otp_attempts",
   "phone_otp_resends",
   "phone_otp_hash",
-  "error", "coupon", "pos_addon", "service_label", "service_amount"],
+  "error", "coupon", "pos_addon", "service_label", "service_amount",
+  "crm_lead",
+  "crm_deal"
+ ],
  "fields": [
   {
    "fieldname": "business_name",
@@ -265,10 +268,12 @@
   {"fieldname": "coupon", "fieldtype": "Link", "label": "Coupon", "options": "SaaS Coupon", "read_only": 1},
   {"fieldname": "pos_addon", "fieldtype": "Check", "label": "POS Add-on", "read_only": 1},
   {"fieldname": "service_label", "fieldtype": "Data", "label": "Implementation / Training", "read_only": 1},
-  {"fieldname": "service_amount", "fieldtype": "Currency", "label": "Implementation / Training Amount", "read_only": 1}
+  {"fieldname": "service_amount", "fieldtype": "Currency", "label": "Implementation / Training Amount", "read_only": 1},
+  {"fieldname": "crm_lead", "fieldtype": "Data", "label": "CRM Lead", "read_only": 1, "no_copy": 1},
+  {"fieldname": "crm_deal", "fieldtype": "Data", "label": "CRM Deal", "read_only": 1, "no_copy": 1}
  ],
  "index_web_pages_for_search": 0,
- "modified": "2026-10-19 12:00:00.000000",
+ "modified": "2026-12-29 12:00:00.000000",
  "module": "SaaS Platform",
  "name": "SaaS Registration",
  "naming_rule": "Set by controller",

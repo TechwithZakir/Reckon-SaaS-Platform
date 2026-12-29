@@ -131,6 +131,7 @@ scheduler_events = {
         "reckon_saas_platform.invoices.send_payment_reminders",
         "reckon_saas_platform.erp_billing.sync_pending",
         "reckon_saas_platform.geoip.refresh_if_needed",
+        "reckon_saas_platform.signup_leads.convert_missed_signups",
     ],
 }
 
@@ -160,7 +161,10 @@ doc_events = {
     },
     "Company": {"validate": "reckon_saas_platform.company_edit.validate_company_edit"},
     "SaaS Registration": {
-        "after_insert": "reckon_saas_platform.signup_leads.mark_signup_submitted",
+        "after_insert": "reckon_saas_platform.signup_leads.record_signup",
+    },
+    "SaaS Payment": {
+        "on_update": "reckon_saas_platform.signup_leads.payment_saved",
     },
     "SaaS Invoice": {
         "after_insert": "reckon_saas_platform.erp_billing.queue_sales_invoice",
