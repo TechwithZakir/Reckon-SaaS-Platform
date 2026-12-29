@@ -733,11 +733,11 @@ def _cover(post: dict) -> None:
         frappe.log_error(frappe.get_traceback(), "Guide post cover")
 
 
-def seed_guides() -> list[str]:
+def seed_guides(posts: list[dict] | None = None) -> list[str]:
     """Create each guide as a Draft with a cover and a promotion kit, unless its slug already exists."""
     created = []
     base = marketing.site_base()
-    for post in GUIDES:
+    for post in GUIDES if posts is None else posts:
         if frappe.db.exists(blog.DOCTYPE, post["slug"]):
             continue
         link = f"{base}{blog.article_url(post['slug'])}"
