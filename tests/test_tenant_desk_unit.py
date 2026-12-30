@@ -185,14 +185,14 @@ class AccountAreaTests(unittest.TestCase):
 class ModuleChoiceScopeTests(unittest.TestCase):
     def test_only_modules_whose_app_honours_the_page_are_offered_as_choices(self):
         with platform_modules("team_catalog") as (_f, (catalog,)):
-            self.assertEqual(set(catalog.MODULE_ACCESS_AWARE), {"accounts", "crm", "hrms"})  # add sales_agent once its app is updated
+            self.assertEqual(set(catalog.MODULE_ACCESS_AWARE), {"accounts", "crm", "hrms", "sales_agent"})
 
     def test_company_modules_leave_out_the_others(self):
         with platform_modules("team", "saas") as (frappe, (team, saas)):
-            mods = [_Dict(key="accounts", label="Accounts"), _Dict(key="sales_agent", label="Sales Agent")]
-            with patch.object(team, "get_saas_modules", return_value=mods), patch.object(saas, "_open_module_keys", return_value={"accounts", "sales_agent"}),                     patch.object(saas, "module_label", side_effect=lambda k, *a: k):
-                self.assertEqual([m["key"] for m in team.company_modules("Acme")], ["accounts"])
-                self.assertEqual(team.other_modules("Acme"), ["sales_agent"])
+            mods = [_Dict(key="accounts", label="Accounts"), _Dict(key="sales_agent", label="Sales Agent"), _Dict(key="pos", label="POS")]
+            with patch.object(team, "get_saas_modules", return_value=mods), patch.object(saas, "_open_module_keys", return_value={"accounts", "sales_agent", "pos"}),                     patch.object(saas, "module_label", side_effect=lambda k, *a: k):
+                self.assertEqual([m["key"] for m in team.company_modules("Acme")], ["accounts", "sales_agent"])
+                self.assertEqual(team.other_modules("Acme"), ["pos"])
 
 
 class SignupMobileTests(unittest.TestCase):

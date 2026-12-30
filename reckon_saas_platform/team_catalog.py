@@ -32,7 +32,7 @@ FALLBACK_CHOICES = [_choice("Manager")]
 
 # Modules whose app reads the person's module access, so the Team page can really give or withhold them.
 # Others keep their own role rules (the person's one role in the company) and are listed as such.
-MODULE_ACCESS_AWARE = frozenset({"accounts", "crm", "hrms"})
+MODULE_ACCESS_AWARE = frozenset({"accounts", "crm", "hrms", "sales_agent"})
 
 
 def choices_for(module: dict) -> list[dict]:
