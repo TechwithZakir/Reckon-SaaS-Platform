@@ -13,7 +13,7 @@ import json
 
 import frappe
 
-from reckon_saas_platform.desk_paths import classify, is_allowed, is_desk_home
+from reckon_saas_platform.desk_paths import called_methods, classify, is_allowed, is_desk_home
 from reckon_saas_platform.module_registry import get_saas_modules
 from reckon_saas_platform.tenant_security import get_user_companies, user_can_bypass_tenant
 
@@ -78,6 +78,7 @@ def pin_report_company() -> None:
 
     Standard reports run raw queries filtered by whatever Company the browser names, so the filter is
     forced to the tenant's, whatever the page or an edited request says. Vendor staff are not touched.
+    This makes the page show the right filter; ``report_scope`` enforces the same where the report runs.
     """
     from reckon_saas_platform.tenant_security import tenant_company_or_none
 
@@ -87,8 +88,7 @@ def pin_report_company() -> None:
     request = getattr(frappe.local, "request", None)
     path = (request.path or "") if request else ""
     form = frappe.local.form_dict
-    method = path.rsplit("/", 1)[-1] if path.startswith(("/api/method/", "/api/v1/method/")) else (form.get("cmd") or "")
-    if method not in PINNED_REPORT_METHODS:
+    if not called_methods(path, form.get("cmd")) & PINNED_REPORT_METHODS:
         return
     raw = form.get("filters")
     if isinstance(raw, str):

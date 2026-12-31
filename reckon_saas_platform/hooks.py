@@ -111,6 +111,9 @@ code_only_modules = {
     "Domain Enrichment": ["Reckon CRM"],
 }
 
+# A tenant's report runs for its own Company however it is started (any API address, a saved report, a background run).
+extend_doctype_class = {"Report": ["reckon_saas_platform.report_scope.TenantReportMixin"]}
+
 override_whitelisted_methods = {"frappe.apps.get_apps": "reckon_saas_platform.desk_apps.get_apps"}
 
 # Signed-in users go to their module, not the marketing home page; /login carries

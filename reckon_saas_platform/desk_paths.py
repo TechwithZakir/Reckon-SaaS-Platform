@@ -32,6 +32,21 @@ def classify(path: str) -> tuple[str, str | None]:
     return "other", None
 
 
+def called_methods(path: str | None, cmd: str | None = None) -> set[str]:
+    """Every server method a request may run: the one in its address (any API version) and the one in ``cmd``.
+
+    Frappe runs ``cmd`` whatever the address says, reads only the first part after ``/method/`` in v1, and takes
+    a trailing slash, so all of these are looked at rather than the end of the address.
+    """
+    methods = {(cmd or "").strip()}
+    parts = [part for part in unquote((path or "").split("?", 1)[0]).split("/") if part]
+    if parts[:1] == ["api"]:
+        rest = parts[2:] if parts[1:2] and parts[1] in ("v1", "v2") else parts[1:]
+        if rest[:1] == ["method"]:
+            methods.update(part.strip() for part in rest[1:])
+    return methods - {""}
+
+
 def is_allowed(kind: str, value: str | None, allowed_doctypes, allowed_workspaces, allowed_pages=None) -> bool:
     if kind == "other":
         return True
