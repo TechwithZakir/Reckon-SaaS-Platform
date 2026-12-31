@@ -190,13 +190,22 @@ class SpeedTests(unittest.TestCase):
     def test_conversion_events_reach_ga4_directly_as_well_as_the_data_layer_and_meta(self):
         source = (PKG / "templates" / "marketing" / "tracking.html").read_text(encoding="utf-8")
         self.assertIn("function ga(name,params){if(T.ga4&&w.gtag)w.gtag('event',name,params||{})}", source)
-        self.assertIn("w.dataLayer.push({event:'signup_click'});ga('signup_click',{link_url:a.getAttribute('href')});if(w.fbq)w.fbq('track','Lead')", source)
+        self.assertIn("w.dataLayer.push({event:'signup_click'});ga('signup_click',{link_url:a.getAttribute('href')});if(w.fbq)w.fbq('track','Lead');", source)
         self.assertIn("w.dataLayer.push({event:'whatsapp_chat'});ga('whatsapp_chat');if(w.fbq)w.fbq('track','Contact')", source)
+
+
+    def test_meta_gets_product_events_keyed_by_the_catalog_item_ids(self):
+        source = (PKG / "templates" / "marketing" / "tracking.html").read_text(encoding="utf-8")
+        # The ids must stay equal to the "id" column of the Meta catalog feed, or the catalog match rate falls back to 0%.
+        self.assertIn("var IDS=['distribution','accounts','sales_agent','crm','hrms','reckonerp'];", source)
+        self.assertIn("if(here&&w.fbq)w.fbq('track','ViewContent',prod(here));", source)
+        self.assertIn("var m=mod(a.getAttribute('href'));if(m&&w.fbq)w.fbq('track','AddToCart',prod(m))", source)
+        self.assertIn("function prod(id){return {content_ids:[id],content_type:'product'}}", source)
 
 
     def test_an_accepted_signup_is_announced_and_counted_as_a_completed_registration(self):
         source = (PKG / "templates" / "marketing" / "tracking.html").read_text(encoding="utf-8")
-        self.assertIn("d.addEventListener('reckon:signup',function(){w.dataLayer.push({event:'signup_complete'});ga('sign_up');if(w.fbq)w.fbq('track','CompleteRegistration')})", source)
+        self.assertIn("d.addEventListener('reckon:signup',function(){w.dataLayer.push({event:'signup_complete'});ga('sign_up');if(w.fbq)w.fbq('track','CompleteRegistration',here?prod(here):{})})", source)
         page = (PKG / "www" / "reckonerp_signup.html").read_text(encoding="utf-8")
         accepted = page.index('await call("reckon_saas_platform.saas.public_signup"')
         announced = page.index('document.dispatchEvent(new CustomEvent("reckon:signup"))')
